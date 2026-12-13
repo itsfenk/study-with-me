@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Study Room</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;400;500;600&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#f7f5f2;--mute:#f7f5f2a8;--lamp:#ffb866;--glass:#10131cb8;--soft:#ffffff12;--line:#ffffff24}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#121a2c;color:var(--ink);font:15px/1.6 Outfit,Tajawal,system-ui,sans-serif}
+#bg,#bgv{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at center,#0a0c1470,#0a0c14c0)}
+main{min-height:100vh;display:grid;place-items:center;padding:84px 16px 24px}
+#clock{width:min(480px,100%);text-align:center}
+button,input,select{font:inherit;color:inherit;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:8px 14px}
+button{cursor:pointer;font-weight:500;transition:background .2s}button:hover{background:#ffffff2b}
+button.on{background:var(--lamp);border-color:var(--lamp);color:#1d1408}
+:focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
+option{color:#000}input::placeholder{color:var(--mute)}input[type=file]{width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}#clock .row{justify-content:center}.grow{flex:1;min-width:0}
+#intent{background:var(--glass);border-radius:99px;text-align:center;padding:12px 20px}
+#phase{color:var(--mute);font-size:14px}
+#dial{position:relative;width:min(380px,80vw,48vh);min-width:240px;aspect-ratio:1;margin:12px auto 20px;display:grid;place-items:center;border-radius:50%;background:#0a0c1466;backdrop-filter:blur(8px)}
+#dial svg{position:absolute;inset:0;transform:rotate(-90deg);filter:drop-shadow(0 0 8px #ffb86688)}
+#time{font-size:clamp(60px,min(18vw,12vh),100px);font-weight:200;line-height:1;font-variant-numeric:tabular-nums}
+#go{flex-basis:100%;max-width:220px;padding:13px;font-size:19px;font-weight:600;border:0;border-radius:99px;background:var(--lamp);color:#1d1408;box-shadow:0 8px 30px #ffb86655}
+#go:hover{background:#ffca8c}
+#zen,#full{display:none}
+#tech{flex:none;text-align:center}#tip{color:var(--mute);font-size:13px;max-width:340px;margin:auto}
+#side{position:fixed;top:0;right:0;bottom:0;width:min(400px,100%);overflow:auto;padding:76px 20px 24px;background:#10131cf2;border-left:1px solid var(--line);transform:translateX(101%);visibility:hidden;transition:.3s;z-index:3}
+body.menu #side{transform:none;visibility:visible}
+#tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#tabs button{padding:7px 4px;font-size:13px}
+section{display:none}section.on{display:block}
+ul{list-style:none;padding:0}li{display:flex;gap:8px;align-items:center;margin:8px 0;overflow-wrap:anywhere}.done{text-decoration:line-through;opacity:.5}
+input[type=range]{flex:1;padding:0;accent-color:var(--lamp)}#sounds .row button{width:130px}audio{width:100%}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid img{width:100%;height:96px;object-fit:cover;border-radius:12px}.grid small,small{display:block;color:var(--mute);font-size:11px;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:9px 4px;border-bottom:1px solid var(--line);text-align:start}
+progress{width:100%;accent-color:var(--lamp)}
+#bars{display:flex;gap:8px;height:100px;align-items:flex-end}#bars div{flex:1;text-align:center;font-size:12px}#bars i{display:block;background:var(--lamp);border-radius:6px}
+#heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,13px);gap:3px;margin:12px 0;justify-content:start}#heat i{width:13px;border-radius:3px;background:var(--lamp)}
+#menu{position:fixed;top:18px;left:18px;z-index:4;background:var(--glass)}
+#flame{position:fixed;top:4px;right:14px;z-index:2;text-align:center;pointer-events:none}#flame canvas{width:64px!important;height:81px!important}#flame b{display:block;margin-top:-10px;font-size:13px}
+body.menu #flame,body.focus #flame,body.focus #menu,body.zen .hide{display:none}
+#focus{display:none;position:fixed;inset:0;place-items:center;background:#0007;cursor:pointer;font-size:clamp(90px,26vw,380px);font-weight:200;font-variant-numeric:tabular-nums}
+body.focus main,body.focus #side{display:none}body.focus #focus{display:grid}body.idle #focus{cursor:none}
+dialog{width:min(360px,92vw);background:#141824;color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:24px}dialog::backdrop{background:#000b;backdrop-filter:blur(4px)}
+#nm{width:100%;margin-bottom:8px}#err{color:#ff9d8f;min-height:1.6em}#ok{background:var(--lamp);color:#1d1408}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head><body>
+<canvas id="bg"></canvas><video id="bgv" autoplay muted loop playsinline hidden></video>
+<main>
+<div id="clock" class="panel">
+ <input id="intent" class="grow" style="width:100%" placeholder="What will you finish this session?">
+ <div id="phase" class="row"></div><div id="time"></div>
+ <div class="row"><button id="go">Start</button><button id="skip">End phase</button><button id="reset">Reset</button><button id="zen">Zen (Z)</button><button id="full">Full screen (F)</button></div>
+ <div class="hide"><div class="row"><select id="tech" class="grow"></select></div>
+ <div class="row" id="custom">Focus <input id="cf" type="number" min="1" style="width:70px"> Break <input id="cb" type="number" min="1" style="width:70px"></div>
+ <div id="tip"></div></div>
+</div>
+<div id="side" class="panel">
+ <div class="row" id="tabs"></div>
+ <section data-n="Tasks"><form class="row" id="tf"><input class="grow" placeholder="Add a task" required><button>Add</button></form><ul id="tasks"></ul>
+  <p>Distraction parking lot: write it down, deal with it on your break.</p><form class="row" id="pf"><input class="grow" placeholder="Something on your mind" required><button>Park</button></form><ul id="park"></ul></section>
+ <section data-n="Review"><p>Add what you studied. It comes back after 1, 3, 7, 14 and 30 days. Recall it from memory before checking notes.</p><form class="row" id="rf"><input class="grow" placeholder="Topic" required><button>Add</button></form><ul id="revs"></ul></section>
+ <section data-n="Sounds"><div id="sounds"></div><p>Your own audio (loops)</p><input type="file" id="af" accept="audio/*" multiple><div id="mine"></div></section>
+ <section data-n="Scenes"><div class="row" id="scenes"></div><p>Add your own pictures or videos</p><input type="file" id="wf" accept="image/*,video/*" multiple><ul id="walls"></ul></section>
+ <section data-n="Progress"><p id="sum"></p><progress id="goalbar"></progress><div class="row">Daily goal (minutes) <input id="goal" type="number" min="10" style="width:90px"></div><div id="bars"></div>
+  <div class="row"><button id="exp">Export backup</button>Import <input type="file" id="imp" accept=".json"></div><p>Keys: Space start or pause, Z zen, F full screen.</p></section>
+</div>
+</main>
+<script>
+const $=s=>document.querySelector(s),el=(t,p,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;p&&p.append(e);return e};
+let S={tasks:[],park:[],revs:[],log:{},goal:120,tech:0,cf:40,cb:8,scene:0};
+try{Object.assign(S,JSON.parse(localStorage.studyroom||'{}'))}catch(e){}
+const save=()=>{try{localStorage.studyroom=JSON.stringify(S)}catch(e){}};
+const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString('en-CA')};
+
+/* timer */
+const T=[['Pomodoro 25/5',25,5,15,'One task per block. A long break follows every 4th.'],['Deep work 50/10',50,10,20,'For problem sets and writing. Put your phone in another room.'],['52/17',52,17,17,'Long focus, then a real break away from the screen.'],['90-minute block',90,20,20,'For one demanding project or a mock exam.'],['Flowtime',0,0,0,'Counts up. Stop when focus fades; your break is one fifth of that time.'],['Custom',0,0,0,'Set your own lengths.']];
+let brk=false,run=false,used=0,t0=0,len=0,rounds=0;
+const flow=()=>S.tech==4&&!brk, mins=()=>S.tech==5?[S.cf,S.cb,S.cb*3]:T[S.tech].slice(1,4);
+const elapsed=()=>used+(run?(Date.now()-t0)/1000:0);
+function setup(b,secs){brk=b;run=false;used=0;len=secs??mins()[b?1:0]*60;draw()}
+function draw(){const s=Math.max(0,Math.round(flow()?elapsed():len-elapsed())),t=String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+ $('#time').textContent=t;document.title=t+(brk?' break':' focus');$('#go').textContent=run?'Pause':'Start';
+ $('#phase').textContent=brk?'Break: stand up, drink water, then say aloud what you just learned.':'Focus, round '+(rounds+1);
+ $('#custom').style.display=S.tech==5?'flex':'none';$('#tip').textContent=T[S.tech][4]}
+function toggle(){ac();if(run){used=elapsed();run=false}else{t0=Date.now();run=true}draw()}
+function end(){const e=elapsed();chime();
+ if(brk)return setup(false);
+ if(e>=60){S.log[day()]=(S.log[day()]||0)+Math.round((flow()?e:Math.min(e,len))/60);rounds++;save();stats()}
+ setup(true,S.tech==4?Math.max(60,Math.round(e/5)):mins()[rounds&&rounds%4==0?2:1]*60)}
+setInterval(()=>{if(run){if(!flow()&&elapsed()>=len)end();else draw()}},250);
+
+/* sound */
+let A,noise;
+function ac(){if(!A){A=new AudioContext();noise=A.createBuffer(1,A.sampleRate*4,A.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}A.resume();return A}
+function tone(f,f2,dur,vol,out,when=0){const o=A.createOscillator(),g=A.createGain(),t=A.currentTime+when;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(out);o.start(t);o.stop(t+dur)}
+function chime(){ac();[523,659,784].forEach((f,i)=>tone(f,f,1,.25,A.destination,i*.25))}
+function hiss(type,freq,vol,out){const s=A.createBufferSource(),f=A.createBiquadFilter(),g=A.createGain();s.buffer=noise;s.loop=true;f.type=type;f.frequency.value=freq;g.gain.value=vol;s.connect(f).connect(g).connect(out);s.start();return{s,g}}
+const SND={
+ Birds:o=>{hiss('lowpass',500,.05,o);return setInterval(()=>{if(Math.random()<.5){const f=2200+Math.random()*2200;for(let i=0;i<2+Math.random()*4;i++)tone(f,f*(.7+Math.random()*.7),.09,.12,o,i*.13)}},700)},
+ Rain:o=>{hiss('highpass',1000,.18,o);hiss('lowpass',700,.3,o)},
+ Waves:o=>{const n=hiss('lowpass',600,.35,o),l=A.createOscillator(),g=A.createGain();l.frequency.value=.1;g.gain.value=.3;l.connect(g).connect(n.g.gain);l.start()},
+ Fireplace:o=>{hiss('lowpass',250,.6,o);return setInterval(()=>{if(Math.random()<.4)tone(900+Math.random()*2500,200,.03,.15,o)},90)},
+ 'Brown noise':o=>{hiss('lowpass',200,1.2,o)},
+ 'White noise':o=>{hiss('lowpass',8000,.12,o)}};
+for(const [name,make] of Object.entries(SND)){const r=el('div',$('#sounds'));r.className='row';const b=el('button',r,name),v=el('input',r);v.type='range';v.max=1;v.step=.05;v.value=.6;let g,timer;
+ b.onclick=()=>{ac();if(g){g.disconnect();clearInterval(timer);g=null}else{g=A.createGain();g.gain.value=v.value;g.connect(A.destination);timer=make(g)}b.classList.toggle('on',!!g)};
+ v.oninput=()=>{if(g)g.gain.value=v.value}}
+
+/* scenes, painted on canvas so they need no downloads */
+const SC=[['Dusk hills','#232c5c','#e8907a','#ffd9a0','#141a33'],['Night sky','#050a1f','#27386b','#f4efe6','#0a1022'],['Forest morning','#8fb8b0','#e9e3b8','#fff6d0','#183a32'],['Sea sunset','#3b2d63','#f2a65a','#ffe2a8','#1d3154'],['Snow peaks','#5d7fa8','#cfdcec','#ffffff','#33486b']];
+function paint(){const c=$('#bg'),x=c.getContext('2d'),w=c.width=innerWidth,h=c.height=innerHeight,[n,a,b,sun,land]=SC[S.scene]||SC[0],g=x.createLinearGradient(0,0,0,h);
+ g.addColorStop(0,a);g.addColorStop(.8,b);x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle=sun;
+ if(S.scene==1)for(let i=0;i<180;i++)x.fillRect(i*137.5%w,i*i*7.3%(h*.7),1.5,1.5);
+ x.beginPath();x.arc(w*.68,h*.36,h*.07,0,7);x.fill();x.fillStyle=land;
+ for(let k=0;k<3;k++){x.globalAlpha=.45+k*.27;x.beginPath();x.moveTo(0,h);for(let i=0;i<=w+8;i+=8){const q=i/w*6+k*2,y=S.scene==3?Math.sin(q*9)*4:S.scene==4?Math.abs(Math.sin(q*1.7))*-h*.18+h*.08:Math.sin(q)*h*.05+Math.sin(q*2.7)*h*.02;x.lineTo(i,h*(.68+k*.1)+y)}x.lineTo(w,h);x.fill()}x.globalAlpha=1}
+SC.forEach((s,i)=>el('button',$('#scenes'),s[0]).onclick=()=>{S.scene=i;S.wall=null;save();show()});
+
+/* your files, kept in IndexedDB */
+let db,url;
+const store=()=>db.transaction('f','readwrite').objectStore('f');
+const all=()=>new Promise(r=>{if(!db)return r([]);const out=[],q=store().openCursor();q.onsuccess=()=>{const c=q.result;if(!c)return r(out);out.push({id:c.key,f:c.value});c.continue()}});
+async function show(){const f=(await all()).find(o=>o.id==S.wall),v=$('#bgv'),c=$('#bg');URL.revokeObjectURL(url);v.hidden=true;v.removeAttribute('src');paint();document.body.style.background='#121a2c';c.hidden=false;
+ if(!f)return;url=URL.createObjectURL(f.f);c.hidden=true;
+ if(f.f.type.startsWith('video')){v.src=url;v.hidden=false}else document.body.style.background=`url(${url}) center/cover fixed`}
+async function media(){const files=await all();$('#walls').textContent='';$('#mine').textContent='';
+ for(const {id,f} of files){const audio=f.type.startsWith('audio'),li=el(audio?'div':'li',$(audio?'#mine':'#walls'));li.className='row';
+  if(audio){el('span',li,f.name);const a=el('audio',li);a.controls=a.loop=true;a.src=URL.createObjectURL(f)}else{const b=el('button',li,f.name);b.className='grow';b.onclick=()=>{S.wall=id;save();show()}}
+  el('button',li,'Remove').onclick=()=>{store().delete(id).onsuccess=()=>{media();show()}}}}
+for(const i of ['#af','#wf'])$(i).onchange=e=>{if(!db)return alert('This browser is blocking file storage. Try Chrome, Edge or Firefox outside private mode.');for(const f of e.target.files)store().add(f).onsuccess=media;e.target.value=''};
+try{const q=indexedDB.open('studyroom',1);q.onupgradeneeded=()=>q.result.createObjectStore('f',{autoIncrement:true});q.onsuccess=()=>{db=q.result;media();show()}}catch(e){}
+
+/* lists and stats */
+function item(ul,text,done,acts){const li=el('li',$(ul)),s=el('span',li,text);s.className='grow'+(done?' done':'');for(const [n,fn] of acts)el('button',li,n).onclick=()=>{fn();save();lists()}}
+function lists(){for(const u of ['#tasks','#park','#revs'])$(u).textContent='';
+ S.tasks.forEach((t,i)=>item('#tasks',t.n,t.d,[[t.d?'Undo':'Done',()=>t.d=!t.d],['Remove',()=>S.tasks.splice(i,1)]]));
+ S.park.forEach((t,i)=>item('#park',t,false,[['Clear',()=>S.park.splice(i,1)]]));
+ S.revs.forEach((r,i)=>{const due=r.due<=day();item('#revs',r.n+(due?' (due now)':' (due '+r.due+')'),false,[...(due?[['Recalled',()=>{r.k++;if(r.k>4)S.revs.splice(i,1);else r.due=day([1,3,7,14,30][r.k])}],['Forgot',()=>{r.k=0;r.due=day(1)}]]:[]),['Remove',()=>S.revs.splice(i,1)]])})}
+for(const [f,add] of [['#tf',n=>S.tasks.push({n})],['#pf',n=>S.park.push(n)],['#rf',n=>S.revs.push({n,k:0,due:day(1)})]])$(f).onsubmit=e=>{e.preventDefault();const i=e.target.querySelector('input');add(i.value);i.value='';save();lists()};
+function stats(){const m=S.log[day()]||0;let k=m?0:-1,n=0;while(S.log[day(k)]){n++;k--}
+ $('#sum').textContent=`Today: ${m} of ${S.goal} minutes. Streak: ${n} day${n==1?'':'s'}.`;$('#goalbar').max=S.goal;$('#goalbar').value=m;
+ const v=[...Array(7)].map((_,i)=>S.log[day(i-6)]||0),top=Math.max(...v,1);$('#bars').textContent='';
+ v.forEach((x,i)=>{const d=el('div',$('#bars'));el('i',d).style.height=x/top*70+'px';el('span',d,new Date(day(i-6)+'T12:00').toLocaleDateString('en',{weekday:'short'}))})}
+
+/* wiring */
+document.querySelectorAll('section').forEach((s,i)=>{const b=el('button',$('#tabs'),s.dataset.n);b.onclick=()=>{document.querySelectorAll('section,#tabs button').forEach(e=>e.classList.remove('on'));s.classList.add('on');b.classList.add('on')};if(!i)b.click()});
+T.forEach((t,i)=>el('option',$('#tech'),t[0]).value=i);$('#tech').value=S.tech;
+$('#tech').onchange=e=>{S.tech=+e.target.value;save();setup(false)};
+for(const k of ['cf','cb','goal']){$('#'+k).value=S[k];$('#'+k).onchange=e=>{S[k]=Math.max(1,+e.target.value||S[k]);save();stats();if(k!='goal')setup(false)}}
+$('#go').onclick=toggle;$('#skip').onclick=end;$('#reset').onclick=()=>setup(brk,len);
+const zen=()=>document.body.classList.toggle('zen'),full=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+$('#zen').onclick=zen;$('#full').onclick=full;
+onkeydown=e=>{if(e.target.matches('input,select,button'))return;if(e.code=='Space'){e.preventDefault();toggle()}if(e.code=='KeyZ')zen();if(e.code=='KeyF')full()};
+$('#exp').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)]));a.download='study-room-backup.json';a.click()};
+$('#imp').onchange=async e=>{try{Object.assign(S,JSON.parse(await e.target.files[0].text()));save();location.reload()}catch(x){alert('That file is not a Study Room backup.')}};
+onresize=paint;setup(false);lists();stats();paint();
+</script>
+<div id="focus" title="Click to start or pause. Esc to leave."></div>
+<script>
+const J=(k,d)=>{try{return JSON.parse(localStorage[k])||d}catch(e){return d}},put=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch(e){}};
+S.name=S.name||'Me';save();
+
+/* full focus: only the countdown */
+const F=$('#focus');let idle,lock;
+new MutationObserver(()=>F.textContent=$('#time').textContent).observe($('#time'),{childList:true});F.textContent=$('#time').textContent;
+async function focusOn(){document.activeElement.blur();document.body.classList.add('focus');try{await document.documentElement.requestFullscreen();lock=await navigator.wakeLock.request('screen')}catch(e){}}
+function focusOff(){document.body.classList.remove('focus');lock?.release();if(document.fullscreenElement)document.exitFullscreen()}
+const fb=el('button',$('#go').parentNode,'Full focus (X)');fb.onclick=focusOn;
+F.onclick=toggle;
+addEventListener('keydown',e=>{if(e.code=='Escape')focusOff();if(e.code=='KeyX'&&!e.target.matches('input,select'))document.body.classList.contains('focus')?focusOff():focusOn()});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)focusOff()});
+onmousemove=()=>{document.body.classList.remove('idle');clearTimeout(idle);idle=setTimeout(()=>document.body.classList.add('idle'),2000)};
+
+/* leaderboard */
+const sec=name=>{const s=el('section',$('#side'));s.dataset.n=name;el('button',$('#tabs'),name);return s};
+const board=sec('Leaderboard');
+document.querySelectorAll('#tabs button').forEach((b,i,bs)=>b.onclick=()=>{const ss=document.querySelectorAll('section');ss.forEach((s,j)=>{s.classList.toggle('on',i==j);bs[j].classList.toggle('on',i==j)});if(ss[i]==board)rank()});
+const week=l=>[0,1,2,3,4,5,6].reduce((a,i)=>a+(l[day(-i)]||0),0);
+const streak=l=>{let k=l[day()]?0:-1,n=0;while(l[day(k)]){n++;k--}return n};
+function swap(name){const P=J('sr_profiles',{});P[S.name]=S;put('sr_profiles',P);S=P[name]||{tasks:[],park:[],revs:[],log:{},goal:120,tech:0,cf:40,cb:8,scene:0,name};save();location.reload()}
+function rank(){board.textContent='';const P=J('sr_profiles',{});P[S.name]=S;
+ const rows=[...Object.values(P),...J('sr_friends',[])].sort((a,b)=>week(b.log)-week(a.log));
+ const total=Object.values(S.log).reduce((a,b)=>a+b,0);
+ el('p',board,`${S.name}: level ${1+Math.floor(total/300)}, ${(total/60).toFixed(1)} hours in total, ${streak(S.log)} day streak.`);
+ const t=el('table',board);['#','Name','7 days','Streak'].forEach((h,i)=>el('th',i?t.rows[0]:el('tr',t),h));
+ rows.forEach((p,i)=>{const r=el('tr',t);[i+1,p.name+(p.friend?' (friend)':''),week(p.log)+' min',streak(p.log)].forEach(x=>el('td',r,x))});
+ const h=el('div',board);h.id='heat';for(let i=83;i>=0;i--){const c=el('i',h),m=S.log[day(-i)]||0;c.style.opacity=m?Math.min(1,.3+m/S.goal*.7):.12;c.title=day(-i)+': '+m+' min'}
+ const r=el('div',board);r.className='row';
+ el('button',r,'Switch or add profile').onclick=()=>{const n=prompt('Profile name');if(n&&n.trim()&&n.trim()!=S.name)swap(n.trim())};
+ el('button',r,'Copy my score code').onclick=()=>{const c=btoa(encodeURIComponent(JSON.stringify({name:S.name,log:S.log})));prompt('Send this code to a friend',c)};
+ el('button',r,'Add a friend’s code').onclick=()=>{try{const f=JSON.parse(decodeURIComponent(atob(prompt('Paste the code').trim())));if(typeof f.name!='string'||!f.log)throw 0;for(const k in f.log)f.log[k]=+f.log[k]||0;f.friend=true;put('sr_friends',[...J('sr_friends',[]).filter(x=>x.name!=f.name),f]);rank()}catch(e){alert('That code is not valid.')}}}
+
+/* free gallery from Wikimedia Commons: download once, then offline */
+function gallery(sectionName,kind,topics){const s=document.querySelector(`section[data-n="${sectionName}"]`);
+ el('p',s,'Free library (needs internet only while browsing and downloading)');const bar=el('div',s);bar.className='row';const msg=el('p',s),out=el('div',s);if(kind=='image')out.className='grid';
+ for(const [label,q] of topics)el('button',bar,label).onclick=async()=>{msg.textContent='Searching…';out.textContent='';
+  const search=kind=='image'?`filetype:bitmap ${q} incategory:"Featured pictures on Wikimedia Commons"`:`filetype:audio ${q}`;
+  try{const r=await(await fetch('https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=20&prop=imageinfo&iiprop=url|size|extmetadata&iiurlwidth=1920&gsrsearch='+encodeURIComponent(search))).json();
+   let list=Object.values(r.query?.pages||{}).map(p=>({n:p.title.slice(5),...p.imageinfo[0]}));
+   list=list.filter(x=>kind=='image'?x.width>x.height:x.duration>20&&x.size<2e7).slice(0,8);
+   msg.textContent=list.length?'':'Nothing found. Try another topic.';
+   for(const x of list){const d=el('div',out),src=kind=='image'?x.thumburl:x.url;
+    if(kind=='image'){const im=el('img',d);im.loading='lazy';im.src=src}else{el('div',d,x.n);const a=el('audio',d);a.controls=true;a.preload='none';a.src=src}
+    const who=(x.extmetadata?.Artist?.value||'').replace(/<[^>]*>/g,'').trim().slice(0,40);
+    const c=el('small',d),l=el('a',c,who+' · '+(x.extmetadata?.LicenseShortName?.value||'see source'));l.href=x.descriptionurl;l.target='_blank';l.style.color='inherit';
+    const b=el('button',d,'Download ('+(kind=='image'?'picture':(x.size/1e6).toFixed(1)+' MB')+')');
+    b.onclick=async()=>{if(!db)return;b.textContent='Downloading…';try{const res=await fetch(src);if(!res.ok)throw 0;const blob=await res.blob();
+      const type=kind=='image'?blob.type:(blob.type.startsWith('audio')?blob.type:'audio/ogg');
+      const add=store().add(new File([blob],x.n,{type}));add.onsuccess=()=>{b.textContent='Saved';if(kind=='image'){S.wall=add.result;save();show()}media()}}catch(e){b.textContent='Failed, try again'}}}
+  }catch(e){msg.textContent='Could not connect. Check your internet and try again.'}}}
+gallery('Scenes','image',[['Forest','forest'],['Mountains','mountain lake'],['Night sky','night sky stars'],['Sea','sea sunset'],['Library','library interior'],['City','city night']]);
+gallery('Sounds','audio',[['Birds','birdsong'],['Rain','rain'],['Sea','ocean waves'],['Fire','fire crackling'],['Stream','stream water'],['Piano','piano nocturne']]);
+</script><button id="menu">Menu</button>
+<div id="flame"><canvas width="220" height="280" style="width:110px;height:140px"></canvas><b></b></div>
+<dialog id="join"><h2>Join the leaderboard</h2><p>Pick a name. No email or password.</p><input id="nm" maxlength="20" placeholder="Your name" style="width:100%"><p id="err"></p><button id="ok">Join</button> <button id="later">Later</button><p><small>Moving from another device? Paste your recovery code as the name.</small></p></dialog>
+<script>
+$('#menu').onclick=()=>{document.body.classList.toggle('menu');$('#menu').blur()};
+const dial=el('div');dial.id='dial';$('#time').before(dial);
+dial.innerHTML='<svg viewBox="0 0 100 100" fill="none" stroke-width="1.6"><circle cx="50" cy="50" r="48" stroke="#ffffff26"/><circle id="ring" cx="50" cy="50" r="48" stroke="#ffc878" stroke-linecap="round" pathLength="100" stroke-dasharray="100"/></svg>';dial.append($('#time'));
+new MutationObserver(()=>$('#ring').style.strokeDashoffset=100-100*(flow()?elapsed()%3600/3600:Math.min(1,elapsed()/len))).observe($('#time'),{childList:true});
+
+/* flame: additive light particles */
+const cx=$('#flame canvas').getContext('2d');let P=[];
+function burn(){const n=streak(S.log),lit=!!S.log[day()],k=Math.min(1.15,.7+n*.025);
+ cx.clearRect(0,0,220,280);cx.globalCompositeOperation='lighter';
+ const glow=(x,y,r,c,a)=>{const g=cx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`hsla(${c},${a})`);g.addColorStop(1,`hsla(${c},0)`);cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill()};
+ glow(110,190,105,lit?'30,100%,55%':'220,10%,60%',lit?.3+Math.random()*.04:.15);
+ if(lit)for(let i=0;i<5;i++)P.push({x:(Math.random()-.5)*56*k,y:0,a:1,s:(20+Math.random()*14)*k,v:1.6+Math.random()*1.8*k,d:.018+Math.random()*.014});
+ for(const p of P){p.y+=p.v;p.x*=.965;p.x+=Math.sin(p.y/18+Date.now()/220)*.5;p.a-=p.d;if(p.a>0)glow(110+p.x,225-p.y,p.s*(.3+p.a*.7),`${8+p.a*38},100%,${48+p.a*14}%`,p.a*.5)}
+ P=P.filter(p=>p.a>0);
+ if(lit)glow(110,214,30*k,'52,100%,85%',.8);else glow(110,215,34,'20,60%,45%',.55);
+ $('#flame b').textContent=n+' day'+(n==1?'':'s');requestAnimationFrame(burn)}
+burn();
+
+/* online account and leaderboard */
+let rows=[],note='';
+async function api(body){const r=await fetch('/api/board',body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{}),j=await r.json().catch(()=>({error:'السيرفر مش لاقي فولدر api. اتأكد إنك رفعته على Vercel.'}));if(!r.ok||j.error)throw Error(j.error);return j}
+async function sync(){if(!S.online)return;try{await api({...S.online,log:S.log});note=''}catch(e){note=e.message}}
+const oldStats=stats;stats=()=>{oldStats();sync()};
+rank=async function(){try{await sync();rows=(await api()).users;note=''}catch(e){note='Offline or not connected. '+e.message}
+ board.textContent='';el('p',board,note||(S.online?'Signed in as '+S.online.name:'Join to appear here.'));
+ rows.sort((a,b)=>week(b.log)-week(a.log));const t=el('table',board),h=el('tr',t);['#','Name','7 days','Streak'].forEach(x=>el('th',h,x));
+ rows.forEach((p,i)=>{const r=el('tr',t);[i<3?['🥇','🥈','🥉'][i]:i+1,p.name,week(p.log)+' min','🔥 '+streak(p.log)].forEach(x=>el('td',r,x))});
+ const r=el('div',board);r.className='row';
+ if(S.online)el('button',r,'Show recovery code').onclick=()=>prompt('Keep this private. It signs you in on another device.',S.online.name+'#'+S.online.token);
+ else el('button',r,'Join').onclick=()=>$('#join').showModal()};
+$('#ok').onclick=async()=>{const v=$('#nm').value.trim()||'',[name,token]=($('#nm').value.includes('#')?$('#nm').value:v).split('#');
+ try{const j=await api({name:name.trim(),token,log:token?{}:S.log});S.online={name:j.name,token:j.token};S.name=j.name;for(const d in j.log)S.log[d]=Math.max(S.log[d]||0,j.log[d]);save();$('#join').close();stats();rank()}catch(e){$('#err').textContent=e.message}};
+$('#nm').removeAttribute('maxlength');
+$('#later').onclick=()=>$('#join').close();
+if(location.protocol.startsWith('http')){if(!S.online)$('#join').showModal();navigator.serviceWorker?.register('/sw.js')}
+$('#nm').dir='auto';$('#intent').dir='auto';$('#nm').onkeydown=e=>{if(e.key=='Enter')$('#ok').click()};
+sync();
+
+/* a real photo on first visit */
+setTimeout(async()=>{if(!db||S.wall!==undefined)return;try{const r=await(await fetch('https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=10&prop=imageinfo&iiprop=url|size&iiurlwidth=1920&gsrsearch='+encodeURIComponent('filetype:bitmap mountain lake incategory:"Featured pictures on Wikimedia Commons"'))).json();
+ const x=Object.values(r.query.pages).map(p=>p.imageinfo[0]).find(i=>i.width>i.height),b=await(await fetch(x.thumburl)).blob(),a=store().add(new File([b],'Mountain lake',{type:b.type}));a.onsuccess=()=>{S.wall=a.result;save();show();media()}}catch(e){}},1500);
+</script>
+</body></html>
