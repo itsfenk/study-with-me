@@ -86,7 +86,7 @@ function draw(){const s=Math.max(0,Math.round(flow()?elapsed():len-elapsed())),t
 function toggle(){ac();if(run){used=elapsed();run=false}else{t0=Date.now();run=true}draw()}
 function end(){const e=elapsed();chime();
  if(brk)return setup(false);
- if(e>=60){S.log[day()]=(S.log[day()]||0)+Math.round((flow()?e:Math.min(e,len))/60);rounds++;save();stats()}
+ if(e>=60){rounds++;save()}
  setup(true,S.tech==4?Math.max(60,Math.round(e/5)):mins()[rounds&&rounds%4==0?2:1]*60)}
 setInterval(()=>{if(run){if(!flow()&&elapsed()>=len)end();else draw()}},250);
 
@@ -176,7 +176,7 @@ const sec=name=>{const s=el('section',$('#side'));s.dataset.n=name;el('button',$
 const board=sec('Leaderboard');
 document.querySelectorAll('#tabs button').forEach((b,i,bs)=>b.onclick=()=>{const ss=document.querySelectorAll('section');ss.forEach((s,j)=>{s.classList.toggle('on',i==j);bs[j].classList.toggle('on',i==j)});if(ss[i]==board)rank()});
 const week=l=>[0,1,2,3,4,5,6].reduce((a,i)=>a+(l[day(-i)]||0),0);
-const streak=l=>{let k=l[day()]?0:-1,n=0;while(l[day(k)]){n++;k--}return n};
+const streak=l=>{let k=l[day()]?0:-1,n=0,m=null;for(;k>-400;k--){if(l[day(k)])n++;else if(m===null||m-k>=7)m=k;else break}return n};
 function swap(name){const P=J('sr_profiles',{});P[S.name]=S;put('sr_profiles',P);S=P[name]||{tasks:[],park:[],revs:[],log:{},goal:120,tech:0,cf:40,cb:8,scene:0,name};save();location.reload()}
 function rank(){board.textContent='';const P=J('sr_profiles',{});P[S.name]=S;
  const rows=[...Object.values(P),...J('sr_friends',[])].sort((a,b)=>week(b.log)-week(a.log));
@@ -225,11 +225,11 @@ function burn(){const n=streak(S.log),lit=!!S.log[day()],k=Math.min(1.15,.7+n*.0
  cx.clearRect(0,0,220,280);cx.globalCompositeOperation='lighter';
  const glow=(x,y,r,c,a)=>{const g=cx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`hsla(${c},${a})`);g.addColorStop(1,`hsla(${c},0)`);cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill()};
  glow(110,190,105,lit?'30,100%,55%':'220,10%,60%',lit?.3+Math.random()*.04:.15);
- if(lit)for(let i=0;i<5;i++)P.push({x:(Math.random()-.5)*56*k,y:0,a:1,s:(20+Math.random()*14)*k,v:1.6+Math.random()*1.8*k,d:.018+Math.random()*.014});
+ if(lit)for(let i=0;i<3;i++)P.push({x:(Math.random()-.5)*56*k,y:0,a:1,s:(20+Math.random()*14)*k,v:1.6+Math.random()*1.8*k,d:.018+Math.random()*.014});
  for(const p of P){p.y+=p.v;p.x*=.965;p.x+=Math.sin(p.y/18+Date.now()/220)*.5;p.a-=p.d;if(p.a>0)glow(110+p.x,225-p.y,p.s*(.3+p.a*.7),`${8+p.a*38},100%,${48+p.a*14}%`,p.a*.5)}
  P=P.filter(p=>p.a>0);
  if(lit)glow(110,214,30*k,'52,100%,85%',.8);else glow(110,215,34,'20,60%,45%',.55);
- $('#flame b').textContent=n+' day'+(n==1?'':'s');requestAnimationFrame(burn)}
+ $('#flame b').textContent=n+' day'+(n==1?'':'s');setTimeout(()=>requestAnimationFrame(burn),/menu|focus/.test(document.body.className)?400:33)}
 burn();
 
 /* online account and leaderboard */
@@ -240,7 +240,7 @@ const oldStats=stats;stats=()=>{oldStats();sync()};
 rank=async function(){try{await sync();rows=(await api()).users;note=''}catch(e){note='Offline or not connected. '+e.message}
  board.textContent='';el('p',board,note||(S.online?'Signed in as '+S.online.name:'Join to appear here.'));
  rows.sort((a,b)=>week(b.log)-week(a.log));const t=el('table',board),h=el('tr',t);['#','Name','7 days','Streak'].forEach(x=>el('th',h,x));
- rows.forEach((p,i)=>{const r=el('tr',t);[i<3?['🥇','🥈','🥉'][i]:i+1,p.name,week(p.log)+' min','🔥 '+streak(p.log)].forEach(x=>el('td',r,x))});
+ rows.forEach((p,i)=>{const r=el('tr',t);[i<3?['🥇','🥈','🥉'][i]:i+1,p.name+(Date.now()-(p.live||0)<150000?' 🟢':''),week(p.log)+' min','🔥 '+streak(p.log)].forEach(x=>el('td',r,x))});
  const r=el('div',board);r.className='row';
  if(S.online)el('button',r,'Show recovery code').onclick=()=>prompt('Keep this private. It signs you in on another device.',S.online.name+'#'+S.online.token);
  else el('button',r,'Join').onclick=()=>$('#join').showModal()};
@@ -255,5 +255,34 @@ sync();
 /* a real photo on first visit */
 setTimeout(async()=>{if(!db||S.wall!==undefined)return;try{const r=await(await fetch('https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=10&prop=imageinfo&iiprop=url|size&iiurlwidth=1920&gsrsearch='+encodeURIComponent('filetype:bitmap mountain lake incategory:"Featured pictures on Wikimedia Commons"'))).json();
  const x=Object.values(r.query.pages).map(p=>p.imageinfo[0]).find(i=>i.width>i.height),b=await(await fetch(x.thumburl)).blob(),a=store().add(new File([b],'Mountain lake',{type:b.type}));a.onsuccess=()=>{S.wall=a.result;save();show();media()}}catch(e){}},1500);
+</script>
+<style>*{backdrop-filter:none!important}dialog::backdrop{backdrop-filter:blur(4px)!important}</style>
+<script>
+/* time is credited every minute, so closing the laptop never loses it */
+let credited=0,last=Date.now();
+const _setup=setup;setup=(b,s)=>{credited=0;_setup(b,s)};
+const snap=()=>put('sr_timer',{brk,run,used,t0,len,rounds,credited,seen:Date.now(),tech:S.tech,intent:$('#intent').value});
+setInterval(()=>{const now=Date.now(),d=now-last,prev=last;last=now;
+ if(run&&d>10000){used+=(prev-t0)/1000;run=false;draw();$('#phase').textContent='Paused: your computer was asleep. Time before that is saved.'}
+ if(run&&!brk){const e=elapsed(),m=Math.floor(Math.min(e,flow()?7200:len)/60);
+  if(m>credited){S.log[day()]=(S.log[day()]||0)+m-credited;credited=m;save();stats()}
+  if(flow()&&e>=7200)end()}
+ snap()},1000);
+addEventListener('pagehide',snap);document.addEventListener('visibilitychange',snap);
+(()=>{const st=J('sr_timer',null);if(!st||st.tech!=S.tech||Date.now()-st.seen>216e5)return;
+ ({brk,rounds,credited,len}=st);$('#intent').value=st.intent||'';used=st.used;
+ if(st.run){if(Date.now()-st.seen>120000){used+=(st.seen-st.t0)/1000;run=false;draw();$('#phase').textContent='Welcome back. Your session was paused when you left, and the time you studied is saved.'}else{t0=st.t0;run=true;draw()}}else draw()})();
+navigator.storage?.persist?.();
+
+/* sync merges your saved days back, and shows who is studying right now */
+sync=async function(){if(!S.online)return;try{const j=await api({...S.online,log:S.log,live:run&&!brk});for(const d in j.log)S.log[d]=Math.max(S.log[d]||0,j.log[d]);save();oldStats();note=''}catch(e){note=e.message}};
+sync();
+</script>
+<script>
+/* repair a day you forgot to log */
+(()=>{const g=document.querySelector('section[data-n="Progress"]'),r=el('div',g);r.className='row';el('b',r,'Missed time? Add it:');
+ const d=el('input',r),m=el('input',r),b=el('button',r,'Add');d.type='date';d.max=day();m.type='number';m.min=1;m.max=600;m.placeholder='minutes';m.style.width='100px';
+ b.onclick=()=>{const v=Math.min(600,Math.floor(+m.value));if(!d.value||d.value>day()||!(v>0))return alert('Pick a date up to today and minutes.');S.log[d.value]=(S.log[d.value]||0)+v;save();stats();d.value=m.value='';b.textContent='Added';setTimeout(()=>b.textContent='Add',1500)};
+ el('small',g,'Streak shield: you can miss one day in any seven without losing your streak.')})();
 </script>
 </body></html>
