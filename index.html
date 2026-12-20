@@ -86,7 +86,7 @@ function draw(){const s=Math.max(0,Math.round(flow()?elapsed():len-elapsed())),t
 function toggle(){ac();if(run){used=elapsed();run=false}else{t0=Date.now();run=true}draw()}
 function end(){const e=elapsed();chime();
  if(brk)return setup(false);
- if(e>=60){rounds++;save()}
+ if(e>=60){rounds++;if(e>=900){S.trees=S.trees||{};S.trees[day()]=(S.trees[day()]||0)+1}save()}
  setup(true,S.tech==4?Math.max(60,Math.round(e/5)):mins()[rounds&&rounds%4==0?2:1]*60)}
 setInterval(()=>{if(run){if(!flow()&&elapsed()>=len)end();else draw()}},250);
 
@@ -265,7 +265,7 @@ const snap=()=>put('sr_timer',{brk,run,used,t0,len,rounds,credited,seen:Date.now
 setInterval(()=>{const now=Date.now(),d=now-last,prev=last;last=now;
  if(run&&d>10000){used+=(prev-t0)/1000;run=false;draw();$('#phase').textContent='Paused: your computer was asleep. Time before that is saved.'}
  if(run&&!brk){const e=elapsed(),m=Math.floor(Math.min(e,flow()?7200:len)/60);
-  if(m>credited){S.log[day()]=(S.log[day()]||0)+m-credited;credited=m;save();stats()}
+  if(m>credited){S.log[day()]=(S.log[day()]||0)+m-credited;S.sub=S.sub||{};S.sub[S.cur||'General']=(S.sub[S.cur||'General']||0)+m-credited;credited=m;save();stats()}
   if(flow()&&e>=7200)end()}
  snap()},1000);
 addEventListener('pagehide',snap);document.addEventListener('visibilitychange',snap);
@@ -285,4 +285,26 @@ sync();
  b.onclick=()=>{const v=Math.min(600,Math.floor(+m.value));if(!d.value||d.value>day()||!(v>0))return alert('Pick a date up to today and minutes.');S.log[d.value]=(S.log[d.value]||0)+v;save();stats();d.value=m.value='';b.textContent='Added';setTimeout(()=>b.textContent='Add',1500)};
  el('small',g,'Streak shield: you can miss one day in any seven without losing your streak.')})();
 </script>
+<script>
+/* subjects, garden, exam countdown, auto-start, notifications */
+const subj=el('input');subj.placeholder='Subject (Math, Biology…)';subj.setAttribute('list','subs');subj.value=S.cur||'';subj.dir='auto';subj.style.cssText='width:100%;margin:8px 0';
+$('#intent').after(subj);const dl=el('datalist',document.body);dl.id='subs';
+const subList=()=>{dl.textContent='';Object.keys(S.sub||{}).forEach(k=>el('option',dl).value=k)};subList();
+subj.onchange=()=>{S.cur=subj.value.trim()||'General';save();subList()};
+const ex=el('div',$('#phase').parentNode);$('#phase').after(ex);ex.style.cssText='color:var(--mute);font-size:14px';
+const g=document.querySelector('section[data-n="Progress"]'),box=el('div',g);box.id='extra';
+const au=el('label',g);au.append(Object.assign(el('input'),{type:'checkbox',checked:!!S.auto,onchange:e=>{S.auto=e.target.checked;save()}}),' Start the next phase automatically');
+const eb=el('div',g);eb.className='row';const en=el('input',eb),ed=el('input',eb),es=el('button',eb,'Set exam');en.placeholder='Exam name';ed.type='date';ed.value=S.exam?.d||'';en.value=S.exam?.n||'';
+es.onclick=()=>{S.exam=ed.value?{n:en.value||'Exam',d:ed.value}:null;save();more()};
+function more(){const t=S.trees||{},all=Object.values(t).reduce((a,b)=>a+b,0),wk=[0,1,2,3,4,5,6].reduce((a,i)=>a+(t[day(-i)]||0),0);
+ box.textContent='';el('p',box,'Garden: '+'🌳'.repeat(Math.min(all,40))+(all?'':'plant a tree by finishing a 15+ minute session')+`  (${wk} this week, ${all} in total)`);
+ const rows=Object.entries(S.sub||{}).sort((a,b)=>b[1]-a[1]).slice(0,6);if(rows.length){el('b',box,'Time by subject');rows.forEach(([k,v])=>el('div',box,k+': '+(v/60).toFixed(1)+' h'))}
+ const d=S.exam&&Math.ceil((new Date(S.exam.d+'T00:00')-new Date())/864e5);ex.textContent=S.exam&&d>=0?`${S.exam.n}: ${d} day${d==1?'':'s'} left`:''}
+const _s=stats;stats=()=>{_s();more()};more();
+const _e=end;end=()=>{_e();if(S.auto&&!run)toggle()};
+const _c=chime;chime=()=>{_c();try{if(Notification.permission=='granted')new Notification(brk?'Break is over. Back to focus.':'Focus session done. Take a break.')}catch(e){}};
+$('#go').addEventListener('click',()=>{try{if(Notification.permission=='default')Notification.requestPermission()}catch(e){}});
+$('#tasks').onclick=e=>{if(e.target.tagName=='SPAN'&&!e.target.classList.contains('done')){$('#intent').value=e.target.textContent;snap()}};
+</script>
 </body></html>
+
