@@ -23,7 +23,8 @@ module.exports = async (req, res) => {
     let hits = 1;
     try {
       const bucket = 'sr:rl:' + ip + ':' + Math.floor(Date.now() / 60000);
-      const p = await redis('PIPELINE', ['INCR', bucket], ['EXPIRE', bucket, 120]);
+      const pr = await fetch(URL_ + '/pipeline', { method: 'POST', headers: { Authorization: `Bearer ${KEY}` }, body: JSON.stringify([['INCR', bucket], ['EXPIRE', bucket, 120]]) });
+      const p = await pr.json();
       hits = (p && p[0] && p[0].result) || 1;
     } catch (e) {}
     if (hits > 120) return res.status(429).json({ error: 'طلبات كتير. استنى دقيقة وجرّب تاني.' });

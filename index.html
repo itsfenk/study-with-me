@@ -94,7 +94,7 @@ function end(){const e=elapsed();chime();
  if(brk)return setup(false);
  if(e>=60){rounds++;const m=Math.round((flow()?e:Math.min(e,len))/60),ab=!flow()&&e<len*.8;S.sessions=(S.sessions||[]).slice(-1500);S.sessions.push({t:Date.now(),d:day(),m,s:S.cur||'General',w:ab?1:0});if(!ab&&m>=15){S.trees=S.trees||{};S.trees[day()]=(S.trees[day()]||0)+1}save()}
  setup(true,S.tech==4?Math.max(60,Math.round(e/5)):mins()[rounds&&rounds%4==0?2:1]*60)}
-setInterval(()=>{if(run){if(!flow()&&elapsed()>=len)end();else draw()}},250);
+setInterval(()=>{if(run){if(typeof creditElapsed=='function')creditElapsed();if(!flow()&&elapsed()>=len)end();else draw()}},250);
 
 /* sound */
 let A,noise;
@@ -269,16 +269,14 @@ setTimeout(async()=>{if(!db||S.wall!==undefined)return;try{const r=await(await f
 let credited=0,last=Date.now();
 const _setup=setup;setup=(b,s)=>{credited=0;_setup(b,s)};
 const snap=()=>put('sr_timer',{brk,run,used,t0,len,rounds,credited,seen:Date.now(),tech:S.tech,intent:$('#intent').value});
-setInterval(()=>{const now=Date.now(),d=now-last,prev=last;last=now;
- if(run&&d>10000){used+=(prev-t0)/1000;run=false;draw();$('#phase').textContent='Paused: your computer was asleep. Time before that is saved.'}
- if(run&&!brk){const e=elapsed(),m=Math.floor(Math.min(e,flow()?7200:len)/60);
-  if(m>credited){S.log[day()]=(S.log[day()]||0)+m-credited;S.sub=S.sub||{};S.sub[S.cur||'General']=(S.sub[S.cur||'General']||0)+m-credited;credited=m;save();stats()}
-  if(flow()&&e>=7200)end()}
- snap()},1000);
-addEventListener('pagehide',()=>{snap();try{if(S.online)navigator.sendBeacon('/api/board',new Blob([JSON.stringify({...S.online,log:S.log})],{type:'application/json'}))}catch(e){}});document.addEventListener('visibilitychange',snap);
+function creditElapsed(){if(!run||brk)return;const e=elapsed(),m=Math.floor(Math.min(e,flow()?7200:len)/60);
+ if(m>credited){S.log[day()]=(S.log[day()]||0)+m-credited;S.sub=S.sub||{};S.sub[S.cur||'General']=(S.sub[S.cur||'General']||0)+m-credited;credited=m;save();stats()}}
+function tickTimer(){if(!run)return;creditElapsed();if(!brk&&flow()&&elapsed()>=7200)end();else if(!flow()&&elapsed()>=len)end();else draw();snap()}
+setInterval(()=>{last=Date.now();tickTimer()},1000);
+addEventListener('pagehide',()=>{snap();try{if(S.online)navigator.sendBeacon('/api/board',new Blob([JSON.stringify({...S.online,log:S.log})],{type:'application/json'}))}catch(e){}});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&run)tickTimer();else snap()});
 (()=>{const st=J('sr_timer',null);if(!st||st.tech!=S.tech||Date.now()-st.seen>216e5)return;
  ({brk,rounds,credited,len}=st);$('#intent').value=st.intent||'';used=st.used;
- if(st.run){if(Date.now()-st.seen>120000){used+=(st.seen-st.t0)/1000;run=false;draw();$('#phase').textContent='Welcome back. Your session was paused when you left, and the time you studied is saved.'}else{t0=st.t0;run=true;draw()}}else draw()})();
+ if(st.run){t0=st.t0;run=true;tickTimer()}else draw()})();
 navigator.storage?.persist?.();
 
 /* sync merges your saved days back, and shows who is studying right now */
@@ -487,18 +485,20 @@ const _c2=chime;chime=()=>{_c2();if(!brk)burst()};
 setInterval(()=>document.body.classList.toggle('running',run&&!brk),500);
 /* flip clock */
 let pm='',ps='';const tm=$('#time');
-function flip(){const t=tm.textContent.trim();if(document.body.dataset.clock!='flip'||!/^\d\d:\d\d$/.test(t))return;const[m,s]=t.split(':');tm.textContent='';
+function flip(){if(document.body.dataset.clock!='flip')return;const t=tm.textContent.trim();if(!/^\d\d:\d\d$/.test(t))return;const[m,s]=t.split(':');tm.textContent='';
  const mk=(v,p)=>{el('span',tm,v).className='flip-card'+(v!=p?' flap':'')};mk(m,pm);el('span',tm,':').className='flip-colon';mk(s,ps);pm=m;ps=s}
 new MutationObserver(()=>{if(!tm.querySelector('.flip-card'))flip()}).observe(tm,{childList:true});
 /* settings: look and study buddy */
 const row=(c,key,def,opts,after)=>{const r=el('div',c);r.className='opt-pills';const sync=()=>r.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(S[key]??def)==b.dataset.v));
  opts.forEach(([v,l])=>{const b=el('button',r,l);b.dataset.v=v;b.onclick=()=>{S[key]=typeof def=='number'?+v:v;save();sync();after&&after()}});sync()};
 const chk=(c,t,key,after)=>{const l=el('label',c);l.append(Object.assign(el('input'),{type:'checkbox',checked:S[key]!==false,onchange:e=>{S[key]=e.target.checked;save();after&&after()}}),' '+t)};
-const look=()=>{document.body.dataset.font=S.font||'Outfit';document.body.dataset.clock=S.clock||'ring';document.body.classList.toggle('nofx',S.fx===false);pm=ps='';flip()};
+const look=()=>{const mode=S.clock||'ring';document.body.dataset.font=S.font||'Outfit';document.body.dataset.clock=mode;document.body.classList.toggle('nofx',S.fx===false);pm=ps='';if(typeof draw=='function')draw();if(mode=='flip')flip()};
 const c1=card('Look and feel');el('p',c1,'Font');row(c1,'font','Outfit',[['Outfit','Outfit'],['Cairo','Cairo'],['Mono','Mono'],['Serif','Serif']],look);
 el('p',c1,'Clock');row(c1,'clock','ring',[['ring','Ring'],['flip','Flip'],['minimal','Minimal']],look);chk(c1,'Ambient animations','fx',look);look();
-const c2=card('Study buddy');chk(c2,'Check in on me while I focus','buddy');el('p',c2,'Every (minutes)');row(c2,'bi',20,[[10,'10'],[15,'15'],[20,'20'],[30,'30']],()=>nm=null);
-chk(c2,'Nudge me if I leave this tab','nudgeTab');el('p',c2,'Language');row(c2,'lang','ar',[['ar','العربي'],['en','English']]);
+const c2=card('Study buddy');
+const bchk=el('label',c2);bchk.append(Object.assign(el('input'),{type:'checkbox',checked:S.buddy===true,onchange:e=>{S.buddy=e.target.checked;save()}}),' Check in on me while I focus');el('p',c2,'Every (minutes)');row(c2,'bi',20,[[10,'10'],[15,'15'],[20,'20'],[30,'30']],()=>nm=null);
+chk(c2,'Nudge me if I leave this tab','nudgeTab');
+el('p',c2,'Language');row(c2,'lang','ar',[['ar','العربي'],['en','English']]);
 [...st.querySelectorAll('.card')].filter(c=>/Backup|Shortcuts/.test(c.textContent.slice(0,9))).forEach(c=>st.append(c));
 /* the buddy: talks like someone studying next to you, and keeps your time honest */
 const BT={ar:{chk:[m=>`لسه معايا؟ عدّى ${m} دقيقة.`,()=>S.cur&&S.cur!='General'?`لسه في ${S.cur}؟ كمّل، أنا جنبك.`:'لسه ماسك في اللي بتعمله؟ أنا جنبك.','خد نفس، اشرب مية لو عطشان، وكمّل.','مش لازم تفهم كل حاجة دلوقتي. كمّل بس.','الجزء الصعب عدّى. شوية كمان.','أنا بذاكر معاك هنا. إنت كمان، صح؟'],away:['فين رحت؟ الوقت ماشي وإنت بره.','الجلسة لسه شغالة. ارجع لما تخلص اللي بتعمله.'],back:'حمدلله على السلامة. كمّل من حيث وقفت.',pause:'شكلك مشيت من قدام الشاشة، فوقفت العداد عشان وقتك يفضل صادق.',here:'معاك',rest:'هستريح شوية',go:'كمّل'},
@@ -508,9 +508,8 @@ const bd=$('#buddy');let bt,ct,nm=null,away,awayFlag=false;
 const hide=()=>{clearTimeout(bt);clearTimeout(ct);bd.classList.remove('show')};
 function say(msg,btns=[],ms=7000){clearTimeout(bt);bd.textContent='';el('span',bd,msg);const r=el('div',bd);r.className='row';btns.forEach(([l,f])=>el('button',r,l).onclick=()=>{hide();f&&f()});bd.classList.add('show');if(ms)bt=setTimeout(hide,ms);
  try{if(document.hidden&&S.notif&&Notification.permission=='granted')new Notification('Study Room',{body:msg})}catch(e){}}
-function ask(m){const t=L(),f=pick(t.chk);say(typeof f=='function'?f(m):f,[[t.here],[t.rest,()=>{if(run)toggle()}]],0);
- ct=setTimeout(()=>{if(!run||brk)return;used=elapsed();run=false;draw();snap();say(t.pause,[[t.go,toggle]],0)},90000)}
-setInterval(()=>{if(!run||brk||S.buddy===false)return;const e=elapsed()/60,bi=S.bi||20;if(nm==null)nm=Math.floor(e/bi+1)*bi;if(e>=nm){nm=Math.floor(e/bi+1)*bi;ask(Math.floor(e))}},1000);
+function ask(m){const t=L(),f=pick(t.chk);say(typeof f=='function'?f(m):f,[[t.here],[t.rest,()=>{if(run)toggle()}]],0)}
+setInterval(()=>{if(!run||brk||S.buddy!==true)return;const e=elapsed()/60,bi=S.bi||20;if(nm==null)nm=Math.floor(e/bi+1)*bi;if(e>=nm){nm=Math.floor(e/bi+1)*bi;ask(Math.floor(e))}},1000);
 const _s6=setup;setup=(b,s)=>{nm=null;hide();_s6(b,s)};
 document.addEventListener('visibilitychange',()=>{if(S.nudgeTab===false)return;
  if(document.hidden&&run&&!brk)away=setTimeout(()=>{awayFlag=true;const m=pick(L().away);document.title=m;try{if(S.notif&&Notification.permission=='granted')new Notification('Study Room',{body:m})}catch(e){}},20000);
@@ -594,4 +593,114 @@ el('button',c2,'جرّب تذكير دلوقتي').onclick=()=>ask(Math.floor(el
 #side{padding:0 20px 48px}
 #ph{max-width:none;margin:0 -20px 16px;padding:66px max(20px,calc(50% - 410px)) 12px;background:var(--glass);backdrop-filter:blur(20px) saturate(1.2);-webkit-backdrop-filter:blur(20px) saturate(1.2);border-bottom:1px solid var(--line);z-index:5}
 </style>
+<style id="v1-style">
+/* Classic v1 layout & aesthetic (all modern features remain active) */
+body[data-ui="v1"],body[data-ui="v1"] *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body[data-ui="v1"] dialog::backdrop{backdrop-filter:blur(4px)!important}
+body[data-ui="v1"]::before{background:radial-gradient(ellipse at center,#0a0c1470,#0a0c14c0)}
+body[data-ui="v1"] main{padding:84px 16px 24px!important;visibility:visible!important}
+body[data-ui="v1"] #hello,
+body[data-ui="v1"] #vgoal,
+body[data-ui="v1"] #fx,
+body[data-ui="v1"] #pop,
+body[data-ui="v1"] #ph,
+body[data-ui="v1"] #chip,
+body[data-ui="v1"] #today{display:none!important}
+body[data-ui="v1"] #flame{display:block}
+body[data-ui="v1"].menu #flame,
+body[data-ui="v1"].focus #flame{display:none}
+body[data-ui="v1"] #menu{padding:8px 14px;border-radius:12px;background:var(--glass);border:1px solid var(--line);gap:0}
+body[data-ui="v1"] #menu svg{display:none}
+body[data-ui="v1"]:not([data-clock="flip"]):not([data-clock="minimal"]) #dial{width:min(380px,80vw,48vh);min-width:240px;aspect-ratio:1;margin:12px auto 20px;border:0;background:#0a0c1466}
+body[data-ui="v1"][data-clock="flip"] #dial,
+body[data-ui="v1"][data-clock="minimal"] #dial{background:none!important;border:0!important;width:auto!important;min-width:0!important;aspect-ratio:auto!important;padding:20px 0!important;margin:12px auto 20px!important}
+body[data-ui="v1"][data-clock="flip"] #dial svg,
+body[data-ui="v1"][data-clock="minimal"] #dial svg{display:none!important}
+body[data-ui="v1"][data-clock="flip"] #time{display:flex;gap:12px;align-items:center;justify-content:center}
+body[data-ui="v1"] #dial::before{display:none!important}
+body[data-ui="v1"] #intent{padding:12px 20px;border-radius:99px;border:1px solid var(--line)}
+body[data-ui="v1"] #clock .row{margin:10px 0}
+body[data-ui="v1"] #clock .row:has(#go) button:not(#go){flex:none;max-width:none;padding:8px 14px;font-size:inherit;border-radius:12px}
+body[data-ui="v1"] #go{animation:none!important}
+body[data-ui="v1"].running #bg,body[data-ui="v1"].running #bgv{animation:none!important}
+body[data-ui="v1"] #side{left:auto;right:0;top:0;bottom:0;width:min(400px,100%);height:100vh;padding:76px 20px 24px;background:#10131cf2;border-left:1px solid var(--line);border-radius:0;transform:translateX(101%);opacity:1;visibility:hidden;transition:.3s}
+body[data-ui="v1"].menu #side{transform:none;visibility:visible}
+body[data-ui="v1"] #tabs{display:grid!important;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+body[data-ui="v1"] #tabs button{padding:7px 4px;font-size:13px;border-radius:12px}
+body[data-ui="v1"] section[data-n=Settings].on,
+body[data-ui="v1"] section[data-n=Tasks].on .two{display:block!important}
+body[data-ui="v1"] #sounds{display:block!important}
+body[data-ui="v1"] #sounds .row{flex-direction:row!important;align-items:center!important;padding:0!important;background:none!important;border:0!important;margin:10px 0!important;gap:8px!important}
+body[data-ui="v1"] #sounds .row button{width:130px!important;padding:8px 14px!important}
+body[data-ui="v1"] #scenes{display:flex!important;flex-wrap:wrap;gap:8px}
+body[data-ui="v1"] #scenes button{height:auto!important;border:1px solid var(--line)!important;border-radius:12px!important;background:var(--soft)!important;color:inherit!important;text-shadow:none!important;padding:8px 14px!important}
+body[data-ui="v1"] #scenes button::before{display:none!important}
+body[data-ui="v1"] #scenes button.act{background:var(--lamp)!important;border-color:var(--lamp)!important;color:#1d1408!important;box-shadow:none!important}
+body[data-ui="v1"] #tasks li,body[data-ui="v1"] #park li,body[data-ui="v1"] #revs li,body[data-ui="v1"] #walls li{background:none;border:0;border-radius:0;padding:0}
+body[data-ui="v1"] #side section.on>*,body[data-ui="v1"] #clock>*{animation:none!important}
+</style>
+<script>
+(()=>{
+ /* Appearance -> Layout version selector: Modern vs v1 (Classic) */
+ const apCard=[...st.querySelectorAll('.card')].find(c=>c.querySelector('h3')?.textContent=='Appearance');
+ if(apCard){
+  const lbl=el('p',apCard,'Layout');lbl.style.marginTop='10px';
+  const uiRow=el('div',apCard);uiRow.className='opt-pills';
+  const applyUI=()=>{
+   const mode=S.ui==='v1'?'v1':'modern';
+   document.body.dataset.ui=mode;
+   uiRow.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===mode));
+   const mSpan=$('#menu span');if(mSpan)mSpan.textContent='Menu';
+   if(mode==='v1'){
+    pop.hidden=true;
+    // ensure one section is active when opening the classic drawer
+    const ss=[...document.querySelectorAll('#side section')],bs=[...document.querySelectorAll('#tabs button')];
+    const idx=Math.max(0,ss.findIndex(s=>s.classList.contains('on')));
+    ss.forEach((s,j)=>s.classList.toggle('on',j===idx));
+    bs.forEach((b,j)=>b.classList.toggle('on',j===idx));
+   }
+  };
+  [['modern','Modern'],['v1','v1 (Classic)']].forEach(([v,l])=>{
+   const b=el('button',uiRow,l);b.dataset.v=v;
+   b.onclick=()=>{S.ui=v;save();applyUI()};
+  });
+  applyUI();
+ }
+
+ /* Ensure classic #tabs buttons switch ALL sections (including Settings & Progress & Leaderboard) */
+ const tabsEl=$('#tabs');
+ if(tabsEl){
+  tabsEl.addEventListener('click',e=>{
+   const btn=e.target.closest('button');if(!btn)return;
+   const bs=[...tabsEl.querySelectorAll('button')],ss=[...document.querySelectorAll('#side section')];
+   const i=bs.indexOf(btn);if(i<0)return;
+   ss.forEach((s,j)=>s.classList.toggle('on',j===i));
+   bs.forEach((b,j)=>b.classList.toggle('on',j===i));
+   if(ss[i]?.dataset.n==='Leaderboard')rank();
+   if(ss[i]?.dataset.n==='Progress')setTimeout(gardenR,0);
+  });
+ }
+
+ /* Menu button: direct drawer toggle in v1, popover menu in Modern */
+ const prevMenuClick=$('#menu').onclick;
+ $('#menu').onclick=e=>{
+  if(document.body.dataset.ui==='v1'){
+   e.stopPropagation();pop.hidden=true;
+   document.body.classList.toggle('menu');$('#menu').blur();
+   if(document.body.classList.contains('menu')){
+    const cur=document.querySelector('#side section.on');
+    if(cur?.dataset.n==='Leaderboard')rank();
+    if(cur?.dataset.n==='Progress')setTimeout(gardenR,0);
+   }
+   return;
+  }
+  prevMenuClick&&prevMenuClick(e);
+ };
+
+ /* In v1, keep Escape closing the classic drawer cleanly */
+ addEventListener('keydown',e=>{
+  if(e.code==='Escape'&&document.body.dataset.ui==='v1'&&document.body.classList.contains('menu'))closePage();
+ });
+})();
+</script>
 </body></html>
