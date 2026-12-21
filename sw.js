@@ -1,8 +1,36 @@
+/* Study Room service worker: precached app shell for offline use,
+   network-first everywhere else so deploys go live immediately, fonts cache-first. */
+const VER = 'sr-v3';
+const SHELL = ['/', '/manifest.webmanifest', '/icon.svg'];
+const FONTS = ['https://fonts.googleapis.com', 'https://fonts.gstatic.com'];
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(VER).then(async c => {
+    await Promise.allSettled(SHELL.map(p => c.add(p)));
+    self.skipWaiting();
+  }));
+});
+self.addEventListener('activate', e => {
+  e.waitUntil((async () => {
+    for (const k of await caches.keys()) if (k !== VER) await caches.delete(k);
+    await self.clients.claim();
+  })());
+});
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
-  if (e.request.method !== 'GET' || ![location.origin, 'https://fonts.googleapis.com', 'https://fonts.gstatic.com'].includes(u.origin) || u.pathname.startsWith('/api')) return;
-  e.respondWith(caches.open('sr').then(async c => {
-    try { const r = await fetch(e.request); if (r.ok || r.type === 'opaque') c.put(e.request, r.clone()); return r; }
-    catch { return c.match(e.request); }
-  }));
+  if (e.request.method !== 'GET' || ![location.origin, ...FONTS].includes(u.origin) || u.pathname.startsWith('/api')) return;
+  e.respondWith((async () => {
+    const c = await caches.open(VER);
+    if (FONTS.includes(u.origin)) { // fonts never change: cache-first
+      const hit = await c.match(e.request);
+      if (hit) return hit;
+    }
+    try {
+      const r = await fetch(e.request);
+      if (r.ok || r.type === 'opaque') c.put(e.request, r.clone());
+      return r;
+    } catch {
+      return (await c.match(e.request)) || (e.request.mode === 'navigate' && c.match('/')) || Response.error();
+    }
+  })());
 });

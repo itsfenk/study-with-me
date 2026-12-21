@@ -1,3 +1,4 @@
+// Study Room leaderboard API (Vercel serverless + Upstash Redis).
 // Vercel may add a custom prefix to the variable names
 const find = re => process.env[Object.keys(process.env).find(k => re.test(k))];
 const URL_ = find(/(KV_REST_API_URL|UPSTASH_REDIS_REST_URL)$/);
@@ -13,15 +14,29 @@ const clean = log => Object.fromEntries(Object.entries(log || {})
   .map(([d, m]) => [d, Math.max(0, Math.min(960, Math.round(+m) || 0))]));
 
 module.exports = async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
   try {
     if (!URL_ || !KEY) return res.status(503).json({ error: 'قاعدة البيانات مش متوصلة. وصّل Upstash Redis من Storage واعمل Redeploy.' });
+
+    // light per-IP rate limit, 120 requests/minute (fails open if Redis hiccups)
+    const ip = String(req.headers['x-forwarded-for'] || req.headers['x-real-ip'] || 'x').split(',')[0].trim();
+    let hits = 1;
+    try {
+      const bucket = 'sr:rl:' + ip + ':' + Math.floor(Date.now() / 60000);
+      const p = await redis('PIPELINE', ['INCR', bucket], ['EXPIRE', bucket, 120]);
+      hits = (p && p[0] && p[0].result) || 1;
+    } catch (e) {}
+    if (hits > 120) return res.status(429).json({ error: 'طلبات كتير. استنى دقيقة وجرّب تاني.' });
+
     if (req.method === 'GET') {
       const all = (await redis('HVALS', 'sr:users')).map(v => JSON.parse(v));
       return res.json({ users: all.map(({ name, log, live }) => ({ name, log, live })) });
     }
+    if ((req.headers['content-length'] || 0) > 20000) return res.status(413).json({ error: 'البيانات كبيرة أوي.' });
+
     const { name, token, log, live } = req.body || {};
-    const n = String(name || '').trim();
-    if (n.length < 2 || n.length > 20 || n.includes('#')) return res.status(400).json({ error: 'الاسم من 2 لـ 20 حرف ومن غير #.' });
+    const n = String(name || '').trim().replace(/\s+/g, ' ').slice(0, 20);
+    if (n.length < 2 || n.includes('#')) return res.status(400).json({ error: 'الاسم من 2 لـ 20 حرف ومن غير #.' });
     const id = n.toLowerCase();
     let user = JSON.parse(await redis('HGET', 'sr:users', id) || 'null');
     if (!user) {
@@ -38,6 +53,7 @@ module.exports = async (req, res) => {
     await redis('HSET', 'sr:users', id, JSON.stringify(user));
     res.json(user);
   } catch (e) {
+    console.error('board error:', e);
     res.status(500).json({ error: 'مشكلة في قاعدة البيانات. راجع Logs في Vercel.' });
   }
 };

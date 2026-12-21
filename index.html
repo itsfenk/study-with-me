@@ -1,6 +1,11 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Study Room</title>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;400;500;600&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Study Room</title>
+<meta name="description" content="A calm study room: Pomodoro and deep-work timer, ambient sounds, spaced repetition, streaks and a friendly leaderboard.">
+<meta name="theme-color" content="#121a2c"><meta name="color-scheme" content="dark">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;400;500;600&family=Tajawal:wght@400;500;700&family=Cairo:wght@300;400;600&family=JetBrains+Mono&family=Playfair+Display:wght@500&display=swap" rel="stylesheet">
 <style>
 
 *{box-sizing:border-box}
@@ -10,7 +15,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:none}
 main{min-height:100vh;display:grid;place-items:center;padding:84px 16px 24px}
 #clock{width:min(480px,100%);text-align:center}
 button,input,select{font:inherit;color:inherit;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:8px 14px}
-button{cursor:pointer;font-weight:500;transition:background .2s}button:hover{background:#ffffff2b}
+button{cursor:pointer;font-weight:500;transition:background .2s}button:hover{background:#ffffff2b}button:disabled{opacity:.55;cursor:default}
 button.on{background:var(--lamp);border-color:var(--lamp);color:#1d1408}
 :focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
 option{color:#000}input::placeholder{color:var(--mute)}input[type=file]{width:100%}
@@ -44,12 +49,12 @@ dialog{width:min(360px,92vw);background:#141824;color:var(--ink);border:1px soli
 #nm{width:100%;margin-bottom:8px}#err{color:#ff9d8f;min-height:1.6em}#ok{background:var(--lamp);color:#1d1408}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600&family=JetBrains+Mono&family=Playfair+Display:wght@500&display=swap" rel="stylesheet">
 </head><body>
+<noscript><p style="position:fixed;left:0;right:0;bottom:0;margin:0;padding:14px;background:#ff9d8f;color:#1d1408;font-family:system-ui;text-align:center;z-index:99">Study Room needs JavaScript. Please enable it and reload.</p></noscript>
 <canvas id="bg"></canvas><video id="bgv" autoplay muted loop playsinline hidden></video>
 <main>
 <div id="clock" class="panel">
- <input id="intent" class="grow" style="width:100%" placeholder="What will you finish this session?">
+ <input id="intent" class="grow" style="width:100%" placeholder="What will you finish this session?" aria-label="What will you finish this session?">
  <div id="phase" class="row"></div><div id="time"></div>
  <div class="row"><button id="go">Start</button><button id="skip">End phase</button><button id="reset">Reset</button><button id="zen">Zen (Z)</button><button id="full">Full screen (F)</button></div>
  <div class="hide"><div class="row"><select id="tech" class="grow"></select></div>
@@ -63,7 +68,7 @@ dialog{width:min(360px,92vw);background:#141824;color:var(--ink);border:1px soli
  <section data-n="Review"><p>Add what you studied. It comes back after 1, 3, 7, 14 and 30 days. Recall it from memory before checking notes.</p><form class="row" id="rf"><input class="grow" placeholder="Topic" required><button>Add</button></form><ul id="revs"></ul></section>
  <section data-n="Sounds"><div id="sounds"></div><p>Your own audio (loops)</p><input type="file" id="af" accept="audio/*" multiple><div id="mine"></div></section>
  <section data-n="Scenes"><div class="row" id="scenes"></div><p>Add your own pictures or videos</p><input type="file" id="wf" accept="image/*,video/*" multiple><ul id="walls"></ul></section>
- <section data-n="Progress"><p id="sum"></p><progress id="goalbar"></progress><div class="row">Daily goal (minutes) <input id="goal" type="number" min="10" style="width:90px"></div><div id="bars"></div>
+ <section data-n="Progress"><p id="sum"></p><progress id="goalbar"></progress><div class="row">Daily goal (minutes) <input id="goal" type="number" min="10" aria-label="Daily goal in minutes" style="width:90px"></div><div id="bars"></div>
   <div class="row"><button id="exp">Export backup</button>Import <input type="file" id="imp" accept=".json"></div><p>Keys: Space start or pause, Z zen, F full screen.</p></section>
 </div>
 </main>
@@ -93,7 +98,7 @@ setInterval(()=>{if(run){if(!flow()&&elapsed()>=len)end();else draw()}},250);
 
 /* sound */
 let A,noise;
-function ac(){if(!A){A=new AudioContext();noise=A.createBuffer(1,A.sampleRate*4,A.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}A.resume();return A}
+function ac(){if(!A){A=new (window.AudioContext||window.webkitAudioContext)();noise=A.createBuffer(1,A.sampleRate*4,A.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}A.resume();return A}
 function tone(f,f2,dur,vol,out,when=0){const o=A.createOscillator(),g=A.createGain(),t=A.currentTime+when;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(out);o.start(t);o.stop(t+dur)}
 function chime(){ac();[523,659,784].forEach((f,i)=>tone(f,f,1,.25,A.destination,i*.25))}
 function hiss(type,freq,vol,out){const s=A.createBufferSource(),f=A.createBiquadFilter(),g=A.createGain();s.buffer=noise;s.loop=true;f.type=type;f.frequency.value=freq;g.gain.value=vol;s.connect(f).connect(g).connect(out);s.start();return{s,g}}
@@ -118,15 +123,15 @@ function paint(){const c=$('#bg'),x=c.getContext('2d'),w=c.width=innerWidth,h=c.
 SC.forEach((s,i)=>el('button',$('#scenes'),s[0]).onclick=()=>{S.scene=i;S.wall=null;save();show()});
 
 /* your files, kept in IndexedDB */
-let db,url;
+let db,url,mediaUrls=[];
 const store=()=>db.transaction('f','readwrite').objectStore('f');
 const all=()=>new Promise(r=>{if(!db)return r([]);const out=[],q=store().openCursor();q.onsuccess=()=>{const c=q.result;if(!c)return r(out);out.push({id:c.key,f:c.value});c.continue()}});
-async function show(){const f=(await all()).find(o=>o.id==S.wall),v=$('#bgv'),c=$('#bg');URL.revokeObjectURL(url);v.hidden=true;v.removeAttribute('src');paint();document.body.style.background='var(--bg)';c.hidden=false;
+async function show(){const f=(await all()).find(o=>o.id==S.wall),v=$('#bgv'),c=$('#bg');if(url)URL.revokeObjectURL(url);url=null;v.hidden=true;v.pause();v.removeAttribute('src');v.load();paint();document.body.style.background='var(--bg)';c.hidden=false;
  if(!f)return;url=URL.createObjectURL(f.f);c.hidden=true;
- if(f.f.type.startsWith('video')){v.src=url;v.hidden=false}else document.body.style.background=`url(${url}) center/cover fixed`}
-async function media(){const files=await all();$('#walls').textContent='';$('#mine').textContent='';
+ if(f.f.type.startsWith('video')){v.src=url;v.hidden=false}else document.body.style.background=`url(${url}) center/cover`}
+async function media(){mediaUrls.forEach(u=>URL.revokeObjectURL(u));mediaUrls=[];const files=await all();$('#walls').textContent='';$('#mine').textContent='';
  for(const {id,f} of files){const audio=f.type.startsWith('audio'),li=el(audio?'div':'li',$(audio?'#mine':'#walls'));li.className='row';
-  if(audio){el('span',li,f.name);const a=el('audio',li);a.controls=a.loop=true;a.src=URL.createObjectURL(f)}else{const b=el('button',li,f.name);b.className='grow';b.onclick=()=>{S.wall=id;save();show()}}
+  if(audio){el('span',li,f.name);const a=el('audio',li);a.controls=a.loop=true;const u=URL.createObjectURL(f);mediaUrls.push(u);a.src=u}else{const b=el('button',li,f.name);b.className='grow';b.onclick=()=>{S.wall=id;save();show()}}
   el('button',li,'Remove').onclick=()=>{store().delete(id).onsuccess=()=>{media();show()}}}}
 for(const i of ['#af','#wf'])$(i).onchange=e=>{if(!db)return alert('This browser is blocking file storage. Try Chrome, Edge or Firefox outside private mode.');for(const f of e.target.files)store().add(f).onsuccess=media;e.target.value=''};
 try{const q=indexedDB.open('studyroom',1);q.onupgradeneeded=()=>q.result.createObjectStore('f',{autoIncrement:true});q.onsuccess=()=>{db=q.result;media();show()}}catch(e){}
@@ -151,10 +156,10 @@ for(const k of ['cf','cb','goal']){$('#'+k).value=S[k];$('#'+k).onchange=e=>{S[k
 $('#go').onclick=toggle;$('#skip').onclick=end;$('#reset').onclick=()=>setup(brk,len);
 const zen=()=>document.body.classList.toggle('zen'),full=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
 $('#zen').onclick=zen;$('#full').onclick=full;
-onkeydown=e=>{if(e.target.matches('input,select,button'))return;if(e.code=='Space'){e.preventDefault();toggle()}if(e.code=='KeyZ')zen();if(e.code=='KeyF')full()};
+onkeydown=e=>{if(e.target.matches('input,select,button')||document.querySelector('dialog[open]'))return;if(e.code=='Space'){e.preventDefault();toggle()}if(e.code=='KeyZ')zen();if(e.code=='KeyF')full()};
 $('#exp').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)]));a.download='study-room-backup.json';a.click()};
-$('#imp').onchange=async e=>{try{Object.assign(S,JSON.parse(await e.target.files[0].text()));save();location.reload()}catch(x){alert('That file is not a Study Room backup.')}};
-onresize=paint;setup(false);lists();stats();paint();
+$('#imp').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!j||typeof j!='object'||Array.isArray(j))throw 0;Object.assign(S,j);save();location.reload()}catch(x){alert('That file is not a Study Room backup.')}};
+let rz;onresize=()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(paint)};setup(false);lists();stats();paint();
 </script>
 <div id="focus" title="Click to start or pause. Esc to leave."></div>
 <script>
@@ -201,7 +206,7 @@ function gallery(sectionName,kind,topics){const s=document.querySelector(`sectio
    list=list.filter(x=>kind=='image'?x.width>x.height:x.duration>20&&x.size<2e7).slice(0,8);
    msg.textContent=list.length?'':'Nothing found. Try another topic.';
    for(const x of list){const d=el('div',out),src=kind=='image'?x.thumburl:x.url;
-    if(kind=='image'){const im=el('img',d);im.loading='lazy';im.src=src}else{el('div',d,x.n);const a=el('audio',d);a.controls=true;a.preload='none';a.src=src}
+    if(kind=='image'){const im=el('img',d);im.loading='lazy';im.decoding='async';im.alt=x.n;im.src=src}else{el('div',d,x.n);const a=el('audio',d);a.controls=true;a.preload='none';a.src=src}
     const who=(x.extmetadata?.Artist?.value||'').replace(/<[^>]*>/g,'').trim().slice(0,40);
     const c=el('small',d),l=el('a',c,who+' · '+(x.extmetadata?.LicenseShortName?.value||'see source'));l.href=x.descriptionurl;l.target='_blank';l.style.color='inherit';
     const b=el('button',d,'Download ('+(kind=='image'?'picture':(x.size/1e6).toFixed(1)+' MB')+')');
@@ -245,8 +250,9 @@ rank=async function(){try{await sync();rows=(await api()).users;note=''}catch(e)
  const r=el('div',board);r.className='row';
  if(S.online)el('button',r,'Show recovery code').onclick=()=>prompt('Keep this private. It signs you in on another device.',S.online.name+'#'+S.online.token);
  else el('button',r,'Join').onclick=()=>$('#join').showModal()};
-$('#ok').onclick=async()=>{const v=$('#nm').value.trim()||'',[name,token]=($('#nm').value.includes('#')?$('#nm').value:v).split('#');
- try{const j=await api({name:name.trim(),token,log:token?{}:S.log});S.online={name:j.name,token:j.token};S.name=j.name;for(const d in j.log)S.log[d]=Math.max(S.log[d]||0,j.log[d]);save();$('#join').close();stats();rank()}catch(e){$('#err').textContent=e.message}};
+$('#ok').onclick=async()=>{const btn=$('#ok');if(btn.disabled)return;const v=$('#nm').value.trim()||'',[name,token]=($('#nm').value.includes('#')?$('#nm').value:v).split('#');
+ if(!token&&(name.length<2||name.length>20))return $('#err').textContent='Name: 2 to 20 characters.';
+ btn.disabled=true;try{const j=await api({name:name.trim(),token,log:token?{}:S.log});S.online={name:j.name,token:j.token};S.name=j.name;for(const d in j.log)S.log[d]=Math.max(S.log[d]||0,j.log[d]);save();$('#join').close();stats();rank()}catch(e){$('#err').textContent=e.message}finally{btn.disabled=false}};
 $('#nm').removeAttribute('maxlength');
 $('#later').onclick=()=>$('#join').close();
 if(location.protocol.startsWith('http')){navigator.serviceWorker?.register('/sw.js')}
@@ -269,26 +275,26 @@ setInterval(()=>{const now=Date.now(),d=now-last,prev=last;last=now;
   if(m>credited){S.log[day()]=(S.log[day()]||0)+m-credited;S.sub=S.sub||{};S.sub[S.cur||'General']=(S.sub[S.cur||'General']||0)+m-credited;credited=m;save();stats()}
   if(flow()&&e>=7200)end()}
  snap()},1000);
-addEventListener('pagehide',snap);document.addEventListener('visibilitychange',snap);
+addEventListener('pagehide',()=>{snap();try{if(S.online)navigator.sendBeacon('/api/board',new Blob([JSON.stringify({...S.online,log:S.log})],{type:'application/json'}))}catch(e){}});document.addEventListener('visibilitychange',snap);
 (()=>{const st=J('sr_timer',null);if(!st||st.tech!=S.tech||Date.now()-st.seen>216e5)return;
  ({brk,rounds,credited,len}=st);$('#intent').value=st.intent||'';used=st.used;
  if(st.run){if(Date.now()-st.seen>120000){used+=(st.seen-st.t0)/1000;run=false;draw();$('#phase').textContent='Welcome back. Your session was paused when you left, and the time you studied is saved.'}else{t0=st.t0;run=true;draw()}}else draw()})();
 navigator.storage?.persist?.();
 
 /* sync merges your saved days back, and shows who is studying right now */
-sync=async function(){if(!S.online)return;try{const j=await api({...S.online,log:S.log,live:run&&!brk});for(const d in j.log)S.log[d]=Math.max(S.log[d]||0,j.log[d]);save();oldStats();note=''}catch(e){note=e.message}};
+let lastSync=0;sync=async function(){if(!S.online)return;const now=Date.now();if(now-lastSync<20000)return;lastSync=now;try{const j=await api({...S.online,log:S.log,live:run&&!brk});for(const d in j.log)S.log[d]=Math.max(S.log[d]||0,j.log[d]);save();oldStats();note=''}catch(e){note=e.message}};
 sync();
 </script>
 <script>
 /* repair a day you forgot to log */
 (()=>{const g=document.querySelector('section[data-n="Progress"]'),r=el('div',g);r.className='row';el('b',r,'Missed time? Add it:');
- const d=el('input',r),m=el('input',r),b=el('button',r,'Add');d.type='date';d.max=day();m.type='number';m.min=1;m.max=600;m.placeholder='minutes';m.style.width='100px';
+ const d=el('input',r),m=el('input',r),b=el('button',r,'Add');d.type='date';d.max=day();m.type='number';m.min=1;m.max=600;m.placeholder='minutes';m.style.width='100px';d.setAttribute('aria-label','Date studied');m.setAttribute('aria-label','Minutes studied');
  b.onclick=()=>{const v=Math.min(600,Math.floor(+m.value));if(!d.value||d.value>day()||!(v>0))return alert('Pick a date up to today and minutes.');S.log[d.value]=(S.log[d.value]||0)+v;save();stats();d.value=m.value='';b.textContent='Added';setTimeout(()=>b.textContent='Add',1500)};
  el('small',g,'Streak shield: you can miss one day in any seven without losing your streak.')})();
 </script>
 <script>
 /* subjects, garden, exam countdown, auto-start, notifications */
-const subj=el('input');subj.placeholder='Subject (Math, Biology…)';subj.setAttribute('list','subs');subj.value=S.cur||'';subj.dir='auto';subj.style.cssText='width:100%;margin:8px 0';
+const subj=el('input');subj.placeholder='Subject (Math, Biology…)';subj.setAttribute('aria-label','Subject');subj.setAttribute('list','subs');subj.value=S.cur||'';subj.dir='auto';subj.style.cssText='width:100%;margin:8px 0';
 $('#intent').after(subj);const dl=el('datalist',document.body);dl.id='subs';
 const subList=()=>{dl.textContent='';Object.keys(S.sub||{}).forEach(k=>el('option',dl).value=k)};subList();
 subj.onchange=()=>{S.cur=subj.value.trim()||'General';save();subList()};
@@ -498,7 +504,7 @@ chk(c2,'Nudge me if I leave this tab','nudgeTab');el('p',c2,'Language');row(c2,'
 const BT={ar:{chk:[m=>`لسه معايا؟ عدّى ${m} دقيقة.`,()=>S.cur&&S.cur!='General'?`لسه في ${S.cur}؟ كمّل، أنا جنبك.`:'لسه ماسك في اللي بتعمله؟ أنا جنبك.','خد نفس، اشرب مية لو عطشان، وكمّل.','مش لازم تفهم كل حاجة دلوقتي. كمّل بس.','الجزء الصعب عدّى. شوية كمان.','أنا بذاكر معاك هنا. إنت كمان، صح؟'],away:['فين رحت؟ الوقت ماشي وإنت بره.','الجلسة لسه شغالة. ارجع لما تخلص اللي بتعمله.'],back:'حمدلله على السلامة. كمّل من حيث وقفت.',pause:'شكلك مشيت من قدام الشاشة، فوقفت العداد عشان وقتك يفضل صادق.',here:'معاك',rest:'هستريح شوية',go:'كمّل'},
  en:{chk:[m=>`Still with me? ${m} minutes in.`,()=>S.cur&&S.cur!='General'?`Still on ${S.cur}? Keep going, I'm right here.`:'Still on it? I’m right here with you.','Deep breath, sip of water, keep going.','You don’t have to get it all today. Just keep going.','The hard part is behind you. A bit more.','I’m studying here too. You are, right?'],away:['Where did you go? The clock is still running.','Your session is still going. Come back when you’re done.'],back:'Welcome back. Pick up where you left off.',pause:'Looks like you stepped away, so I paused the timer to keep your time honest.',here:'I’m here',rest:'Need a break',go:'Resume'}};
 const L=()=>BT[S.lang||'ar'],pick=a=>{let x;do x=a[Math.random()*a.length|0];while(x===pick.l&&a.length>1);return pick.l=x};
-const bd=$('#buddy');let bt,ct,nm=null,away;
+const bd=$('#buddy');let bt,ct,nm=null,away,awayFlag=false;
 const hide=()=>{clearTimeout(bt);clearTimeout(ct);bd.classList.remove('show')};
 function say(msg,btns=[],ms=7000){clearTimeout(bt);bd.textContent='';el('span',bd,msg);const r=el('div',bd);r.className='row';btns.forEach(([l,f])=>el('button',r,l).onclick=()=>{hide();f&&f()});bd.classList.add('show');if(ms)bt=setTimeout(hide,ms);
  try{if(document.hidden&&S.notif&&Notification.permission=='granted')new Notification('Study Room',{body:msg})}catch(e){}}
@@ -507,8 +513,8 @@ function ask(m){const t=L(),f=pick(t.chk);say(typeof f=='function'?f(m):f,[[t.he
 setInterval(()=>{if(!run||brk||S.buddy===false)return;const e=elapsed()/60,bi=S.bi||20;if(nm==null)nm=Math.floor(e/bi+1)*bi;if(e>=nm){nm=Math.floor(e/bi+1)*bi;ask(Math.floor(e))}},1000);
 const _s6=setup;setup=(b,s)=>{nm=null;hide();_s6(b,s)};
 document.addEventListener('visibilitychange',()=>{if(S.nudgeTab===false)return;
- if(document.hidden&&run&&!brk)away=setTimeout(()=>{const m=pick(L().away);document.title=m;try{if(S.notif&&Notification.permission=='granted')new Notification('Study Room',{body:m})}catch(e){}},20000);
- else{clearTimeout(away);if(run&&!brk&&document.title.length>12)say(L().back,[],4000)}});
+ if(document.hidden&&run&&!brk)away=setTimeout(()=>{awayFlag=true;const m=pick(L().away);document.title=m;try{if(S.notif&&Notification.permission=='granted')new Notification('Study Room',{body:m})}catch(e){}},20000);
+ else{clearTimeout(away);if(awayFlag){awayFlag=false;draw();if(run&&!brk)say(L().back,[],4000)}}});
 /* a plain-language Review page */
 const rp=document.querySelector('section[data-n="Review"] > p');if(rp){const h=el('div');h.className='rev-help';h.dir='rtl';h.innerHTML='<b>إيه هي صفحة Review؟</b> دي طريقة <b>التكرار المتباعد</b> عشان المعلومة تثبت وما تتنسيش. اكتب أي حاجة ذاكرتها، والتطبيق يفكّرك تراجعها بعد <b>1 ← 3 ← 7 ← 14 ← 30 يوم</b>. لما يجي الميعاد افتكرها من دماغك الأول من غير ما تفتح الورق، وبعدين اضغط <b>Recalled</b> لو افتكرتها أو <b>Forgot</b> لو نسيتها.';rp.replaceWith(h)}
 </script>
@@ -567,10 +573,13 @@ sb.forEach((b,i)=>{const t=b.textContent;b.textContent='';el('span',b,t);b.style
 /* leaderboard podium (names are written as text, never as HTML) */
 rank=async function(){try{await sync();rows=(await api()).users;note=''}catch(e){note='Offline or not connected. '+e.message}
  board.textContent='';el('p',board,note||(S.online?'Signed in as '+S.online.name:'Join to appear here.')).className='lb-note';
- const so=[...rows].sort((a,b)=>week(b.log)-week(a.log)),mx=Math.max(...so.map(p=>week(p.log)),1),lv=p=>Date.now()-(p.live||0)<150000,pod=el('div',board);pod.className='lb-podium';
- (so.length>=3?[so[1],so[0],so[2]]:so).forEach(p=>{const i=so.indexOf(p),c=el('div',pod);c.className='lb-pod'+(i?'':' first');el('span',c,['🥇','🥈','🥉'][i]).className='medal';el('div',c,p.name).className='lname';el('div',c,week(p.log)+' min').className='lmin';el('div',c,'🔥 '+streak(p.log)+'d'+(lv(p)?' · 🟢 live':'')).className='lstr'});
- const ls=el('div',board);ls.className='lb-list';so.slice(3).forEach((p,i)=>{const r=el('div',ls);r.className='lb-row';el('b',r,i+4);const m=el('div',r),n=el('div',m);el('b',n,p.name);if(lv(p))n.append(' 🟢');const bw=el('div',m);bw.className='bw';el('i',bw).style.width=Math.round(week(p.log)/mx*100)+'%';el('span',r,week(p.log)+' min · 🔥 '+streak(p.log))});
- const r=el('div',board);r.className='row';if(S.online)el('button',r,'Show recovery code').onclick=()=>prompt('Keep this private. It signs you in on another device.',S.online.name+'#'+S.online.token);else el('button',r,'Join leaderboard').onclick=()=>$('#join').showModal();lbDot()};
+ const so=[...rows,...J('sr_friends',[])].sort((a,b)=>week(b.log)-week(a.log)),mx=Math.max(...so.map(p=>week(p.log)),1),lv=p=>Date.now()-(p.live||0)<150000,pod=el('div',board);pod.className='lb-podium';
+ (so.length>=3?[so[1],so[0],so[2]]:so).forEach(p=>{const i=so.indexOf(p),c=el('div',pod);c.className='lb-pod'+(i?'':' first');el('span',c,['🥇','🥈','🥉'][i]).className='medal';el('div',c,p.name+(p.friend?' 🤝':'')).className='lname';el('div',c,week(p.log)+' min').className='lmin';el('div',c,'🔥 '+streak(p.log)+'d'+(lv(p)?' · 🟢 live':'')).className='lstr'});
+ const ls=el('div',board);ls.className='lb-list';so.slice(3).forEach((p,i)=>{const r=el('div',ls);r.className='lb-row';el('b',r,i+4);const m=el('div',r),n=el('div',m);el('b',n,p.name+(p.friend?' 🤝':''));if(lv(p))n.append(' 🟢');const bw=el('div',m);bw.className='bw';el('i',bw).style.width=Math.round(week(p.log)/mx*100)+'%';el('span',r,week(p.log)+' min · 🔥 '+streak(p.log))});
+ const r=el('div',board);r.className='row';if(S.online)el('button',r,'Show recovery code').onclick=()=>prompt('Keep this private. It signs you in on another device.',S.online.name+'#'+S.online.token);else el('button',r,'Join leaderboard').onclick=()=>$('#join').showModal();
+ el('button',r,'Copy my score code').onclick=()=>prompt('Send this code to a friend',btoa(encodeURIComponent(JSON.stringify({name:S.name,log:S.log}))));
+ el('button',r,'Add a friend’s code').onclick=()=>{try{const f=JSON.parse(decodeURIComponent(atob(prompt('Paste the code').trim())));if(typeof f.name!='string'||!f.log)throw 0;for(const k in f.log)f.log[k]=+f.log[k]||0;f.friend=true;put('sr_friends',[...J('sr_friends',[]).filter(x=>x.name!=f.name),f]);rank()}catch(e){alert('That code is not valid.')}};
+ lbDot()};
 /* buddy: wellness lines and break tips */
 BT.ar.chk.push('قوم اشرب مية، تركيزك محتاج ترطيب.','شيل عينك من على الشاشة 20 ثانية وبص بعيد.','افرد ضهرك وريّح كتافك دقيقة، وكمّل.','لو الأذان دخل، قوم صلّي وارجع بنفس هادية.');
 BT.en.chk.push('Drink some water, your focus needs it.','Look away from the screen for 20 seconds.','Roll your shoulders for a minute, then carry on.');
