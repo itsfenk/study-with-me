@@ -76,7 +76,7 @@ dialog{width:min(360px,92vw);background:#141824;color:var(--ink);border:1px soli
 const $=s=>document.querySelector(s),el=(t,p,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;p&&p.append(e);return e};
 let S={tasks:[],park:[],revs:[],log:{},goal:120,tech:0,cf:40,cb:8,scene:0};
 try{Object.assign(S,JSON.parse(localStorage.studyroom||'{}'))}catch(e){}
-const save=()=>{try{localStorage.studyroom=JSON.stringify(S)}catch(e){}};
+let save=()=>{try{localStorage.studyroom=JSON.stringify(S)}catch(e){}};
 const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString('en-CA')};
 
 /* timer */
@@ -157,8 +157,8 @@ $('#go').onclick=toggle;$('#skip').onclick=end;$('#reset').onclick=()=>setup(brk
 const zen=()=>document.body.classList.toggle('zen'),full=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
 $('#zen').onclick=zen;$('#full').onclick=full;
 onkeydown=e=>{if(e.target.matches('input,select,textarea,button')||document.querySelector('dialog[open]'))return;const K=S.keys||{toggle:'Space',focus:'KeyX',zen:'KeyZ',full:'KeyF'};if(e.code===K.toggle){e.preventDefault();toggle()}else if(e.code===K.zen){e.preventDefault();zen()}else if(e.code===K.full){e.preventDefault();full()}};
-$('#exp').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)]));a.download='study-room-backup.json';a.click()};
-$('#imp').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!j||typeof j!='object'||Array.isArray(j))throw 0;Object.assign(S,j);save();location.reload()}catch(x){alert('That file is not a Study Room backup.')}};
+$('#exp').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({...S,online:undefined})]));a.download='study-room-backup.json';a.click()};
+$('#imp').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!j||typeof j!='object'||Array.isArray(j))throw 0;delete j.online;Object.assign(S,j);save();location.reload()}catch(x){alert('That file is not a Study Room backup.')}};
 let rz;onresize=()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(paint)};setup(false);lists();stats();paint();
 </script>
 <div id="focus" title="Click to start or pause. Esc to leave."></div>
@@ -252,7 +252,7 @@ rank=async function(){try{await sync();rows=(await api()).users;note=''}catch(e)
  else el('button',r,'Join').onclick=()=>$('#join').showModal()};
 $('#ok').onclick=async()=>{const btn=$('#ok');if(btn.disabled)return;const v=$('#nm').value.trim()||'',[name,token]=($('#nm').value.includes('#')?$('#nm').value:v).split('#');
  if(!token&&(name.length<2||name.length>20))return $('#err').textContent='Name: 2 to 20 characters.';
- btn.disabled=true;try{const j=await api({name:name.trim(),token,log:token?{}:S.log});S.online={name:j.name,token:j.token};S.name=j.name;for(const d in j.log)S.log[d]=Math.max(S.log[d]||0,j.log[d]);save();$('#join').close();stats();rank()}catch(e){$('#err').textContent=e.message}finally{btn.disabled=false}};
+ btn.disabled=true;try{const j=await api({name:name.trim(),token,log:token?{}:S.log,pull:!!token});if(j.state){Object.assign(S,j.state);S._lastPull=j.stateAt}S.online={name:j.name,token:j.token};S.name=j.name;for(const d in j.log)S.log[d]=Math.max(S.log[d]||0,j.log[d]);save();$('#join').close();if(j.state)return location.reload();stats();rank()}catch(e){$('#err').textContent=e.message}finally{btn.disabled=false}};
 $('#nm').removeAttribute('maxlength');
 $('#later').onclick=()=>$('#join').close();
 if(location.protocol.startsWith('http')){navigator.serviceWorker?.register('/sw.js')}
@@ -556,7 +556,7 @@ section[data-n=Tasks].on .two>*{animation:inl .5s both}section[data-n=Tasks].on 
 </style>
 <div id="vgoal"><span class="vg-top" id="vgp">0%</span><div class="vg-track"><div class="vg-fill" id="vgf"></div></div><span class="vg-lbl" id="vgl"></span></div>
 <script>
-const vg=()=>{const m=S.log[day()]||0,g=Math.max(1,S.goal||120),p=Math.min(100,Math.round(m/g*100));$('#vgf').style.height=p+'%';$('#vgp').textContent=p+'%';$('#vgl').innerHTML=m+'/'+g+'<br>min'};
+const vg=()=>{const m=+S.log[day()]||0,g=Math.max(1,+S.goal||120),p=Math.min(100,Math.round(m/g*100));$('#vgf').style.height=p+'%';$('#vgp').textContent=p+'%';$('#vgl').innerHTML=m+'/'+g+'<br>min'};
 const _s7=stats;stats=()=>{_s7();vg()};vg();
 /* page layouts */
 const ts=document.querySelector('section[data-n=Tasks]'),two=el('div',ts);two.className='two';
@@ -1773,7 +1773,7 @@ html[dir="rtl"] .sw-tgl input:checked + span::before{transform:translateX(-20px)
   const flB=$('#flame b');
   if(flB){const n=streak(S.log);flB.textContent=isAr?`${n} ${n===1?'يوم':'أيام'}`:`${n} day${n==1?'':'s'}`}
   const vgl=$('#vgl');
-  if(vgl){const m=S.log[day()]||0,g=Math.max(1,S.goal||120);vgl.innerHTML=isAr?`${m}/${g}<br>دقيقة`:`${m}/${g}<br>min`}
+  if(vgl){const m=+S.log[day()]||0,g=Math.max(1,+S.goal||120);vgl.innerHTML=isAr?`${m}/${g}<br>دقيقة`:`${m}/${g}<br>min`}
   const v3L=document.querySelector('#v3rail .v3-mini small');
   if(v3L)v3L.textContent=isAr?(brk?'استراحة':'تركيز'):(brk?'Break':'Focus');
 
@@ -2257,12 +2257,19 @@ html[data-mode="light"] .sd-stars button{color:#cbd5e1}
  let activeRoom=S.room||'',roomPoll=null,roomState=null;
  async function roomReq(payload){
   if(payload){
-   const r=await fetch('/api/board',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'room',...payload})});
-   return r.json();
+   const r=await fetch('/api/board',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'room',cid:S.cid||(S.cid=Math.random().toString(36).slice(2)+Date.now().toString(36)),name:S.online?.name||S.name||'Guest',studying:run&&!brk,...payload})});
+   const j=await r.json();if(!r.ok||j.error)throw Error(j.error);
+   if(j.room)skew=j.room.now-Date.now();
+   return j;
   }
-  const r=await fetch('/api/board?room='+encodeURIComponent(activeRoom));
-  return r.json();
+  return roomReq({code:activeRoom});
  }
+ let skew=0,roomTick=null,followed=0;
+ const followTimer=()=>{
+  const r=roomState;if(!S.followRoom||!r||r.t0===followed)return;
+  followed=r.t0;setup(r.brk,r.len);used=r.used;if(r.run){run=true;t0=r.t0-skew}
+  credited=Math.floor(elapsed()/60);draw(); // don't credit minutes from before you followed
+ };
  function attachRoomBox(){
   if(!board.classList.contains('on'))return;
   if(board.querySelector('.room-box'))return;
@@ -2279,7 +2286,7 @@ html[data-mode="light"] .sd-stars button{color:#cbd5e1}
 
   const drawRoom=()=>{
    if(!roomState){tDisp.textContent='--:--';mems.textContent='';return}
-   const elap=roomState.used+(roomState.run?(Date.now()-roomState.t0)/1000:0);
+   const elap=roomState.used+(roomState.run?(Date.now()+skew-roomState.t0)/1000:0);
    const rem=Math.max(0,Math.round(roomState.len-elap));
    tDisp.textContent=String(rem/60|0).padStart(2,'0')+':'+String(rem%60).padStart(2,'0')+(roomState.run?' 🟢':' ⏸');
    mems.textContent='';
@@ -2287,27 +2294,28 @@ html[data-mode="light"] .sd-stars button{color:#cbd5e1}
   };
   const poll=async()=>{
    if(!activeRoom)return;
-   try{const j=await roomReq();roomState=j.room;drawRoom()}catch(e){}
+   try{const j=await roomReq();roomState=j.room;followTimer();drawRoom()}catch(e){}
   };
+  const startRoom=()=>{clearInterval(roomPoll);clearInterval(roomTick);roomPoll=setInterval(poll,10000);roomTick=setInterval(drawRoom,1000)};
   jBtn.onclick=async()=>{
    const code=inp.value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g,'').slice(0,12);
    if(code.length<2)return;
    activeRoom=code;S.room=code;save();
-   try{const j=await roomReq({code,name:S.online?.name||S.name||'Guest'});roomState=j.room;drawRoom()}catch(e){}
-   clearInterval(roomPoll);roomPoll=setInterval(poll,5000);
+   try{const j=await roomReq({code});roomState=j.room;drawRoom()}catch(e){alert(e.message)}
+   startRoom();
   };
   syncTBtn.onclick=async()=>{
    if(!activeRoom)return;
    try{
-    const j=await roomReq({code:activeRoom,name:S.online?.name||S.name||'Guest',op:'setTimer',run,brk,len,used:elapsed()});
+    const j=await roomReq({code:activeRoom,op:'setTimer',run,brk,len,used:elapsed()});
     roomState=j.room;drawRoom();
    }catch(e){}
   };
   leaveBtn.onclick=async()=>{
-   if(activeRoom)try{await roomReq({code:activeRoom,name:S.online?.name||S.name||'Guest',op:'leave'})}catch(e){}
-   activeRoom='';S.room='';roomState=null;save();clearInterval(roomPoll);drawRoom();
+   if(activeRoom)try{await roomReq({code:activeRoom,op:'leave'})}catch(e){}
+   activeRoom='';S.room='';roomState=null;save();clearInterval(roomPoll);clearInterval(roomTick);drawRoom();
   };
-  if(activeRoom){poll();clearInterval(roomPoll);roomPoll=setInterval(poll,5000)}
+  if(activeRoom){poll();startRoom()}
  }
 
  /* =========================================================
@@ -2321,7 +2329,7 @@ html[data-mode="light"] .sd-stars button{color:#cbd5e1}
    if(!S.online)return alert(isAr()?'سجّل دخولك في الليدر بورد الأول عشان المزامنة تشتغل.':'Join the Leaderboard first to enable cloud sync.');
    fBtn.disabled=true;
    try{
-    const payload={tasks:S.tasks,park:S.park,revs:S.revs,sub:S.sub,subGoals:S.subGoals,plan:S.plan,exam:S.exam,calTiers:S.calTiers,goal:S.goal,tech:S.tech,theme:S.theme,mode:S.mode,ui:S.ui,uiLang:S.uiLang};
+    const payload={tasks:S.tasks,park:S.park,revs:S.revs,sub:S.sub,subGoals:S.subGoals,plan:S.plan,exam:S.exam,calTiers:S.calTiers,goal:S.goal,tech:S.tech,theme:S.theme,mode:S.mode,ui:S.ui,uiLang:S.uiLang,keys:S.keys,sessions:(S.sessions||[]).slice(-100)};
     const j=await api({...S.online,log:S.log,live:run&&!brk,state:payload});
     for(const d in j.log)S.log[d]=Math.max(S.log[d]||0,j.log[d]);
     save();
@@ -2334,7 +2342,7 @@ html[data-mode="light"] .sd-stars button{color:#cbd5e1}
   pullBtn.onclick=async()=>{
    if(!S.online)return alert(isAr()?'سجّل دخولك في الليدر بورد الأول.':'Join the Leaderboard first.');
    try{
-    const j=await api({...S.online,log:S.log});
+    const j=await api({...S.online,log:S.log,pull:true});
     if(j.state){Object.assign(S,j.state);save();location.reload()}
     else alert(isAr()?'مفيش نسخة سحابية محفوظة لسه.':'No cloud backup found yet.');
    }catch(e){alert(e.message)}
@@ -2559,7 +2567,17 @@ body.menu:not([data-ui="v1"]):not([data-ui="v3"]) #modeBtn{display:none!importan
  };
 
  /* 6. Debounced AUTO cloud sync (includes last 100 sessions!) + auto-pull once on load */
- let autoSyncT=null;
+ let autoSyncT=null,pulled=false;
+ const pullCloud=async()=>{
+  const j=await api({...S.online,log:S.log,pull:true});
+  if(j.state&&j.stateAt>(S._lastPull||0)){
+   for(const k of ['tasks','park','revs','subGoals','plan'])if(j.state[k])S[k]=j.state[k];
+   if(Array.isArray(j.state.sessions)&&j.state.sessions.length>(S.sessions||[]).length)S.sessions=j.state.sessions;
+   S._lastPull=j.stateAt;
+  }
+  for(const d in j.log)S.log[d]=Math.max(S.log[d]||0,j.log[d]);
+  pulled=true;_origSave();
+ };
  const buildCloudPayload=()=>({
   tasks:S.tasks,park:S.park,revs:S.revs,sub:S.sub,subGoals:S.subGoals,
   plan:S.plan,exam:S.exam,calTiers:S.calTiers,goal:S.goal,tech:S.tech,
@@ -2573,7 +2591,9 @@ body.menu:not([data-ui="v1"]):not([data-ui="v3"]) #modeBtn{display:none!importan
   clearTimeout(autoSyncT);
   autoSyncT=setTimeout(async()=>{
    try{
+    if(!pulled)await pullCloud(); // never overwrite the cloud copy before reading it
     const j=await api({...S.online,log:S.log,live:run&&!brk,state:buildCloudPayload()});
+    if(j.stateAt)S._lastPull=j.stateAt;
     if(j&&j.log)for(const d in j.log)S.log[d]=Math.max(S.log[d]||0,j.log[d]);
     _origSave();
    }catch(e){}
@@ -2583,18 +2603,7 @@ body.menu:not([data-ui="v1"]):not([data-ui="v3"]) #modeBtn{display:none!importan
  /* Auto-pull cloud state once on page load if online */
  if(S.online&&navigator.onLine){
   setTimeout(async()=>{
-   try{
-    const j=await api({...S.online,log:S.log});
-    if(j&&j.state&&typeof j.state==='object'&&j.stateAt>(S._lastPull||0)){
-     S._lastPull=j.stateAt;
-     if(Array.isArray(j.state.sessions)&&j.state.sessions.length>(S.sessions||[]).length)S.sessions=j.state.sessions;
-     if(j.state.tasks)S.tasks=j.state.tasks;
-     if(j.state.subGoals)S.subGoals=j.state.subGoals;
-     if(j.state.plan)S.plan=j.state.plan;
-     if(j.log)for(const d in j.log)S.log[d]=Math.max(S.log[d]||0,j.log[d]);
-     _origSave();lists();stats();triggerTasksRender();
-    }
-   }catch(e){}
+   try{await pullCloud();lists();stats();triggerTasksRender()}catch(e){}
   },1800);
  }
 
@@ -2620,6 +2629,8 @@ body.menu:not([data-ui="v1"]):not([data-ui="v3"]) #modeBtn{display:none!importan
  };
 
  /* Hook everything smoothly */
+ const _rank6=rank;
+ rank=async()=>{await _rank6();enhanceRoomBox()};
  const _prevOpenV6=openPage;
  openPage=n=>{
   _prevOpenV6(n);
