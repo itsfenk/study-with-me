@@ -119,13 +119,24 @@ html[data-mode="light"] #sr-ver-badge{background:#ffffffcc;border-color:#cbd5e1;
 html[data-mode="light"] #sr-ver-badge:hover{color:#0f172a;border-color:var(--lamp)}
 
 /* Dead-center, symmetric #custom (Focus / Break) row across ALL layouts & RTL/LTR */
-#custom{
- display:flex!important;align-items:center!important;justify-content:center!important;
- gap:10px 14px!important;flex-wrap:wrap!important;
- width:fit-content!important;max-width:100%!important;
- margin:6px auto 4px!important;padding:0!important;
- text-align:center!important;font-size:13px!important;
+#custom[hidden]{display:none!important}
+#custom:not([hidden]){
+ align-items:center;justify-content:center;
+ gap:10px 12px;flex-wrap:wrap;
+ width:fit-content;max-width:96%;
+ margin:8px auto 4px;padding:7px 14px;
+ border-radius:16px;background:var(--soft);border:1px solid var(--line);
+ text-align:center;font-size:13px;
 }
+#sr-migrate-bar{
+ position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:990;
+ display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;
+ max-width:min(560px,92vw);padding:8px 14px;border-radius:99px;
+ background:var(--panel);border:1px solid var(--lamp);color:var(--ink);
+ box-shadow:0 10px 30px #00000055;font-size:12.5px;
+}
+#sr-migrate-bar button{padding:5px 12px;border-radius:99px;font-size:12px;font-weight:700;background:var(--lamp);border:0;color:#1d1408}
+#sr-migrate-bar button.sr-mig-x{background:var(--soft);color:var(--mute);padding:4px 8px;border:1px solid var(--line)}
 #custom input#cf,#custom input#cb{
  width:66px!important;min-width:66px!important;
  padding:7px 8px!important;border-radius:12px!important;

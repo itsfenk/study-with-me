@@ -102,12 +102,12 @@
 })();
 
  // Subtle bottom-right version badge + one-tap update check
- window.SR_VERSION='v9.28';
+ window.SR_VERSION='v10.3';
  (function(){
   const isAr=()=>typeof S!=='undefined'&&S.uiLang==='ar';
   if(document.getElementById('sr-ver-badge'))return;
   const b=document.createElement('button');
-  b.id='sr-ver-badge';b.type='button';b.textContent='v9.28';
+  b.id='sr-ver-badge';b.type='button';b.textContent='v10.3';
   b.title=isAr()?'إصدار التطبيق — اضغط للتحقق من التحديثات':'App version — click to check for updates';
   b.onclick=async()=>{
    const msg=(m)=>typeof srToast==='function'?srToast(m):alert(m);
@@ -130,4 +130,55 @@
    }
   };
   document.body.append(b);
+ })();
+
+ // Seamless 1-click domain migration: study-room-vercel.vercel.app -> zaker-m3aya.vercel.app
+ (function(){
+  const OLD_HOST='study-room-vercel.vercel.app';
+  const NEW_HOST='zaker-m3aya.vercel.app';
+  const isAr=()=>typeof S!=='undefined'&&S.uiLang==='ar';
+  // 1) Receiving side on zaker-m3aya.vercel.app: auto-read #migrate=... hash (never sent to server!)
+  const h=location.hash||'';
+  if(h.startsWith('#migrate=')){
+   try{
+    const raw=decodeURIComponent(h.slice(9));
+    const data=JSON.parse(decodeURIComponent(escape(atob(raw))));
+    history.replaceState(null,'',location.pathname+location.search);
+    if(data&&data.n&&data.t){
+     if(typeof S!=='undefined'){
+      S.online={name:String(data.n),token:String(data.t)};
+      S.name=String(data.n);
+      if(data.log&&typeof data.log==='object'){S.log=S.log||{};for(const d in data.log)S.log[d]=Math.max(S.log[d]||0,+data.log[d]||0)}
+      if(typeof save==='function')save();
+      if(typeof srToast==='function')srToast(isAr()?`✅ تم نقل حسابك (${data.n}) بنجاح على الدومين الجديد!`:`✅ Account (${data.n}) moved to the new domain!`);
+      if(typeof api==='function'){
+       api({name:data.n,token:data.t,log:S.log||{},pull:true}).then(j=>{
+        if(j&&j.state){Object.assign(S,j.state);S._lastPull=j.stateAt;if(typeof save==='function')save();location.reload()}
+        else if(typeof stats==='function'){stats();if(typeof rank==='function')rank()}
+       }).catch(()=>{});
+      }
+     }
+    }
+   }catch(e){try{history.replaceState(null,'',location.pathname+location.search)}catch{}}
+   return;
+  }
+  // 2) Sending side on study-room-vercel.vercel.app: show sleek 1-click transfer bar
+  if(location.hostname===OLD_HOST&&!sessionStorage.getItem('sr_mig_hide')){
+   const bar=document.createElement('div');bar.id='sr-migrate-bar';bar.dir=isAr()?'rtl':'ltr';
+   const sp=document.createElement('span');
+   sp.textContent=isAr()?'🚀 انتقلنا للدومين الجديد zaker-m3aya.vercel.app':'🚀 We moved to zaker-m3aya.vercel.app';
+   const go=document.createElement('button');go.type='button';
+   go.textContent=isAr()?'انقل حسابي بضغطة واحدة':'Move my account';
+   go.onclick=()=>{
+    try{
+     const payload=S.online&&S.online.token?{n:S.online.name,t:S.online.token,log:S.log||{}}:null;
+     if(!payload){location.href='https://'+NEW_HOST+'/';return;}
+     const b64=btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+     location.href='https://'+NEW_HOST+'/#migrate='+encodeURIComponent(b64);
+    }catch{location.href='https://'+NEW_HOST+'/'}
+   };
+   const x=document.createElement('button');x.type='button';x.className='sr-mig-x';x.textContent='×';
+   x.onclick=()=>{sessionStorage.setItem('sr_mig_hide','1');bar.remove()};
+   bar.append(sp,go,x);document.body.append(bar);
+  }
  })();

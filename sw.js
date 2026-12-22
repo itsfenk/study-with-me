@@ -1,6 +1,6 @@
 /* Study Room service worker: precached app shell for offline use,
    network-first everywhere else so deploys go live immediately, fonts cache-first. */
-const VER = 'sr-v53';
+const VER = 'sr-v55';
 const SHELL = ['/', '/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/icon-512.png', '/css/deck.css', '/js/deck-layout.js', '/js/hooks.js',
   '/js/core.js',
   '/js/smart-study.js', '/js/polish-ux.js', '/css/smart-study.css', '/css/polish-ux.css',
