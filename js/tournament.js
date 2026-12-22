@@ -220,9 +220,21 @@
     ['3',isAr()?'3 أيام':'3 days'],
     ['7',isAr()?'7 أيام (أسبوع)':'7 days (1 week)'],
     ['14',isAr()?'14 يوم (أسبوعين)':'14 days (2 weeks)'],
-    ['30',isAr()?'30 يوم (شهر)':'30 days (1 month)']
+    ['30',isAr()?'30 يوم (شهر)':'30 days (1 month)'],
+    ['custom',isAr()?'مخصّص (حدد الأيام)':'Custom (days)']
    ].forEach(([v,lbl])=>{const o=el('option',dsel,lbl);o.value=v});
    dsel.value='7';
+   const dCustom=el('input',r3);
+   dCustom.type='number';dCustom.min='1';dCustom.max='365';dCustom.value='8';
+   dCustom.style.cssText='width:78px;display:none';
+   dCustom.setAttribute('aria-label',isAr()?'عدد الأيام':'Number of days');
+   const dUnit=el('small',r3,isAr()?'يوم':'days');
+   dUnit.style.cssText='color:var(--mute);display:none';
+   dsel.onchange=()=>{
+    const show=dsel.value==='custom';
+    dCustom.style.display=show?'inline-block':'none';
+    dUnit.style.display=show?'inline':'none';
+   };
    const dHint=el('small',box,isAr()?'المسابقة بتتفتح كـ Lobby الأول عشان الكل يدخل، وبعدين تضغط «ابدأ» وتعد من الصفر! لما المدة تخلص بتتقفل تلقائي وتعلن أعلى نتيجة.':'Opens as a Lobby so everyone can join, then press Start to count from 0! Auto-closes when time runs out and crowns the leader.');
    dHint.style.cssText='display:block;color:var(--mute);margin-bottom:10px;line-height:1.4';
 
@@ -236,7 +248,7 @@
       op:'create',
       title:nin.value.trim()||(isAr()?'مسابقة المذاكرة':'Study Tournament'),
       goalMin,
-      durationDays:+dsel.value||0
+      durationDays:dsel.value==='custom'?Math.max(1,Math.min(365,Math.round(+dCustom.value||1))):(+dsel.value||0)
      });
      activeCode=tourData.code;S.tourCode=activeCode;save();
     }catch(e){tourErr=e.message}

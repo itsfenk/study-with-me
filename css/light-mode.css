@@ -68,3 +68,11 @@ html[dir="rtl"] #ph button{margin-inline-start:auto}
 html[dir="rtl"] #tabs button.dot::after{margin-left:0;margin-right:5px}
 html[dir="rtl"] .sw-tgl span::before{left:auto;right:2px}
 html[dir="rtl"] .sw-tgl input:checked + span::before{transform:translateX(-20px)}
+
+/* Readable select dropdowns in BOTH Dark & Light mode */
+html:not([data-mode="light"]) select{color-scheme:dark}
+html:not([data-mode="light"]) select option,
+html:not([data-mode="light"]) select optgroup{background:#181c26!important;color:#f7f5f2!important}
+html[data-mode="light"] select{color-scheme:light;color:#0f172a}
+html[data-mode="light"] select option,
+html[data-mode="light"] select optgroup{background:#ffffff!important;color:#0f172a!important}

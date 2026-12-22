@@ -8,7 +8,7 @@ button,input,select{font:inherit;color:inherit;background:var(--soft);border:1px
 button{cursor:pointer;font-weight:500;transition:background .2s}button:hover{background:#ffffff2b}button:disabled{opacity:.55;cursor:default}
 button.on{background:var(--lamp);border-color:var(--lamp);color:#1d1408}
 :focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
-option{color:#000}input::placeholder{color:var(--mute)}input[type=file]{width:100%}
+option{color:#f7f5f2;background:#181c26}input::placeholder{color:var(--mute)}input[type=file]{width:100%}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}#clock .row{justify-content:center}.grow{flex:1;min-width:0}
 #intent{background:var(--glass);border-radius:99px;text-align:center;padding:12px 20px}
 #phase{color:var(--mute);font-size:14px}
