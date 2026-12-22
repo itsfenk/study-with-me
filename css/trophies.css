@@ -48,7 +48,7 @@
   transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
   overflow:hidden;
 }
-.tr-card:hover{transform:translateY(-2px)}
+.tr-card:hover{border-color:var(--lamp);box-shadow:0 6px 16px #00000028}
 .tr-card.locked{opacity:.58;filter:grayscale(.72)}
 .tr-card.unlocked.easy{border-color:#cd7f3299;box-shadow:0 6px 20px #cd7f3224}
 .tr-card.unlocked.medium{border-color:#cbd5e1aa;box-shadow:0 6px 22px #94a3b82c}

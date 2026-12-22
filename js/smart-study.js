@@ -255,7 +255,7 @@
   });
   const lf=el('form',c2);lf.className='row';lf.style.cssText='gap:5px;flex-wrap:wrap;margin-top:auto';
   const lti=el('input',lf);lti.placeholder=isAr()?'اسم البودكاست/الدورة':'Name';lti.style.cssText='flex:1;min-width:90px;padding:6px 8px;font-size:12px';
-  const lui=el('input',lf);lui.placeholder='https://...';lui.style.cssText='flex:1;min-width:110px;padding:6px 8px;font-size:12px';lui.required=true;
+  const lui=el('input',lf);lui.type='url';lui.dir='ltr';lui.placeholder='https://...';lui.style.cssText='flex:1;min-width:110px;padding:6px 8px;font-size:12px;text-align:left';lui.required=true;
   const ladd=el('button',lf,'+');ladd.type='submit';ladd.style.padding='6px 10px';
   lf.onsubmit=e=>{
    e.preventDefault();const url=safeUrl(lui.value);if(!url)return;
@@ -269,7 +269,7 @@
   el('b',h3,isAr()?'📖 وردي اليومي':'📖 My Daily Wird');
   el('span',h3,isAr()?'اختياري':'Optional').className='sb-tag';
   const wi=el('input',c3);wi.value=S.wirdUrl||'';wi.placeholder='https://rifqa.online/';
-  wi.style.cssText='padding:6px 9px;font-size:12px;border-radius:10px';
+  wi.type='url';wi.dir='ltr';wi.style.cssText='padding:6px 9px;font-size:12px;border-radius:10px;text-align:left';
   wi.onchange=()=>{S.wirdUrl=wi.value.trim();save();paintBreaks()};
   if(S.wirdUrl){
    const wa=el('a',c3,isAr()?'افتح الورد اليومي ↗':'Open Daily Wird ↗');
@@ -331,7 +331,13 @@
    paintBreaks();
   }
  });
- after('draw',()=>{if(sndSec&&sndSec.classList.contains('on'))paintBreaks()});
+ let _lastBrkPhase=typeof brk==='boolean'?brk:false;
+ after('draw',()=>{
+  const cur=typeof brk==='boolean'?brk:false;
+  if(cur===_lastBrkPhase)return;
+  _lastBrkPhase=cur;
+  if(sndSec&&sndSec.classList.contains('on')&&!sndSec.contains(document.activeElement))paintBreaks();
+ });
  document.addEventListener('click',e=>{
   if(e.target.closest('button[data-v="ar"],button[data-v="en"]'))setTimeout(()=>{
    relabelSoundsToBreaks();

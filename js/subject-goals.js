@@ -161,6 +161,11 @@
  // Paint immediately AND on Tasks open / language switch / stats update
  paintSG();paintEP();
  after('openPage',n=>{if(n==='Tasks'){paintSG();paintEP()}});
- after('stats',()=>{paintSG();paintEP()});
+ after('stats',()=>{
+  const tSec=document.querySelector('section[data-n="Tasks"]');
+  if(!tSec||!tSec.classList.contains('on'))return;
+  if(!sgEl?.contains(document.activeElement))paintSG();
+  if(!epEl?.contains(document.activeElement))paintEP();
+ });
  document.addEventListener('click',e=>{if(e.target.closest('button[data-v="ar"],button[data-v="en"],.sw-tgl input'))setTimeout(()=>{paintSG();paintEP()},60)});
 })();

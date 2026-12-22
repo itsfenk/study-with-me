@@ -10,7 +10,7 @@
   background:var(--soft);border:1px solid var(--line);
   transition:transform .16s ease,border-color .16s ease;
 }
-.res-card:hover{transform:translateY(-2px);border-color:var(--lamp)}
+.res-card:hover{border-color:var(--lamp);box-shadow:0 6px 18px #0000002e}
 .res-thumb{
   position:relative;width:100%;aspect-ratio:16/9;
   background:#0f172a;overflow:hidden;display:grid;place-items:center;

@@ -78,7 +78,7 @@ html[data-mode="light"] .lb-filters button[aria-pressed="true"]{color:#fff}
 .tl-hr{font-size:11px;color:var(--mute);font-variant-numeric:tabular-nums;text-align:end;padding-inline-end:4px}
 .tl-cell{height:16px;border-radius:4px;background:var(--soft);border:1px solid var(--line);transition:transform .12s,filter .12s}
 .tl-cell.filled{border-color:#00000028}
-.tl-cell:hover{transform:scale(1.12);filter:brightness(1.12);z-index:1}
+.tl-cell:hover{filter:brightness(1.18);outline:1.5px solid var(--lamp);outline-offset:-1px;z-index:1}
 .tl-leg{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:10px;font-size:12px;color:var(--mute)}
 .tl-leg span{display:inline-flex;align-items:center;gap:5px}
 .tl-leg i{width:10px;height:10px;border-radius:3px;display:inline-block}
@@ -87,7 +87,7 @@ html[data-mode="light"] .lb-filters button[aria-pressed="true"]{color:#fff}
 .cal-dow{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:4px;font-size:11px;color:var(--mute);text-align:center}
 .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
 .cal-day{position:relative;min-height:52px;padding:5px 4px;border-radius:10px;background:var(--soft);border:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-between;align-items:center;cursor:pointer;transition:transform .15s,border-color .15s;color:var(--ink)}
-.cal-day:hover{transform:translateY(-2px);border-color:var(--lamp)}
+.cal-day:hover{border-color:var(--lamp);filter:brightness(1.08)}
 .cal-day.sel{outline:2px solid var(--lamp);outline-offset:1px}
 .cal-day.today .cal-num{font-weight:700;text-decoration:underline}
 .cal-day.pad{background:none;border-color:transparent;cursor:default;pointer-events:none}
