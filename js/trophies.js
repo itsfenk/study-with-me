@@ -292,13 +292,31 @@
  renderTrophies();
 
  after('openPage',n=>{
-  if(n==='Trophies'){
+  const isTr=n==='Trophies';
+  // Match each layout's exact native active class:
+  // Modern (#pop) & Studio (#v3rail) use .cur ONLY; Classic (#tabs) uses .on ONLY
+  document.querySelectorAll('#pop button[data-n="Trophies"], #v3rail button[data-n="Trophies"]').forEach(b=>{
+   b.classList.toggle('cur',isTr);
+   b.classList.remove('on','act');
+  });
+  document.querySelectorAll('#tabs button[data-n="Trophies"]').forEach(b=>{
+   b.classList.toggle('on',isTr);
+   b.classList.remove('cur','act');
+  });
+  if(isTr){
    document.querySelectorAll('#side > section').forEach(s=>s.classList.toggle('on',s===sec));
-   document.querySelectorAll('#pop button, #v3rail button, #tabs button').forEach(b=>b.classList.toggle('cur',b.dataset.n==='Trophies'));
+   document.querySelectorAll('#pop button, #v3rail button').forEach(b=>{
+    if(b.dataset.n&&b.dataset.n!=='Trophies')b.classList.remove('cur','on','act');
+   });
+   document.querySelectorAll('#tabs button').forEach(b=>{
+    if(b.dataset.n!=='Trophies')b.classList.remove('on','cur','act');
+   });
    const h=document.querySelector('#ph h2');
    if(h)h.textContent=isAr()?'الشارات':'Trophies';
    checkNewUnlocks();
    renderTrophies();
+  }else{
+   sec.classList.remove('on');
   }
  });
  after('stats',()=>{checkNewUnlocks();if(sec.classList.contains('on'))renderTrophies()});

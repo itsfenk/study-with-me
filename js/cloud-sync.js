@@ -195,7 +195,7 @@
   tasks:S.tasks,park:S.park,revs:S.revs,sub:S.sub,subGoals:S.subGoals,
   plan:S.plan,plans:S.plans,exam:S.exam,exams:S.exams,calTiers:S.calTiers,
   goal:S.goal,tech:S.tech,cf:S.cf,cb:S.cb,cl:S.cl,cn:S.cn,
-  theme:S.theme,mode:S.mode,ui:S.ui,uiLang:S.uiLang,keys:S.keys,
+  theme:S.theme,treeStyle:S.treeStyle,mode:S.mode,ui:S.ui,uiLang:S.uiLang,keys:S.keys,
   resources:S.resources,breakLinks:S.breakLinks,rewards:S.rewards,
   wirdUrl:S.wirdUrl,breakLog:(S.breakLog||[]).slice(0,40),trophies:S.trophies,
   sessions:(S.sessions||[]).slice(-100)

@@ -35,6 +35,22 @@
    const nm=el('span',top);nm.className='sg-name';el('i',nm).style.background=col;nm.append(name);
    const rt=el('span',top);rt.style.cssText='display:inline-flex;align-items:center;gap:8px';
    el('span',rt,`${doneH.toFixed(1)} / ${goalH}h (${pct}%)`);
+   const ed=el('button',rt,'✏️');ed.type='button';ed.className='sg-edit';ed.title=isAr()?'تعديل المادة أو الوقت':'Edit subject or hours';
+   ed.onclick=()=>{
+    if(it.querySelector('.sg-edit-row'))return;
+    const er=el('div',it);er.className='sg-edit-row';
+    const en=el('input',er);en.type='text';en.value=name;en.style.cssText='flex:1;min-width:100px';
+    const eh=el('input',er);eh.type='number';eh.min='0.5';eh.max='100';eh.step='0.5';eh.value=goalH;eh.style.width='76px';
+    const sv=el('button',er,isAr()?'حفظ ✓':'Save ✓');sv.type='button';
+    sv.onclick=()=>{
+     const nn=en.value.trim(),nh=parseFloat(eh.value);
+     if(!nn||!(nh>0))return;
+     if(nn!==name)delete S.subGoals[name];
+     S.subGoals[nn]=nh;save();paintSG();
+    };
+    const cn=el('button',er,isAr()?'إلغاء':'Cancel');cn.type='button';
+    cn.onclick=()=>er.remove();
+   };
    const del=el('button',rt,'✕');del.className='sg-del';del.onclick=()=>{delete S.subGoals[name];save();paintSG()};
    const bar=el('div',it);bar.className='sg-bar';const fill=el('i',bar);fill.style.width=pct+'%';fill.style.background=col;
   });

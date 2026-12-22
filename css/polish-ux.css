@@ -1,0 +1,76 @@
+/* UX Polish: Clean Date Inputs (no clipped dd!), Quick Date Chips, Inline Edit Controls */
+
+input[type="date"]{
+  min-width:162px!important;
+  max-width:100%;
+  padding:8px 12px!important;
+  direction:ltr!important;
+  text-align:left!important;
+  font-family:'Outfit','JetBrains Mono',system-ui,sans-serif;
+  font-size:13px;
+  border-radius:12px!important;
+  border:1px solid var(--line);
+  background:var(--soft);
+  color:var(--ink);
+  cursor:pointer;
+  transition:border-color .15s ease,box-shadow .15s ease;
+}
+input[type="date"]:focus{
+  outline:none;
+  border-color:var(--lamp)!important;
+  box-shadow:0 0 0 2px var(--glow);
+}
+html:not([data-mode="light"]) input[type="date"]{color-scheme:dark}
+html[data-mode="light"] input[type="date"]{color-scheme:light;background:#ffffff;color:#0f172a;border-color:#cbd5e1}
+input[type="date"]::-webkit-calendar-picker-indicator{
+  cursor:pointer;
+  padding:2px;
+  border-radius:6px;
+  opacity:.85;
+  margin-inline-start:6px;
+}
+input[type="date"]::-webkit-calendar-picker-indicator:hover{opacity:1;background:var(--panel)}
+
+.date-enhance{display:inline-flex;flex-direction:column;gap:5px;max-width:100%}
+.date-chips{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.date-chips button{
+  padding:3px 9px!important;
+  border-radius:99px!important;
+  font-size:11px!important;
+  font-weight:600;
+  background:var(--panel);
+  border:1px solid var(--line);
+  color:var(--mute);
+  cursor:pointer;
+}
+.date-chips button:hover,.date-chips button.on{
+  border-color:var(--lamp)!important;
+  color:var(--lamp)!important;
+}
+.date-pretty{
+  font-size:11px;
+  color:var(--lamp);
+  font-weight:600;
+  padding-inline-start:2px;
+}
+
+/* Inline Edit buttons (Subject Goals, Tasks) */
+.sg-edit,.task-edit{
+  padding:2px 7px!important;
+  border-radius:8px!important;
+  font-size:12px!important;
+  background:var(--panel)!important;
+  border:1px solid var(--line)!important;
+  color:var(--mute)!important;
+  cursor:pointer;
+}
+.sg-edit:hover,.task-edit:hover{color:var(--lamp)!important;border-color:var(--lamp)!important}
+.sg-edit-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.sg-edit-row input{padding:5px 8px;border-radius:9px;font-size:12.5px}
+.sg-edit-row button{padding:5px 10px;border-radius:9px;font-size:12px;font-weight:600}
+
+/* Active nav contrast lock across all 3 layouts */
+#pop button.cur{color:var(--ink)!important;background:var(--soft)!important}
+#pop button.cur svg{color:var(--lamp)!important}
+html[data-mode="light"] #pop button.cur{color:#0f172a!important;background:#e2e8f0!important}
+html[data-mode="light"] body[data-ui="v3"] #v3rail button.cur{color:#ffffff!important}
