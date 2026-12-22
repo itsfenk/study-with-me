@@ -15,9 +15,10 @@
  function enhanceDates(){
   document.querySelectorAll('input[type="date"]').forEach(inp=>{
    if(inp.dataset.enhanced==='1'){
-    // Update localized preview if language switched
+    // Update localized preview only when text actually changed
     const pr=inp.parentNode?.querySelector('.date-pretty');
-    if(pr)pr.textContent=fmtDate(inp.value);
+    const next=fmtDate(inp.value);
+    if(pr&&pr.textContent!==next)pr.textContent=next;
     return;
    }
    inp.dataset.enhanced='1';
@@ -36,7 +37,8 @@
 
    const chips=el('div',wrap);chips.className='date-chips';
    const syncChips=()=>{
-    pretty.textContent=fmtDate(inp.value);
+    const next=fmtDate(inp.value);
+    if(pretty.textContent!==next)pretty.textContent=next;
     chips.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.d===inp.value));
    };
    presets.forEach(([off,lbl])=>{
@@ -80,8 +82,14 @@
  after('lists',()=>setTimeout(enhanceTasks,10));
  after('openPage',()=>setTimeout(()=>{enhanceDates();enhanceTasks()},30));
  after('stats',()=>setTimeout(enhanceDates,30));
- const mo=new MutationObserver(()=>{enhanceDates()});
  const side=$('#side');
+ let moBusy=false;
+ const mo=new MutationObserver(()=>{
+  if(moBusy||!side)return;
+  if(!side.querySelector('input[type="date"]:not([data-enhanced="1"])'))return;
+  moBusy=true;
+  try{enhanceDates()}finally{moBusy=false}
+ });
  if(side)mo.observe(side,{childList:true,subtree:true});
  document.addEventListener('click',e=>{
   if(e.target.closest('button[data-v="ar"],button[data-v="en"]'))setTimeout(()=>{
