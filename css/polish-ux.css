@@ -334,3 +334,319 @@ html[dir="rtl"] body[data-font="Mono"]{font-family:'JetBrains Mono','Tajawal',mo
 html body[data-font="Serif"],
 html[dir="rtl"] body[data-font="Serif"]{font-family:'Playfair Display','Amiri',Georgia,serif!important}
 body[data-font] button,body[data-font] input,body[data-font] select,body[data-font] textarea{font-family:inherit}
+
+/* =========================================================================
+   v11.9: STRICTLY MOBILE-ONLY POLISH (<= 680px). Desktop (>680px) untouched!
+   ========================================================================= */
+@media (max-width: 680px) {
+  html, body {
+    overflow-x: hidden !important;
+    max-width: 100vw !important;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* Safe-area spacing & clean home stage */
+  main {
+    padding: calc(74px + env(safe-area-inset-top)) 14px calc(32px + env(safe-area-inset-bottom)) !important;
+    min-height: 100dvh !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Hide side vertical goal strip when screen is very narrow so timer has full width */
+  #vgoal {
+    display: none !important;
+  }
+
+  /* Top controls: zero overlap, clean thumb targets */
+  #menu {
+    top: calc(12px + env(safe-area-inset-top)) !important;
+    padding: 8px 12px !important;
+    font-size: 13px !important;
+    min-height: 38px !important;
+  }
+  #modeBtn {
+    top: calc(12px + env(safe-area-inset-top)) !important;
+    padding: 6px 10px !important;
+    min-height: 38px !important;
+    transform: scale(.9);
+    transform-origin: center;
+  }
+  html[dir="ltr"] #modeBtn { left: 104px !important; right: auto !important; }
+  html[dir="rtl"] #modeBtn { right: 104px !important; left: auto !important; }
+  #flame {
+    top: calc(10px + env(safe-area-inset-top)) !important;
+    transform: scale(.82);
+    transform-origin: top center;
+  }
+  html[dir="ltr"] #flame { right: 10px !important; left: auto !important; }
+  html[dir="rtl"] #flame { left: 10px !important; right: auto !important; }
+
+  /* Timer stage & intent/subject inputs */
+  #clock {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 0 2px !important;
+    box-sizing: border-box !important;
+  }
+  #hello { font-size: 13px !important; margin-bottom: 6px !important; }
+  #intent, #clock input[type="text"], #clock input[list="subs"] {
+    width: 100% !important;
+    max-width: 100% !important;
+    font-size: 15px !important;
+    padding: 10px 14px !important;
+    box-sizing: border-box !important;
+  }
+  #phase {
+    font-size: 12.5px !important;
+    line-height: 1.45 !important;
+    margin: 8px 0 !important;
+    text-align: center !important;
+    padding: 0 6px !important;
+  }
+
+  /* Dial & Split-Flap Clock scaled cleanly to any phone width */
+  body:not([data-clock="flip"]):not([data-clock="minimal"]) #dial {
+    width: min(260px, 74vw) !important;
+    min-width: 210px !important;
+    max-width: 290px !important;
+    aspect-ratio: 1 !important;
+    margin: 10px auto 16px !important;
+  }
+  body:not([data-clock="flip"]):not([data-clock="minimal"]) #time {
+    font-size: clamp(42px, 14vw, 60px) !important;
+  }
+  body[data-clock="flip"] #dial {
+    margin: 10px auto 16px !important;
+    transform: scale(0.76);
+    transform-origin: center center;
+  }
+  body[data-clock="minimal"] #time {
+    font-size: clamp(54px, 18vw, 76px) !important;
+  }
+
+  /* Primary timer action buttons: thumb-friendly & neatly wrapped */
+  #clock .row:has(#go) {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+  #go {
+    flex: 1 1 100% !important;
+    max-width: 260px !important;
+    min-height: 48px !important;
+    font-size: 16px !important;
+    order: -1;
+  }
+  #clock .row:has(#go) button:not(#go) {
+    flex: 1 1 auto !important;
+    min-height: 42px !important;
+    font-size: 13px !important;
+    padding: 8px 12px !important;
+  }
+  #tech {
+    width: 100% !important;
+    max-width: 260px !important;
+    min-height: 42px !important;
+    font-size: 14px !important;
+  }
+  #custom {
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    max-width: 100% !important;
+    padding: 8px 12px !important;
+    gap: 8px !important;
+    margin: 8px auto !important;
+    box-sizing: border-box !important;
+  }
+  #custom input { width: 62px !important; min-height: 36px !important; font-size: 14px !important; }
+
+  /* Full-screen pages / overlay drawer */
+  #side {
+    padding: calc(14px + env(safe-area-inset-top)) 12px calc(86px + env(safe-area-inset-bottom)) !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch;
+    box-sizing: border-box !important;
+  }
+  #ph {
+    padding: 10px 4px 12px !important;
+    gap: 8px !important;
+  }
+  #ph h2 { font-size: 20px !important; }
+  .card {
+    padding: 14px 12px !important;
+    border-radius: 16px !important;
+    margin-bottom: 12px !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  section[data-n="Tasks"].on .two,
+  section[data-n="Settings"].on {
+    display: block !important;
+  }
+
+  /* Prevent iOS Safari auto-zoom on form focus & keep inputs inside screen */
+  input[type="text"],
+  input[type="number"],
+  input[type="url"],
+  input[type="date"],
+  select,
+  textarea {
+    font-size: 16px !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  input[type="date"] {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  .date-enhance {
+    width: 100% !important;
+  }
+
+  /* Streak & Timer sub-cards stacked cleanly on mobile */
+  section[data-n="Settings"] .sr-miss-row > .date-enhance,
+  section[data-n="Settings"] .stk-row > .date-enhance,
+  section[data-n="Settings"] .sr-exam-row > .date-enhance {
+    flex: 1 1 100% !important;
+    min-width: 0 !important;
+  }
+  section[data-n="Settings"] .sr-miss-row > input[type="number"],
+  section[data-n="Settings"] .stk-row > input[type="number"] {
+    flex: 1 1 110px !important;
+    width: auto !important;
+  }
+  section[data-n="Settings"] .sr-miss-row > button,
+  section[data-n="Settings"] .stk-row > button,
+  section[data-n="Settings"] .sr-exam-row > button {
+    flex: 1 1 120px !important;
+    min-height: 42px !important;
+  }
+  section[data-n="Settings"] .stk-hero b { font-size: 19px !important; }
+  section[data-n="Settings"] label:has(> input[type="checkbox"]),
+  section[data-n="Settings"] label:has(> #goal) {
+    font-size: 13px !important;
+    padding: 10px 12px !important;
+  }
+
+  /* Wallpaper & Free Library grids: crisp 2-column layout on phones */
+  #walls,
+  .sr-lib-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+  #scenes {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+  #scenes button {
+    height: 76px !important;
+  }
+  .sr-lib-search {
+    flex-wrap: wrap !important;
+  }
+  .sr-lib-search input { flex: 1 1 100% !important; }
+  .sr-lib-search button { flex: 1 1 100% !important; min-height: 42px !important; }
+  .sr-lib-bar button { font-size: 12px !important; padding: 6px 10px !important; }
+
+  /* Tournament, Leaderboard & Room rows wrap neatly */
+  .tour-row, .lb-actions, .row {
+    flex-wrap: wrap !important;
+  }
+  .tour-item-top {
+    flex-wrap: wrap !important;
+    gap: 4px !important;
+  }
+  .lb-row {
+    padding: 9px 10px !important;
+    gap: 8px !important;
+  }
+
+  /* Tables & Garden SVG scroll smoothly without overflowing page */
+  table {
+    display: block !important;
+    overflow-x: auto !important;
+    max-width: 100% !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  #garden svg {
+    width: 100% !important;
+    height: auto !important;
+  }
+
+  /* Dialogs / Modals fit cleanly inside mobile viewport */
+  dialog, dialog.sr-modal, #sessDlg {
+    width: calc(100vw - 24px) !important;
+    max-width: calc(100vw - 24px) !important;
+    padding: 18px 16px !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Studio v3 mobile bottom bar safe-area & clearance */
+  body[data-ui="v3"] #v3rail {
+    bottom: calc(8px + env(safe-area-inset-bottom)) !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    justify-content: flex-start !important;
+    padding: 6px !important;
+    gap: 4px !important;
+  }
+  body[data-ui="v3"] #v3rail::-webkit-scrollbar { display: none; }
+  body[data-ui="v3"] #v3rail button {
+    flex: 0 0 auto !important;
+    min-width: 42px !important;
+    min-height: 40px !important;
+  }
+  body[data-ui="v3"] main {
+    padding-bottom: calc(92px + env(safe-area-inset-bottom)) !important;
+  }
+  body[data-ui="v3"] #v3side {
+    width: 100% !important;
+    margin-top: 14px !important;
+  }
+  body[data-ui="v3"] #sr-ver-badge {
+    display: none !important;
+  }
+
+  /* Classic v1 mobile drawer fills neatly */
+  body[data-ui="v1"] #side {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    padding: calc(70px + env(safe-area-inset-top)) 14px calc(36px + env(safe-area-inset-bottom)) !important;
+  }
+
+  /* Deck mobile bar & pages */
+  body[data-ui="deck"] #deckBar {
+    height: auto !important;
+    min-height: 52px !important;
+    padding: calc(6px + env(safe-area-inset-top)) 10px 6px !important;
+    gap: 6px !important;
+  }
+  body[data-ui="deck"] main {
+    padding-top: calc(68px + env(safe-area-inset-top)) !important;
+    padding-bottom: calc(36px + env(safe-area-inset-bottom)) !important;
+  }
+  body[data-ui="deck"] #side {
+    top: calc(52px + env(safe-area-inset-top)) !important;
+    padding: 0 12px calc(72px + env(safe-area-inset-bottom)) !important;
+  }
+
+  /* Version badge stays clean above safe area on home screen */
+  #sr-ver-badge {
+    bottom: calc(10px + env(safe-area-inset-bottom)) !important;
+    font-size: 10px !important;
+  }
+}
+
+@media (max-width: 390px) {
+  body[data-clock="flip"] #dial {
+    transform: scale(0.66) !important;
+  }
+  #walls,
+  .sr-lib-grid {
+    gap: 8px !important;
+  }
+}
