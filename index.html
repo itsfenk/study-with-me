@@ -21,10 +21,10 @@
   d.style.backgroundColor=bg;
   var mc=document.querySelector('meta[name="theme-color"]');if(mc)mc.content=bg;
   var cs=document.querySelector('meta[name="color-scheme"]');if(cs)cs.content=m;
-  setTimeout(function(){d.classList.remove('sr-booting')},1200);
+  setTimeout(function(){d.classList.remove('sr-booting')},700);
  }catch(e){}
 })();</script>
-<style>html.sr-booting body{opacity:0;visibility:hidden}body{transition:opacity .12s ease}</style>
+<style>html.sr-booting body{opacity:0!important;visibility:hidden!important}html.sr-booting #bg{visibility:hidden!important}</style>
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/themes.css">
 <link rel="stylesheet" href="css/navigation.css">
@@ -115,5 +115,15 @@
 <script src="js/trophies.js"></script>
 <script src="js/smart-study.js"></script>
 <script src="js/polish-ux.js"></script>
-<script>requestAnimationFrame(function(){document.documentElement.classList.remove('sr-booting')});</script>
+<script>(function(){
+ var done=false;
+ function reveal(){
+  if(done)return;done=true;
+  try{if(typeof translateEverywhere==='function')translateEverywhere()}catch(e){}
+  document.documentElement.classList.remove('sr-booting');
+ }
+ var p=(window.__srWallReady&&typeof window.__srWallReady.then==='function')?window.__srWallReady:Promise.resolve();
+ p.then(function(){requestAnimationFrame(reveal)},function(){requestAnimationFrame(reveal)});
+ setTimeout(reveal,450);
+})();</script>
 </body></html>

@@ -66,7 +66,7 @@ async function media(){mediaUrls.forEach(u=>URL.revokeObjectURL(u));mediaUrls=[]
   if(audio){el('span',li,f.name);const a=el('audio',li);a.controls=a.loop=true;const u=URL.createObjectURL(f);mediaUrls.push(u);a.src=u}else{const b=el('button',li,f.name);b.className='grow';b.onclick=()=>{S.wall=id;save();show()}}
   el('button',li,'Remove').onclick=()=>{store().delete(id).onsuccess=()=>{media();show()}}}}
 for(const i of ['#af','#wf'])$(i).onchange=e=>{if(!db)return alert('This browser is blocking file storage. Try Chrome, Edge or Firefox outside private mode.');for(const f of e.target.files)store().add(f).onsuccess=media;e.target.value=''};
-try{const q=indexedDB.open('studyroom',1);q.onupgradeneeded=()=>q.result.createObjectStore('f',{autoIncrement:true});q.onsuccess=()=>{db=q.result;media();show()}}catch(e){}
+window.__srWallReady=new Promise(res=>{try{if(S.wall){document.body.classList.add('has-wall');const _c=$('#bg');if(_c)_c.hidden=true;}const q=indexedDB.open('studyroom',1);q.onupgradeneeded=()=>q.result.createObjectStore('f',{autoIncrement:true});q.onerror=()=>res();q.onsuccess=()=>{db=q.result;media();Promise.resolve(show()).then(res,res)}}catch(e){res()}});
 
 /* lists and stats */
 function item(ul,text,done,acts){const li=el('li',$(ul)),s=el('span',li,text);s.className='grow'+(done?' done':'');for(const [n,fn] of acts)el('button',li,n).onclick=()=>{fn();save();lists()}}
