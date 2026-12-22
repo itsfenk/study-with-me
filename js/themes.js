@@ -27,31 +27,30 @@ function treeClassic(t,x,y,h){const c1=`hsl(${h} 45% 32%)`,c2=`hsl(${h} 50% 42%)
  if(t=='p')return sh+`<rect x="${x-1.5}" y="${y-5}" width="3" height="6" fill="#6b4a2f"/>`+[[22,12,8,c1],[16,6,10,c2],[9,1,12,c1]].map(([a,b,w,f])=>`<polygon points="${x},${y-a} ${x-w},${y-b+4} ${x+w},${y-b+4}" fill="${f}"/>`).join('');
  if(t=='l')return sh+`<rect x="${x-2}" y="${y-13}" width="4" height="14" fill="#6b4a2f"/>`+C(-8,-16,7,c2)+C(8,-16,7,c2)+C(0,-22,10,c1)+C(0,-27,6,c3)+[[-6,-24],[5,-20],[0,-30],[8,-26]].map(([a,b])=>C(a,b,1.8,'#f6b8c9')).join('');
  return sh+`<path d="M${x} ${y}L${x} ${y-14}M${x} ${y-8}L${x-6} ${y-14}M${x} ${y-10}L${x+5} ${y-16}" stroke="#8a7355" stroke-width="2" fill="none" stroke-linecap="round"/>`+C(-6,-14,1.6,'#a88a5a')+C(5,-16,1.6,'#a88a5a')}
-function tree(t,x,y,h){
- if(S.treeStyle==='classic')return treeClassic(t,x,y,h);
- // Curated species palettes inspired by illustrated isometric trees (rich depth + subtle subject tint)
+// 2) Illustrated Isometric Vector Trees (preserved from v9.4)
+function treeIso(t,x,y,h){
  const shift=(base,amt=12)=>((base+((h%360)-180)/180*amt)+360)%360;
- const sh=`<ellipse cx="${x}" cy="${y+1}" rx="${t=='l'?12:t=='p'?10:8}" ry="${t=='l'?5:3.8}" fill="#00000038"/>`;
+ const sh=`<ellipse cx="${x.toFixed(1)}" cy="${(y+1).toFixed(1)}" rx="${t=='l'?12:t=='p'?10:8}" ry="${t=='l'?5:3.8}" fill="#00000038"/>`;
  const C=(a,b,r,f)=>`<circle cx="${(x+a).toFixed(1)}" cy="${(y+b).toFixed(1)}" r="${r}" fill="${f}"/>`;
- if(t=='b'){ // Berry Bush (15-24m): puffy lime-sage shrub with berries
+ if(t=='b'){ // Berry Bush (15-24m)
   const hu=shift(86,10),d1=`hsl(${hu} 46% 28%)`,d2=`hsl(${hu} 54% 40%)`,d3=`hsl(${hu} 64% 52%)`;
   return sh+C(-5,-4,5.2,d1)+C(5,-4,5.0,d1)+C(0,-7.5,6.2,d2)+C(-1.8,-9.2,3.4,d3)+C(3,-6,1.2,'#fb7185')+C(-3.5,-5.5,1.1,'#fbbf24')+C(0.5,-9.5,1.1,'#fb7185');
  }
- if(t=='r'){ // Round Meadow Tree (25-44m): full round crown on slender trunk
+ if(t=='r'){ // Round Meadow Tree (25-44m)
   const hu=shift(98,14),d1=`hsl(${hu} 44% 27%)`,d2=`hsl(${hu} 52% 39%)`,d3=`hsl(${hu} 60% 52%)`;
   return sh+`<path d="M${x-1.6} ${y}L${x-1.1} ${y-12}L${x+1.1} ${y-12}L${x+1.6} ${y}Z" fill="#704a30"/>`
    +`<path d="M${x} ${y-9}L${x-3.5} ${y-14}" stroke="#704a30" stroke-width="1.3" stroke-linecap="round"/>`
    +`<path d="M${x} ${y-10}L${x+3.5} ${y-14}" stroke="#704a30" stroke-width="1.3" stroke-linecap="round"/>`
    +C(-5.5,-16,6.3,d1)+C(5.5,-16,6.3,d1)+C(0,-19,8.2,d2)+C(-2.4,-22.2,4.4,d3)+C(3.2,-20.2,3.1,d3);
  }
- if(t=='c'){ // Tall Cypress (45-59m): sleek vertical olive-emerald spire
+ if(t=='c'){ // Tall Cypress (45-59m)
   const hu=shift(112,12),d1=`hsl(${hu} 42% 24%)`,d2=`hsl(${hu} 48% 36%)`,d3=`hsl(${hu} 56% 49%)`;
   return sh+`<rect x="${x-1.4}" y="${y-7}" width="2.8" height="8" rx="1" fill="#5c3b24"/>`
    +`<path d="M${x} ${y-34} C${x-4.5} ${y-24},${x-6.8} ${y-14},${x-5} ${y-6.5} Q${x} ${y-4},${x+5} ${y-6.5} C${x+6.8} ${y-14},${x+4.5} ${y-24},${x} ${y-34}Z" fill="${d1}"/>`
    +`<path d="M${x-0.5} ${y-32} C${x-3.6} ${y-22},${x-4.8} ${y-14},${x-3.4} ${y-7.5} Q${x} ${y-6},${x+2.6} ${y-8.5} C${x+3.2} ${y-16},${x+2} ${y-24},${x-0.5} ${y-32}Z" fill="${d2}"/>`
    +`<path d="M${x-1.2} ${y-28} C${x-2.8} ${y-20},${x-3} ${y-14},${x-1.8} ${y-10.5} Q${x} ${y-11},${x+0.4} ${y-16} Z" fill="${d3}" opacity=".85"/>`;
  }
- if(t=='p'){ // Layered Pine (60-89m or every 3rd session of day): rich evergreen scalloped tiers
+ if(t=='p'){ // Layered Pine (60-89m or every 3rd session)
   const hu=shift(140,12),d1=`hsl(${hu} 46% 23%)`,d2=`hsl(${hu} 50% 34%)`,d3=`hsl(${hu} 56% 47%)`;
   return sh+`<rect x="${x-1.8}" y="${y-6}" width="3.6" height="7" rx="1" fill="#5e3a23"/>`
    +`<path d="M${x} ${y-16}L${x-11.5} ${y-5.5}Q${x-7} ${y-3.5},${x-4} ${y-5.5}Q${x} ${y-2.5},${x+4} ${y-5.5}Q${x+7} ${y-3.5},${x+11.5} ${y-5.5}Z" fill="${d1}"/>`
@@ -59,7 +58,7 @@ function tree(t,x,y,h){
    +`<path d="M${x} ${y-30}L${x-6.8} ${y-19.5}Q${x-3} ${y-18},${x} ${y-19.5}Q${x+3} ${y-18},${x+6.8} ${y-19.5}Z" fill="${d2}"/>`
    +`<path d="M${x} ${y-36}L${x-4.2} ${y-26}Q${x} ${y-24.5},${x+4.2} ${y-26}Z" fill="${d3}"/>`;
  }
- if(t=='l'){ // Grand Oak (90+ min or 6th/12th session of day): hero branched trunk + lush crown + blossoms
+ if(t=='l'){ // Grand Oak (90+m or 6th/12th session)
   const hu=shift(92,16),d1=`hsl(${hu} 42% 24%)`,d2=`hsl(${hu} 50% 37%)`,d3=`hsl(${hu} 58% 50%)`;
   return sh+`<path d="M${x-3} ${y}Q${x-1.8} ${y-8},${x-2} ${y-15}L${x+2} ${y-15}Q${x+1.8} ${y-8},${x+3} ${y}Z" fill="#6b442a"/>`
    +`<path d="M${x-0.5} ${y-10}L${x-6.5} ${y-17}" stroke="#6b442a" stroke-width="2" stroke-linecap="round"/>`
@@ -69,19 +68,168 @@ function tree(t,x,y,h){
    +C(-2.5,-29.5,5,d3)+C(3.5,-27,3.8,d3)
    +C(-7,-22,1.5,'#fde047')+C(6.5,-23,1.5,'#f9a8d4')+C(0.5,-32,1.6,'#fde047');
  }
- // Withered (abandoned session)
  return sh+`<path d="M${x} ${y}L${x} ${y-14}M${x} ${y-8}L${x-6} ${y-14}M${x} ${y-10}L${x+5} ${y-16}" stroke="#8a7355" stroke-width="2" fill="none" stroke-linecap="round"/>`+C(-6,-14,1.6,'#a88a5a')+C(5,-16,1.6,'#a88a5a');
 }
-function island(list){const N=6,W=44,H=22,P=(i,j)=>[150+(i-j)*W/2,18+(i+j)*H/2],d=16,[Lx,Ly]=P(0,N),[Rx,Ry]=P(N,0),[Bx,By]=P(N,N),pt=a=>a.join(',');
- let s=`<svg viewBox="0 0 300 196" width="100%" role="img" aria-label="Forest garden"><ellipse cx="150" cy="${By+d-2}" rx="132" ry="15" fill="#0005" class="shd"/><g class="isl">`
- +`<polygon points="${pt([Lx,Ly])} ${pt([Bx,By])} ${pt([Bx,By+d])} ${pt([Lx,Ly+d])}" fill="#5b3d2a"/><polygon points="${pt([Bx,By])} ${pt([Rx,Ry])} ${pt([Rx,Ry+d])} ${pt([Bx,By+d])}" fill="#7a5237"/>`
- +`<polygon points="${pt([Lx,Ly])} ${pt([Bx,By])} ${pt([Bx,By+5])} ${pt([Lx,Ly+5])}" fill="#3f7d34"/><polygon points="${pt([Bx,By])} ${pt([Rx,Ry])} ${pt([Rx,Ry+5])} ${pt([Bx,By+5])}" fill="#4f9a41"/>`;
- for(let i=0;i<N;i++)for(let j=0;j<N;j++)s+=`<polygon points="${pt(P(i,j))} ${pt(P(i+1,j))} ${pt(P(i+1,j+1))} ${pt(P(i,j+1))}" fill="${(i+j)%2?'#79b954':'#6fae4c'}" stroke="#0000001a" stroke-width=".6"/>`;
- list.map((x,k)=>{const q=k*7%36;return{...x,i:q%N,j:q/N|0}}).sort((a,b)=>a.i+a.j-b.i-b.j||a.i-b.i).forEach((x,n)=>{const[px,py]=P(x.i+.5,x.j+.5);s+=`<g class="tr" style="animation-delay:${n*70}ms"><g class="sw" style="animation-delay:${(n*.37%2.4).toFixed(2)}s">${tree(x.t,px,py,x.h)}</g></g>`});
- return s+'</g>'+[[95,90,'#ffe999'],[195,75,'#b7ffaa'],[145,58,'#ffe999'],[220,112,'#c7f9ff']].map(([a,b,c],i)=>`<circle class="ffs" cx="${a}" cy="${b}" r="2" fill="${c}" style="animation-delay:${i*1.1}s"/>`).join('')+'</svg>'}
+
+// 3) True 3D Isometric Voxel (Pixel) Trees — zero deps, crisp painter's algorithm
+function hslShade(h,s,l){return`hsl(${Math.round(h)} ${Math.round(s)}% ${Math.max(6,Math.min(92,Math.round(l)))}%)`}
+function buildVoxelTree(t,x,y,h){
+ const vox=[];
+ const add=(u,v,z,r)=>vox.push([u,v,z,r]);
+ const box=(u0,u1,v0,v1,z0,z1,fn)=>{
+  for(let u=u0;u<=u1;u++)for(let v=v0;v<=v1;v++)for(let z=z0;z<=z1;z++){
+   const r=fn?fn(u,v,z):'m';if(r)add(u,v,z,r);
+  }
+ };
+ const sz=t==='l'?2.15:t==='p'?2.1:t==='c'?2.05:t==='r'?2.15:t==='b'?2.35:2.1;
+ const dx=sz,dy=sz*0.5,vh=sz*0.92;
+ const shift=(base,amt=12)=>((base+(((h%360)-180)/180)*amt)+360)%360;
+ let p;
+ if(t==='b'){ // Berry Bush (15-24m)
+  const hu=shift(88,10);
+  p={d:[hu,46,28],m:[hu,54,40],l:[hu,66,54],t:[26,38,30],a1:[350,82,62],a2:[44,94,60]};
+  box(-2,2,-2,2,0,0,(u,v)=>Math.abs(u)+Math.abs(v)<=3?'d':null);
+  box(-2,2,-2,2,1,1,(u,v)=>{const d=Math.abs(u)+Math.abs(v);return d<=3?(u===-2&&v===2||u===2&&v===-1?'a1':'m'):null});
+  box(-1,1,-1,1,2,2,(u,v)=>Math.abs(u)+Math.abs(v)<=2?(u===0&&v===1?'a2':u+v<0?'l':'m'):null);
+  add(0,0,3,'l');add(-1,0,3,'l');add(1,2,0,'a1');add(2,0,1,'a2');
+ }else if(t==='r'){ // Round Meadow Tree (25-44m)
+  const hu=shift(96,14);
+  p={d:[hu,44,27],m:[hu,52,39],l:[hu,64,53],t:[26,42,30],a1:[52,90,68],a2:[340,80,72]};
+  for(let z=0;z<4;z++)add(0,0,z,'t');
+  box(-2,2,-2,2,4,5,(u,v,z)=>{const d=u*u+v*v;return d<=5?(z===4?'d':d<=2?'l':'m'):null});
+  box(-2,2,-2,2,6,7,(u,v,z)=>{const d=u*u+v*v;return d<=4?(z===7?'l':u+v<=0?'l':'m'):null});
+  box(-1,1,-1,1,8,8,(u,v)=>Math.abs(u)+Math.abs(v)<=1?'l':null);
+ }else if(t==='c'){ // Tall Cypress (45-59m)
+  const hu=shift(112,12);
+  p={d:[hu,42,24],m:[hu,50,36],l:[hu,60,49],t:[25,38,26],a1:[100,50,55],a2:[100,50,55]};
+  for(let z=0;z<3;z++)add(0,0,z,'t');
+  box(-1,1,-1,1,3,5,(u,v,z)=>Math.abs(u)+Math.abs(v)<=2?(z===3?'d':u+v<0?'l':'m'):null);
+  box(-1,1,-1,1,6,8,(u,v,z)=>Math.abs(u)+Math.abs(v)<=1?(u+v<0?'l':'m'):null);
+  add(0,0,9,'m');add(0,0,10,'m');add(0,0,11,'l');add(0,0,12,'l');
+ }else if(t==='p'){ // Layered Pine (60-89m or every 3rd session)
+  const hu=shift(142,12);
+  p={d:[hu,46,23],m:[hu,52,33],l:[hu,58,46],t:[24,40,25],a1:[150,55,58],a2:[150,55,58]};
+  for(let z=0;z<3;z++)add(0,0,z,'t');
+  box(-3,3,-3,3,2,2,(u,v)=>Math.abs(u)+Math.abs(v)<=4?'d':null);
+  box(-2,2,-2,2,3,4,(u,v,z)=>Math.abs(u)+Math.abs(v)<=3?(z===3?'d':'m'):null);
+  box(-2,2,-2,2,5,5,(u,v)=>Math.abs(u)+Math.abs(v)<=2?'m':null);
+  box(-1,1,-1,1,6,7,(u,v,z)=>Math.abs(u)+Math.abs(v)<=2?(z===6?'m':'l'):null);
+  box(-1,1,-1,1,8,8,(u,v)=>Math.abs(u)+Math.abs(v)<=1?'l':null);
+  add(0,0,9,'l');add(0,0,10,'l');
+ }else if(t==='l'){ // Grand Oak (90+m or 6th/12th session)
+  const hu=shift(92,16);
+  p={d:[hu,42,24],m:[hu,52,36],l:[hu,64,51],t:[25,42,28],a1:[46,96,64],a2:[336,88,76]};
+  add(0,0,0,'t');add(1,0,0,'t');add(0,1,0,'t');add(-1,0,0,'t');
+  for(let z=1;z<=4;z++)add(0,0,z,'t');
+  add(-1,0,4,'t');add(1,0,4,'t');add(0,-1,4,'t');add(-2,0,5,'t');add(2,1,5,'t');
+  box(-3,3,-3,3,5,6,(u,v,z)=>{const d=Math.sqrt(u*u+v*v);if(d>3.35)return null;if(z===5&&d>2.1)return 'd';return(u+v<-2)?'l':(z===5?'d':'m')});
+  box(-3,3,-3,3,7,8,(u,v,z)=>{const d=Math.sqrt(u*u+v*v);if(d>2.95)return null;if(z===8&&((u===2&&v===0)||(u===-1&&v===2)))return 'a2';if(z===7&&u===0&&v===2)return 'a1';return(z===8||u+v<=-2)?'l':'m'});
+  box(-2,2,-2,2,9,9,(u,v)=>Math.abs(u)+Math.abs(v)<=3?'l':null);
+  add(0,0,10,'l');add(-1,0,10,'a1');add(0,-1,10,'l');
+ }else{ // Withered
+  p={d:[32,22,42],m:[32,24,48],l:[34,26,56],t:[28,24,38],a1:[35,28,58],a2:[35,28,58]};
+  for(let z=0;z<6;z++)add(0,0,z,'t');
+  add(-1,0,3,'t');add(-2,0,4,'t');add(1,0,4,'t');add(2,0,5,'t');add(0,-1,4,'t');add(0,-2,5,'t');
+ }
+ const occ=new Set(vox.map(([u,v,z])=>`${u},${v},${z}`));
+ const vis=vox.filter(([u,v,z])=>!(occ.has(`${u+1},${v},${z}`)&&occ.has(`${u},${v+1},${z}`)&&occ.has(`${u},${v},${z+1}`)));
+ vis.sort((a,b)=>(a[0]+a[1])-(b[0]+b[1])||a[2]-b[2]||a[0]-b[0]);
+ const shR=t==='l'?12.5:t==='p'?10.5:t==='c'?7.5:9.2;
+ let out=`<ellipse cx="${x.toFixed(1)}" cy="${(y+1.2).toFixed(1)}" rx="${shR}" ry="${(shR*0.46).toFixed(1)}" fill="#0000003d"/>`;
+ const pal=r=>{const c=r==='t'?p.t:r==='d'?p.d:r==='m'?p.m:r==='l'?p.l:r==='a1'?p.a1:p.a2;return[hslShade(c[0],c[1],c[2]+11),hslShade(c[0],c[1],c[2]-7),hslShade(c[0],c[1],c[2]-20)]};
+ const f=n=>n.toFixed(1);
+ for(const[u,v,z,r]of vis){
+  const cx=x+(u-v)*dx,cy=y+(u+v)*dy-z*vh,[topC,leftC,rightC]=pal(r),yt=cy-vh;
+  out+=`<polygon points="${f(cx)},${f(yt-dy)} ${f(cx+dx)},${f(yt)} ${f(cx)},${f(yt+dy)} ${f(cx-dx)},${f(yt)}" fill="${topC}"/>`
+   +`<polygon points="${f(cx-dx)},${f(yt)} ${f(cx)},${f(yt+dy)} ${f(cx)},${f(cy+dy)} ${f(cx-dx)},${f(cy)}" fill="${leftC}"/>`
+   +`<polygon points="${f(cx)},${f(yt+dy)} ${f(cx+dx)},${f(yt)} ${f(cx+dx)},${f(cy)} ${f(cx)},${f(cy+dy)}" fill="${rightC}"/>`;
+ }
+ return out;
+}
+
+function getTreeStyle(){
+ const s=S.treeStyle;
+ if(s==='classic'||s==='iso'||s==='voxel')return s;
+ return 'voxel';
+}
+function tree(t,x,y,h){
+ const st=getTreeStyle();
+ if(st==='classic')return treeClassic(t,x,y,h);
+ if(st==='iso')return treeIso(t,x,y,h);
+ return buildVoxelTree(t,x,y,h);
+}
+
+// Dynamic grid size per period — grows & zooms out automatically as period or tree count grows!
+function gridSizeFor(mode,count){
+ const base=mode==='day'?4:mode==='week'?6:mode==='month'?8:12;
+ return Math.max(base,Math.ceil(Math.sqrt(Math.max(1,count))));
+}
+
+// Collision-free deterministic tile slots for any N×N grid (never overlaps!)
+function tileSlots(N){
+ const total=N*N,arr=[];
+ for(let k=0;k<total;k++)arr.push(k);
+ // Deterministic LCG shuffle so trees spread naturally across the island without collisions
+ let seed=N*9973+42;
+ for(let i=arr.length-1;i>0;i--){
+  seed=(seed*1664525+1013904223)>>>0;
+  const j=seed%(i+1);
+  [arr[i],arr[j]]=[arr[j],arr[i]];
+ }
+ return arr;
+}
+
+function island(list,mode){
+ const st=getTreeStyle(),isClassic=st==='classic',isVoxel=st==='voxel';
+ const N=gridSizeFor(mode||'week',list.length);
+ const W=44,H=22;
+ const topPad=56; // Generous headroom so even the tallest Cypress/Pine/Oak at (0,0) is NEVER clipped!
+ const d=isVoxel?20:16;
+ const halfW=(N*W)/2+26;
+ const totalW=halfW*2;
+ const cx0=halfW;
+ const P=(i,j)=>[cx0+(i-j)*W/2,topPad+(i+j)*H/2];
+ const [Lx,Ly]=P(0,N),[Rx,Ry]=P(N,0),[Bx,By]=P(N,N);
+ const totalH=By+d+26;
+ const pt=a=>a.map(n=>n.toFixed(1)).join(',');
+ const cr=isVoxel?' shape-rendering="crispEdges"':'';
+
+ let s=`<svg viewBox="0 0 ${totalW.toFixed(0)} ${totalH.toFixed(0)}" width="100%" style="display:block;overflow:visible" role="img" aria-label="Forest garden"${cr}>`
+  +`<ellipse cx="${cx0.toFixed(1)}" cy="${(By+d+2).toFixed(1)}" rx="${(N*W*0.48).toFixed(1)}" ry="${(N*2.7).toFixed(1)}" fill="#0005" class="shd"/><g class="isl">`;
+ // Earth cliff faces
+ s+=`<polygon points="${pt([Lx,Ly])} ${pt([Bx,By])} ${pt([Bx,By+d])} ${pt([Lx,Ly+d])}" fill="${isVoxel?'#523522':'#5b3d2a'}"/>`;
+ s+=`<polygon points="${pt([Bx,By])} ${pt([Rx,Ry])} ${pt([Rx,Ry+d])} ${pt([Bx,By+d])}" fill="${isVoxel?'#6e482f':'#7a5237'}"/>`;
+ if(isVoxel){
+  s+=`<polygon points="${pt([Lx,Ly+11])} ${pt([Bx,By+11])} ${pt([Bx,By+14])} ${pt([Lx,Ly+14])}" fill="#442b1c"/>`;
+  s+=`<polygon points="${pt([Bx,By+11])} ${pt([Rx,Ry+11])} ${pt([Rx,Ry+14])} ${pt([Bx,By+14])}" fill="#5e3d27"/>`;
+ }
+ // Grass rim
+ s+=`<polygon points="${pt([Lx,Ly])} ${pt([Bx,By])} ${pt([Bx,By+5])} ${pt([Lx,Ly+5])}" fill="${isVoxel?'#478a35':'#3f7d34'}"/>`;
+ s+=`<polygon points="${pt([Bx,By])} ${pt([Rx,Ry])} ${pt([Rx,Ry+5])} ${pt([Bx,By+5])}" fill="${isVoxel?'#5ba843':'#4f9a41'}"/>`;
+ // Checkerboard tiles
+ const cA=isVoxel?'#74bc4a':'#79b954',cB=isVoxel?'#65ad40':'#6fae4c';
+ for(let i=0;i<N;i++)for(let j=0;j<N;j++)
+  s+=`<polygon points="${pt(P(i,j))} ${pt(P(i+1,j))} ${pt(P(i+1,j+1))} ${pt(P(i,j+1))}" fill="${(i+j)%2?cA:cB}" stroke="#00000018" stroke-width=".6"/>`;
+
+ // Place every tree in a unique non-overlapping tile, sorted back-to-front
+ const slots=tileSlots(N);
+ list.map((x,k)=>{const q=slots[k];return{...x,i:q%N,j:(q/N)|0}})
+  .sort((a,b)=>(a.i+a.j)-(b.i+b.j)||a.i-b.i)
+  .forEach((x,n)=>{
+   const[px,py]=P(x.i+0.5,x.j+0.5);
+   const delay=Math.min(n*35,900);
+   s+=`<g class="tr" style="animation-delay:${delay}ms"><g class="sw" style="animation-delay:${(n*.37%2.4).toFixed(2)}s">${tree(x.t,px,py,x.h)}</g></g>`;
+  });
+
+ // Fireflies scaled to island size
+ const ff=[[0.32,0.42,'#ffe999'],[0.68,0.34,'#b7ffaa'],[0.5,0.26,'#ffe999'],[0.74,0.52,'#c7f9ff']]
+  .map(([fx,fy,c],i)=>`<circle class="ffs" cx="${(totalW*fx).toFixed(1)}" cy="${(totalH*fy).toFixed(1)}" r="${(N>8?2.8:2).toFixed(1)}" fill="${c}" style="animation-delay:${i*1.1}s"/>`).join('');
+ return s+'</g>'+ff+'</svg>';
+}
+
 function pickSpecies(x,dayIdx){
  if(x.w)return'w';
- if(S.treeStyle==='classic')return x.m>=50?'l':x.m>=25?'p':'s';
+ if(getTreeStyle()==='classic')return x.m>=50?'l':x.m>=25?'p':'s';
  // Milestone bonus for high-volume days (e.g. 12 sessions/day!): 6th & 12th = Grand Oak, every 3rd = Pine
  if(dayIdx>0&&dayIdx%6===0)return'l';
  if(x.m>=90)return'l';
@@ -91,26 +239,41 @@ function pickSpecies(x,dayIdx){
  if(x.m>=25)return'r';
  return'b';
 }
+
 function gardenR(){if(!gp.classList.contains('on'))return;const r=rng();gd.textContent='';
  const seg=el('div',gd);seg.className='row seg';['day','week','month','year'].forEach(m=>{const b=el('button',seg,m[0].toUpperCase()+m.slice(1));b.className=gv.m==m?'on':'';b.onclick=()=>{gv={m,o:0};gardenR()}});
  const nv=el('div',gd);nv.className='row nav';const pb=el('button',nv,'‹'),lb=el('b',nv,r.L),nx=el('button',nv,'›');pb.onclick=()=>{gv.o--;gardenR()};nx.disabled=gv.o>=0;nx.onclick=()=>{gv.o++;gardenR()};pb.setAttribute('aria-label','Previous');nx.setAttribute('aria-label','Next');
  const ss=sess().filter(x=>x.d>=r.a&&x.d<=r.b);
  const dayCount={};
- const list=ss.filter(x=>x.w||x.m>=15).slice(-36).map(x=>{
+ // Show ALL qualifying trees in the selected period (grid auto-expands & zooms out!)
+ const list=ss.filter(x=>x.w||x.m>=15).map(x=>{
   if(!x.w)dayCount[x.d]=(dayCount[x.d]||0)+1;
   return{t:pickSpecies(x,x.w?0:dayCount[x.d]),h:hue(x.s||'')};
  });
- el('div',gd).innerHTML=island(list);
- // Compact species legend
- const stRow=el('div',gd);stRow.className='row';stRow.style.cssText='justify-content:center;gap:6px;margin:4px 0 6px';
- [['iso',S.uiLang==='ar'?'🌲 جديد (متنوّع)':'🌲 New (Isometric)'],['classic',S.uiLang==='ar'?'🌳 كلاسيكي':'🌳 Classic']].forEach(([v,lbl])=>{
-  const b=el('button',stRow,lbl);b.type='button';b.style.cssText='padding:4px 10px;border-radius:99px;font-size:11.5px';
-  b.className=(S.treeStyle||'iso')===v?'on':'';
+ const gWrap=el('div',gd);gWrap.style.cssText='overflow:visible;padding-top:6px';
+ gWrap.innerHTML=island(list,gv.m);
+
+ // Grid size indicator badge
+ const N=gridSizeFor(gv.m,list.length);
+ const isAr=S.uiLang==='ar';
+ const curStyle=getTreeStyle();
+ const cap=el('div',gd);cap.style.cssText='text-align:center;font-size:11px;color:var(--mute);margin:2px 0 4px';
+ cap.textContent=isAr?`الأرض: ${N}×${N} (${list.length} / ${N*N} شجرة)`:`Field: ${N}×${N} (${list.length} / ${N*N} trees)`;
+
+ // 3 selectable themes side-by-side: 3D Pixel | Isometric | Classic
+ const stRow=el('div',gd);stRow.className='row';stRow.style.cssText='justify-content:center;gap:6px;flex-wrap:wrap;margin:4px 0 6px';
+ [
+  ['voxel',isAr?'🧊 3D Pixel':'🧊 3D Pixel'],
+  ['iso',isAr?'🌲 متنوّع (Iso)':'🌲 Isometric'],
+  ['classic',isAr?'🌳 كلاسيكي':'🌳 Classic']
+ ].forEach(([v,lbl])=>{
+  const b=el('button',stRow,lbl);b.type='button';b.style.cssText='padding:4px 11px;border-radius:99px;font-size:11.5px';
+  b.className=curStyle===v?'on':'';
   b.onclick=()=>{S.treeStyle=v;save();gardenR()};
  });
+
  const lg=el('div',gd);lg.style.cssText='display:flex;gap:8px;flex-wrap:wrap;justify-content:center;font-size:11px;color:var(--mute);margin:2px 0 8px';
- const isAr=S.uiLang==='ar';
- lg.textContent=S.treeStyle==='classic'
+ lg.textContent=curStyle==='classic'
   ?(isAr?'شجيرة 15–24د · صنوبر 25–49د · كبيرة 50+د':'Bush 15–24m · Pine 25–49m · Large 50+m')
   :(isAr
    ?'🫐 شجيرة 15–24د · 🌳 مدورة 25–44د · 🌲 سرو 45–59د · 🌲 صنوبر 60–89د (أو كل 3 جلسات) · 👑 بلوط 90+د (أو الجلسة 6 و12)'
