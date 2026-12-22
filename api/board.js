@@ -6,7 +6,7 @@ const URL_ = find(/(KV_REST_API_URL|UPSTASH_REDIS_REST_URL)$/);
 const KEY = find(/(KV_REST_API_TOKEN|UPSTASH_REDIS_REST_TOKEN)$/);
 
 const MAX_BODY = 220000, MAX_STATE = 150000, MAX_USERS = 500, MAX_MEMBERS = 30;
-const STATE_KEYS = ['tasks', 'park', 'revs', 'sub', 'subGoals', 'plan', 'exam', 'calTiers', 'goal', 'tech', 'theme', 'mode', 'ui', 'uiLang', 'keys', 'sessions'];
+const STATE_KEYS = ['tasks', 'park', 'revs', 'sub', 'subGoals', 'plan', 'plans', 'exam', 'exams', 'calTiers', 'goal', 'tech', 'cf', 'cb', 'cl', 'cn', 'theme', 'mode', 'ui', 'uiLang', 'keys', 'sessions', 'resources', 'breakLinks', 'rewards', 'wirdUrl', 'breakLog', 'trophies'];
 
 async function call(path, body) {
   const r = await fetch(URL_ + path, { method: 'POST', headers: { Authorization: `Bearer ${KEY}` }, body: JSON.stringify(body) });

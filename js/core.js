@@ -14,7 +14,7 @@ const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleD
 /* timer */
 const T=[['Pomodoro 25/5',25,5,15,'One task per block. A long break follows every 4th.'],['Deep work 50/10',50,10,20,'For problem sets and writing. Put your phone in another room.'],['52/17',52,17,17,'Long focus, then a real break away from the screen.'],['90-minute block',90,20,20,'For one demanding project or a mock exam.'],['Flowtime',0,0,0,'Counts up. Stop when focus fades; your break is one fifth of that time.'],['Custom',0,0,0,'Set your own lengths.']];
 let brk=false,run=false,used=0,t0=0,len=0,rounds=0;
-const flow=()=>S.tech==4&&!brk, mins=()=>S.tech==5?[S.cf,S.cb,S.cb*3]:T[S.tech].slice(1,4);
+const flow=()=>S.tech==4&&!brk, mins=()=>S.tech==5?[S.cf,S.cb,S.cl||S.cb*3]:T[S.tech].slice(1,4);
 const elapsed=()=>used+(run?(Date.now()-t0)/1000:0);
 function setupBase(b,secs){brk=b;run=false;used=0;len=secs??mins()[b?1:0]*60;draw()}
 function drawBase(){const s=Math.max(0,Math.round(flow()?elapsed():len-elapsed())),t=String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
@@ -25,7 +25,7 @@ function toggle(){ac();if(run){used=elapsed();run=false}else{t0=Date.now();run=t
 function endBase(){const e=elapsed();chime();
  if(brk)return setup(false);
  if(e>=60){rounds++;const m=Math.round((flow()?e:Math.min(e,len))/60),ab=!flow()&&e<len*.8;S.sessions=(S.sessions||[]).slice(-1500);S.sessions.push({t:Date.now(),d:day(),m,s:S.cur||'General',w:ab?1:0});if(!ab&&m>=15){S.trees=S.trees||{};S.trees[day()]=(S.trees[day()]||0)+1}save()}
- setup(true,S.tech==4?Math.max(60,Math.round(e/5)):mins()[rounds&&rounds%4==0?2:1]*60)}
+ setup(true,S.tech==4?Math.max(60,Math.round(e/5)):mins()[rounds&&rounds%(S.tech==5&&S.cn||4)==0?2:1]*60)}
 setInterval(()=>{if(run){if(typeof creditElapsed=='function')creditElapsed();if(!flow()&&elapsed()>=len)end();else draw()}},250);
 
 /* sound */

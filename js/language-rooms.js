@@ -225,56 +225,35 @@
  }
 
  function renderExamPlan(){
-  if(!progSec.classList.contains('on'))return;
-  planH3.textContent=isAr()?'خطة الامتحان':'Exam Study Planner';
-  planBody.textContent='';
-  const P=S.plan;
-  if(P&&P.items&&P.items.length){
-   const todayStr=day();
-   const nextItem=P.items.find(x=>!x.done);
-   if(nextItem){
-    const nowBox=el('div',planBody);nowBox.className='plan-now';
-    const left=el('div',nowBox);
-    el('small',left,isAr()?'ذاكر إيه دلوقتي؟':'Study next:');
-    el('b',left,nextItem.n);
-    const goBtn=el('button',nowBox,isAr()?'ابدأها':'Focus');
-    goBtn.onclick=()=>{$('#intent').value=nextItem.n;snap();closePage()};
-   }
-   const daysLeft=P.date?Math.max(0,Math.ceil((new Date(P.date+'T00:00')-new Date())/864e5)):0;
-   el('small',planBody,isAr()?`${P.name} · باقي ${daysLeft} يوم`:`${P.name} · ${daysLeft} days left`);
-   const ls=el('div',planBody);ls.className='plan-list';
-   P.items.forEach(it=>{
-    const r=el('div',ls);r.className='plan-item'+(it.done?' done':'');
-    const cb=el('input',r);cb.type='checkbox';cb.checked=!!it.done;
-    cb.onchange=()=>{it.done=cb.checked;save();renderExamPlan()};
-    el('span',r,it.n);
-    el('small',r,it.d===todayStr?(isAr()?'النهارده':'Today'):it.d);
-   });
-   const clr=el('button',planBody,isAr()?'مسح الخطة / خطة جديدة':'Clear / New plan');
-   clr.style.cssText='margin-top:10px;font-size:12px;padding:6px 12px';
-   clr.onclick=()=>{delete S.plan;save();renderExamPlan()};
-   return;
-  }
-  const f=el('div',planBody);
-  const r1=el('div',f);r1.className='row';
-  const nm=el('input',r1);nm.placeholder=isAr()?'اسم الامتحان':'Exam name';nm.className='grow';
+  const a=isAr(),T=(x,y)=>a?x:y,btn=(p,x,f)=>{const b=el('button',p,x);b.type='button';b.onclick=f;return b};
+  S.exams=S.exams||[];
+  const old=S.plan||(S.exam&&{name:S.exam.n,date:S.exam.d,items:[]});
+  if(old){S.exams.push({name:old.name,date:old.date,items:old.items||[]});delete S.plan;S.exam=null;save()}
+  const spread=(E,list)=>{const n=Math.max(1,Math.ceil((new Date(E.date+'T00:00')-new Date())/864e5));list.forEach((it,i)=>it.d=day(Math.floor(i*n/list.length)))};
+  const redo=()=>{save();renderExamPlan()};
+  planH3.textContent=T('امتحاناتي','My exams');planBody.textContent='';
+  [...S.exams].sort((x,y)=>x.date.localeCompare(y.date)).forEach(E=>{
+   const d=el('details',planBody),left=Math.ceil((new Date(E.date+'T00:00')-new Date())/864e5),done=E.items.filter(i=>i.done).length;
+   d.open=!!E.open;d.ontoggle=()=>{E.open=d.open;save()};
+   el('summary',d,`${E.name} · ${left<0?T('عدّى','past'):T('باقي '+left+' يوم',left+' days left')} · ${done}/${E.items.length}`);
+   const next=E.items.find(i=>!i.done);
+   if(next)btn(d,T('ابدأ: ','Focus: ')+next.n,()=>{$('#intent').value=next.n;snap();closePage()});
+   E.items.forEach(it=>{const r=el('label',d);r.className='plan-item'+(it.done?' done':'');const c=el('input',r);c.type='checkbox';c.checked=it.done;c.onchange=()=>{it.done=c.checked;redo()};el('span',r,it.n);el('small',r,it.d)});
+   const row=el('div',d);row.className='row';const add=el('input',row);add.className='grow';add.placeholder=T('درس جديد','New topic');
+   btn(row,T('ضيف','Add'),()=>{const n=add.value.trim();if(!n)return;E.items.push({n,done:false});spread(E,E.items.filter(i=>!i.done));redo()});
+   const dt=el('input',row);dt.type='date';dt.value=E.date;dt.onchange=()=>{if(!dt.value)return;E.date=dt.value;spread(E,E.items.filter(i=>!i.done));redo()};
+   btn(row,T('وزّع الباقي من النهارده','Reschedule'),()=>{spread(E,E.items.filter(i=>!i.done));redo()});
+   btn(row,T('امسح الامتحان','Delete exam'),e=>{const b=e.target;if(b.dataset.sure){S.exams.splice(S.exams.indexOf(E),1);redo()}else{b.dataset.sure=1;b.textContent=T('متأكد؟ دوس تاني','Click again')}});
+  });
+  const f=el('div',planBody),r1=el('div',f);r1.className='row';
+  const nm=el('input',r1);nm.placeholder=T('اسم الامتحان','Exam name');nm.className='grow';
   const dt=el('input',r1);dt.type='date';dt.min=day();
-  const ta=el('textarea',f);ta.className='plan-ta';
-  ta.placeholder=isAr()?'اكتب الدروس (درس في كل سطر)…':'List topics (one per line)…';
-  const gen=el('button',f,isAr()?'وزّع الدروس على الأيام':'Generate plan');
-  gen.onclick=()=>{
-   const lines=ta.value.split('\n').map(x=>x.trim()).filter(Boolean);
-   if(!lines.length||!dt.value)return;
-   const daysAvail=Math.max(1,Math.ceil((new Date(dt.value+'T00:00')-new Date())/864e5));
-   const items=lines.map((n,i)=>{
-    const offset=Math.floor(i*daysAvail/lines.length);
-    const d=new Date();d.setDate(d.getDate()+offset);
-    return {n,d:d.toLocaleDateString('en-CA'),done:false};
-   });
-   S.plan={name:nm.value.trim()||(isAr()?'امتحان':'Exam'),date:dt.value,items};
-   save();renderExamPlan();
-  };
+  const ta=el('textarea',f);ta.className='plan-ta';ta.placeholder=T('الدروس، درس في كل سطر','Topics, one per line');
+  btn(f,T('ضيف امتحان','Add exam'),()=>{if(!dt.value){dt.focus();return}
+   const E={name:nm.value.trim()||T('امتحان','Exam'),date:dt.value,open:true,items:ta.value.split('\n').map(x=>x.trim()).filter(Boolean).map(n=>({n,done:false}))};
+   spread(E,E.items);S.exams.push(E);redo()});
  }
+ renderExamPlan();after('openPage',n=>{if(n==='Tasks')renderExamPlan()});
 
  /* =========================================================
     7. LIVE STUDY ROOMS (Synced shared timer via Vercel Redis polling)
@@ -354,7 +333,7 @@
    if(!S.online)return alert(isAr()?'سجّل دخولك في الليدر بورد الأول عشان المزامنة تشتغل.':'Join the Leaderboard first to enable cloud sync.');
    fBtn.disabled=true;
    try{
-    const payload={tasks:S.tasks,park:S.park,revs:S.revs,sub:S.sub,subGoals:S.subGoals,plan:S.plan,exam:S.exam,calTiers:S.calTiers,goal:S.goal,tech:S.tech,theme:S.theme,mode:S.mode,ui:S.ui,uiLang:S.uiLang,keys:S.keys,sessions:(S.sessions||[]).slice(-100)};
+    const payload={tasks:S.tasks,park:S.park,revs:S.revs,sub:S.sub,subGoals:S.subGoals,plan:S.plan,exam:S.exam,exams:S.exams,calTiers:S.calTiers,goal:S.goal,tech:S.tech,theme:S.theme,mode:S.mode,ui:S.ui,uiLang:S.uiLang,keys:S.keys,sessions:(S.sessions||[]).slice(-100)};
     const j=await api({...S.online,log:S.log,live:run&&!brk,state:payload});
     for(const d in j.log)S.log[d]=Math.max(S.log[d]||0,j.log[d]);
     save();

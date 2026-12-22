@@ -1,0 +1,141 @@
+/* Smart Resources + Multiple Exam Plans + Smart Breaks (replaces Sounds) */
+
+/* --- 1. Resource Cards inside Tasks --- */
+.res-form{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:12px}
+.res-form .row{gap:8px;flex-wrap:wrap}
+.res-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:8px}
+.res-card{
+  display:flex;flex-direction:column;gap:7px;
+  border-radius:16px;overflow:hidden;
+  background:var(--soft);border:1px solid var(--line);
+  transition:transform .16s ease,border-color .16s ease;
+}
+.res-card:hover{transform:translateY(-2px);border-color:var(--lamp)}
+.res-thumb{
+  position:relative;width:100%;aspect-ratio:16/9;
+  background:#0f172a;overflow:hidden;display:grid;place-items:center;
+}
+.res-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.res-thumb .res-ico-big{font-size:34px;opacity:.9}
+.res-badge{
+  position:absolute;top:8px;inset-inline-start:8px;
+  padding:3px 9px;border-radius:99px;font-size:11px;font-weight:700;
+  color:#fff;backdrop-filter:blur(6px);
+}
+.res-badge.yt{background:#dc2626dd}
+.res-badge.drive{background:#0284c7dd}
+.res-badge.pdf{background:#b45309dd}
+.res-badge.web{background:#4f46e5dd}
+.res-body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
+.res-body b{font-size:13.5px;color:var(--ink);line-height:1.35}
+.res-body small{font-size:11.5px;color:var(--mute);line-height:1.35}
+.res-sub{
+  display:inline-flex;align-self:flex-start;
+  font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:99px;
+  background:var(--panel);border:1px solid var(--line);color:var(--lamp);
+}
+.res-acts{display:flex;gap:6px;margin-top:auto;padding-top:6px}
+.res-acts a{
+  flex:1;text-align:center;text-decoration:none;
+  padding:6px 10px;border-radius:10px;font-size:12px;font-weight:600;
+  background:var(--lamp);color:#1d1408;
+}
+.res-acts button{padding:6px 10px;border-radius:10px;font-size:12px}
+
+/* --- 2. Multiple Exam Plans --- */
+.ep-list{display:flex;flex-direction:column;gap:12px;margin-bottom:12px}
+.ep-card{
+  padding:12px;border-radius:14px;
+  background:var(--soft);border:1px solid var(--line);
+}
+.ep-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.ep-head b{font-size:14.5px;color:var(--ink)}
+.ep-bar{height:7px;border-radius:99px;background:var(--panel);overflow:hidden;margin:6px 0 8px}
+.ep-bar i{display:block;height:100%;border-radius:99px;background:var(--lamp);transition:width .3s ease}
+.ep-add-box{
+  padding:12px;border-radius:14px;
+  background:var(--panel);border:1px dashed var(--line);
+}
+.ep-add-box .row{gap:8px;flex-wrap:wrap;margin-bottom:8px}
+
+/* --- 3. Smart Breaks Page (replaces Sounds) --- */
+.sb-banner{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding:12px 15px;border-radius:16px;margin-bottom:12px;
+  background:var(--soft);border:1px solid var(--line);
+}
+.sb-banner.on-break{border-color:#22c55e;background:#22c55e1c}
+.sb-banner b{font-size:14.5px;color:var(--ink)}
+.sb-banner small{display:block;color:var(--mute);font-size:12px}
+
+.sb-companion{
+  padding:14px 16px;border-radius:18px;margin-bottom:12px;
+  background:linear-gradient(135deg,var(--soft),var(--panel));
+  border:1px solid var(--line);
+}
+.sb-companion h4{margin:0 0 4px;font-size:15px;color:var(--lamp)}
+.sb-companion p{margin:0 0 10px;font-size:13px;color:var(--ink);line-height:1.5}
+.sb-energy{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.sb-energy button{flex:1;min-width:85px;padding:7px 10px;border-radius:12px;font-size:12.5px}
+.sb-energy button.on{background:var(--lamp);border-color:var(--lamp);color:#1d1408;font-weight:700}
+.sb-comp-tip{
+  padding:8px 11px;border-radius:11px;font-size:12.5px;
+  background:var(--panel);border:1px solid var(--line);color:var(--ink);line-height:1.45;
+}
+
+.sb-calc{
+  padding:13px 15px;border-radius:16px;margin-bottom:12px;
+  background:var(--soft);border:1px solid var(--line);
+}
+.sb-calc h4{margin:0 0 8px;font-size:14px;color:var(--ink)}
+.sb-calc-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.sb-calc-row input{width:76px;padding:6px 9px;border-radius:10px;font-size:13px}
+.sb-calc-out{
+  padding:9px 11px;border-radius:11px;font-size:12.5px;line-height:1.5;
+  background:var(--panel);border:1px dashed var(--line);color:var(--ink);
+}
+.sb-calc-out .sb-warn{color:#fbbf24;display:block;margin-top:4px;font-weight:600}
+.sb-presets{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.sb-presets button{padding:6px 10px;border-radius:99px;font-size:12px}
+
+.sb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-bottom:12px}
+.sb-card{
+  padding:13px 14px;border-radius:16px;
+  background:var(--soft);border:1px solid var(--line);
+  display:flex;flex-direction:column;gap:8px;
+}
+.sb-card-h{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.sb-card-h b{font-size:14px;color:var(--ink)}
+.sb-tag{
+  font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:99px;
+  background:var(--panel);border:1px solid var(--line);color:var(--mute);
+}
+.sb-mini-list{display:flex;flex-direction:column;gap:6px}
+.sb-mini-item{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  padding:6px 9px;border-radius:10px;font-size:12.5px;
+  background:var(--panel);border:1px solid var(--line);
+}
+.sb-mini-item a{color:var(--lamp);text-decoration:none;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb-mini-item button{padding:3px 8px;border-radius:8px;font-size:11.5px}
+.sb-open-btn{
+  display:inline-block;text-align:center;text-decoration:none;
+  padding:7px 12px;border-radius:11px;font-size:12.5px;font-weight:700;
+  background:var(--lamp);color:#1d1408;
+}
+.sb-hist{display:flex;flex-direction:column;gap:5px;max-height:140px;overflow-y:auto}
+.sb-hist-row{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);padding:4px 8px;border-radius:8px;background:var(--soft)}
+
+/* Light mode polish */
+html[data-mode="light"] .res-card,
+html[data-mode="light"] .ep-card,
+html[data-mode="light"] .sb-banner,
+html[data-mode="light"] .sb-companion,
+html[data-mode="light"] .sb-calc,
+html[data-mode="light"] .sb-card{background:#ffffff;border-color:#cbd5e1}
+html[data-mode="light"] .sb-banner.on-break{background:#dcfce7;border-color:#22c55e}
+html[data-mode="light"] .sb-calc-out .sb-warn{color:#b45309}
+html[data-mode="light"] .sb-mini-item,
+html[data-mode="light"] .sb-comp-tip,
+html[data-mode="light"] .sb-calc-out,
+html[data-mode="light"] .ep-add-box{background:#f8fafc;border-color:#cbd5e1}

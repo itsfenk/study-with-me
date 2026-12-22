@@ -12,8 +12,8 @@
  const I18N={
   en:{
    appName:'Study Room',menu:'Menu',backTimer:'‹ Timer',
-   nav:{Timer:'Timer',Tasks:'Tasks',Review:'Review',Sounds:'Sounds',Scenes:'Scenes',Progress:'Progress',Leaderboard:'Leaderboard',Settings:'Settings'},
-   sub:{Tasks:'What to finish, and what to park',Review:'Spaced repetition: recall, then check',Sounds:'Mix your own focus atmosphere',Scenes:'Pick or download a view',Progress:'Your forest, calendar & timeline',Leaderboard:'You and your friends',Settings:'Make it yours'},
+   nav:{Timer:'Timer',Rest:'Rest',Tasks:'Tasks',Review:'Review',Sounds:'Sounds',Scenes:'Scenes',Progress:'Progress',Leaderboard:'Leaderboard',Settings:'Settings'},
+   sub:{Rest:'Recharge during your break',Tasks:'What to finish, and what to park',Review:'Spaced repetition: recall, then check',Sounds:'Mix your own focus atmosphere',Scenes:'Pick or download a view',Progress:'Your forest, calendar & timeline',Leaderboard:'You and your friends',Settings:'Make it yours'},
    start:'Start',pause:'Pause',endPhase:'End phase',reset:'Reset',fullFocus:'Full focus',
    intentPh:'What will you finish this session?',subjectPh:'Subject (Math, Biology…)',
    phaseFocus:r=>`Focus, round ${r}`,phaseBreak:'Break: stand up, drink water, then say aloud what you just learned.',
@@ -44,8 +44,8 @@
   },
   ar:{
    appName:'غرفة المذاكرة',menu:'القائمة',backTimer:'‹ التايمر',
-   nav:{Timer:'التايمر',Tasks:'المهام',Review:'المراجعة',Sounds:'الأصوات',Scenes:'الخلفيات',Progress:'التقدم',Leaderboard:'الترتيب',Settings:'الإعدادات'},
-   sub:{Tasks:'إيه اللي هتخلّصه، وإيه اللي هتركنه',Review:'التكرار المتباعد: افتكر الأول، وبعدين اتأكد',Sounds:'اعمل جو التركيز اللي يريحك',Scenes:'اختار أو نزّل خلفية',Progress:'الحديقة والتقويم والجدول الزمني',Leaderboard:'أنت وصحابك',Settings:'خصّص التطبيق على مزاجك'},
+   nav:{Timer:'التايمر',Rest:'الراحة',Tasks:'المهام',Review:'المراجعة',Sounds:'الأصوات',Scenes:'الخلفيات',Progress:'التقدم',Leaderboard:'الترتيب',Settings:'الإعدادات'},
+   sub:{Rest:'افصل وارجع أقوى',Tasks:'إيه اللي هتخلّصه، وإيه اللي هتركنه',Review:'التكرار المتباعد: افتكر الأول، وبعدين اتأكد',Sounds:'اعمل جو التركيز اللي يريحك',Scenes:'اختار أو نزّل خلفية',Progress:'الحديقة والتقويم والجدول الزمني',Leaderboard:'أنت وصحابك',Settings:'خصّص التطبيق على مزاجك'},
    start:'ابدأ',pause:'إيقاف',endPhase:'إنهاء المرحلة',reset:'إعادة',fullFocus:'تركيز كامل',
    intentPh:'هتخلّص إيه في الجلسة دي؟',subjectPh:'المادة (رياضة، أحياء…)',
    phaseFocus:r=>`تركيز — جولة ${r}`,phaseBreak:'استراحة: قوم اشرب مية وقول بصوت عالي اللي ذاكرته.',
@@ -498,7 +498,7 @@
   // Nav buttons (pop, v3rail, classic tabs)
   pop.querySelectorAll('button').forEach(b=>{const n=b.dataset.n;if(n&&L.nav[n])b.lastChild.textContent=L.nav[n]});
   Object.entries(v3Btns).forEach(([n,b])=>{if(L.nav[n])b.lastChild.textContent=L.nav[n]});
-  const tabMap=['Tasks','Review','Sounds','Scenes','Progress','Leaderboard','Settings'];
+  const tabMap=['Tasks','Review','Sounds','Rest','Scenes','Progress','Leaderboard','Settings'];
   document.querySelectorAll('#tabs button').forEach((b,i)=>{const k=tabMap[i];if(k&&L.nav[k])b.textContent=L.nav[k]});
   // Home inputs/buttons
   $('#intent').placeholder=L.intentPh;

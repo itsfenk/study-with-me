@@ -45,42 +45,67 @@
   if(!fOn('featPlan'))return;
   const h3=epEl.querySelector('h3')||el('h3',epEl);
   const body=epEl.querySelector('div')||el('div',epEl);
-  h3.textContent=isAr()?'خطة الامتحان':'Exam Study Planner';
+  h3.textContent=isAr()?'خطط الامتحانات':'Exam Study Plans';
   body.textContent='';
-  const P=S.plan;
-  if(P&&P.items&&P.items.length){
-   const todayStr=day(),nextItem=P.items.find(x=>!x.done);
-   if(nextItem){
-    const nb=el('div',body);nb.className='plan-now';
-    const lf=el('div',nb);el('small',lf,isAr()?'ذاكر إيه دلوقتي؟':'Study next:');el('b',lf,nextItem.n);
-    const go=el('button',nb,isAr()?'ابدأها':'Focus');go.onclick=()=>{$('#intent').value=nextItem.n;snap();closePage()};
-   }
-   const dl=P.date?Math.max(0,Math.ceil((new Date(P.date+'T00:00')-new Date())/864e5)):0;
-   el('small',body,isAr()?`${P.name} · باقي ${dl} يوم`:`${P.name} · ${dl} days left`);
-   const ls=el('div',body);ls.className='plan-list';
-   P.items.forEach(it=>{
-    const r=el('div',ls);r.className='plan-item'+(it.done?' done':'');
-    const cb=el('input',r);cb.type='checkbox';cb.checked=!!it.done;
-    cb.onchange=()=>{it.done=cb.checked;save();paintEP()};
-    el('span',r,it.n);
-    el('small',r,it.d===todayStr?(isAr()?'النهارده':'Today'):it.d);
-   });
-   const clr=el('button',body,isAr()?'مسح الخطة / خطة جديدة':'Clear / New plan');
-   clr.style.cssText='margin-top:10px;font-size:12px;padding:6px 12px';
-   clr.onclick=()=>{delete S.plan;save();paintEP()};
-   return;
+  body.dir=isAr()?'rtl':'ltr';
+
+  // Migrate single legacy S.plan into S.plans array
+  if(!Array.isArray(S.plans))S.plans=[];
+  if(S.plan&&S.plan.items&&S.plan.items.length&&!S.plans.some(p=>p.name===S.plan.name&&p.date===S.plan.date)){
+   S.plans.push({id:Date.now(),...S.plan});
   }
-  const f=el('div',body);
-  const r1=el('div',f);r1.className='row';
-  const nm=el('input',r1);nm.placeholder=isAr()?'اسم الامتحان':'Exam name';nm.className='grow';
+  const syncLegacy=()=>{
+   const first=S.plans.find(p=>p.items&&p.items.some(i=>!i.done))||S.plans[0];
+   if(first)S.plan={name:first.name,date:first.date,items:first.items};else delete S.plan;
+  };
+  const todayStr=day();
+
+  if(S.plans.length){
+   const wrap=el('div',body);wrap.className='ep-list';
+   S.plans.forEach((P,pi)=>{
+    const card=el('div',wrap);card.className='ep-card';
+    const hd=el('div',card);hd.className='ep-head';
+    const dl=P.date?Math.max(0,Math.ceil((new Date(P.date+'T00:00')-new Date())/864e5)):0;
+    const total=(P.items||[]).length,doneCnt=(P.items||[]).filter(x=>x.done).length;
+    const pct=total?Math.round(doneCnt/total*100):0;
+    el('b',hd,`${P.name} · ${isAr()?`باقي ${dl} يوم`:`${dl}d left`} (${doneCnt}/${total})`);
+    const del=el('button',hd,isAr()?'حذف':'Delete');del.type='button';
+    del.style.cssText='font-size:11.5px;padding:4px 9px';
+    del.onclick=()=>{S.plans.splice(pi,1);syncLegacy();save();paintEP()};
+
+    const bar=el('div',card);bar.className='ep-bar';
+    el('i',bar).style.width=pct+'%';
+
+    const nextItem=(P.items||[]).find(x=>!x.done);
+    if(nextItem){
+     const nb=el('div',card);nb.className='plan-now';
+     const lf=el('div',nb);el('small',lf,isAr()?'ذاكر إيه دلوقتي؟':'Study next:');el('b',lf,nextItem.n);
+     const go=el('button',nb,isAr()?'ابدأها':'Focus');go.onclick=()=>{$('#intent').value=nextItem.n;snap();closePage()};
+    }
+    const ls=el('div',card);ls.className='plan-list';
+    (P.items||[]).forEach(it=>{
+     const r=el('div',ls);r.className='plan-item'+(it.done?' done':'');
+     const cb=el('input',r);cb.type='checkbox';cb.checked=!!it.done;
+     cb.onchange=()=>{it.done=cb.checked;syncLegacy();save();paintEP()};
+     el('span',r,it.n);
+     el('small',r,it.d===todayStr?(isAr()?'النهارده':'Today'):it.d);
+    });
+   });
+  }
+
+  // Always show "Add another exam" box
+  const addBox=el('div',body);addBox.className='ep-add-box';
+  el('small',addBox,isAr()?'+ إضافة امتحان جديد:':'+ Add a new exam:').style.cssText='display:block;margin-bottom:6px;color:var(--mute);font-weight:600';
+  const r1=el('div',addBox);r1.className='row';
+  const nm=el('input',r1);nm.placeholder=isAr()?'اسم الامتحان (مثال: فيزياء)':'Exam name (e.g. Physics)';nm.className='grow';
   const dt=el('input',r1);dt.type='date';dt.min=day();
-  const ta=el('textarea',f);ta.className='plan-ta';ta.placeholder=isAr()?'اكتب الدروس (درس في كل سطر)…':'List topics (one per line)…';
-  const gen=el('button',f,isAr()?'وزّع الدروس على الأيام':'Generate plan');
+  const ta=el('textarea',addBox);ta.className='plan-ta';ta.placeholder=isAr()?'اكتب الدروس (درس في كل سطر)…':'List topics (one per line)…';
+  const gen=el('button',addBox,isAr()?'إضافة الخطة وتوزيع الدروس':'Add exam & generate plan');
   gen.onclick=()=>{
    const lines=ta.value.split('\n').map(x=>x.trim()).filter(Boolean);if(!lines.length||!dt.value)return;
    const daysAvail=Math.max(1,Math.ceil((new Date(dt.value+'T00:00')-new Date())/864e5));
-   S.plan={name:nm.value.trim()||(isAr()?'امتحان':'Exam'),date:dt.value,items:lines.map((n,i)=>{const d=new Date();d.setDate(d.getDate()+Math.floor(i*daysAvail/lines.length));return{n,d:d.toLocaleDateString('en-CA'),done:false}})};
-   save();paintEP();
+   const np={id:Date.now(),name:nm.value.trim()||(isAr()?'امتحان':'Exam'),date:dt.value,items:lines.map((n,i)=>{const d=new Date();d.setDate(d.getDate()+Math.floor(i*daysAvail/lines.length));return{n,d:d.toLocaleDateString('en-CA'),done:false}})};
+   S.plans.push(np);syncLegacy();save();paintEP();
   };
  }
  // Paint immediately AND on Tasks open / language switch / stats update

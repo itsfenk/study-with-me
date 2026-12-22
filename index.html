@@ -25,6 +25,7 @@
   <p>Distraction parking lot: write it down, deal with it on your break.</p><form class="row" id="pf"><input class="grow" placeholder="Something on your mind" required><button>Park</button></form><ul id="park"></ul></section>
  <section data-n="Review"><p>Add what you studied. It comes back after 1, 3, 7, 14 and 30 days. Recall it from memory before checking notes.</p><form class="row" id="rf"><input class="grow" placeholder="Topic" required><button>Add</button></form><ul id="revs"></ul></section>
  <section data-n="Sounds"><div id="sounds"></div><p>Your own audio (loops)</p><input type="file" id="af" accept="audio/*" multiple><div id="mine"></div></section>
+ <section data-n="Rest"></section>
  <section data-n="Scenes"><div class="row" id="scenes"></div><p>Add your own pictures or videos</p><input type="file" id="wf" accept="image/*,video/*" multiple><ul id="walls"></ul></section>
  <section data-n="Progress"><p id="sum"></p><progress id="goalbar"></progress><div class="row">Daily goal (minutes) <input id="goal" type="number" min="10" aria-label="Daily goal in minutes" style="width:90px"></div><div id="bars"></div>
   <div class="row"><button id="exp">Export backup</button>Import <input type="file" id="imp" accept=".json"></div><p>Keys: Space start or pause, Z zen, F full screen.</p></section>
@@ -90,4 +91,6 @@
 <script src="js/tournament.js"></script>
 <link rel="stylesheet" href="css/trophies.css" id="v8-4-trophies-style">
 <script src="js/trophies.js"></script>
+<link rel="stylesheet" href="css/smart-study.css" id="v9-smart-style">
+<script src="js/smart-study.js"></script>
 </body></html>
