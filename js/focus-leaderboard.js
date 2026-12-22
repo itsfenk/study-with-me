@@ -39,4 +39,3 @@ function gallery(sectionName,kind,topics){const s=document.querySelector(`sectio
       const add=store().add(new File([blob],x.n,{type}));add.onsuccess=()=>{b.textContent='Saved';if(kind=='image'){S.wall=add.result;save();show()}media()}}catch(e){b.textContent='Failed, try again'}}}
   }catch(e){msg.textContent='Could not connect. Check your internet and try again.'}}}
 gallery('Scenes','image',[['Forest','forest'],['Mountains','mountain lake'],['Night sky','night sky stars'],['Sea','sea sunset'],['Library','library interior'],['City','city night']]);
-gallery('Sounds','audio',[['Birds','birdsong'],['Rain','rain'],['Sea','ocean waves'],['Fire','fire crackling'],['Stream','stream water'],['Piano','piano nocturne']]);

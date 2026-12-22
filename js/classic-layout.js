@@ -5,7 +5,8 @@
   const lbl=el('p',apCard,'Layout');lbl.style.marginTop='10px';
   const uiRow=el('div',apCard);uiRow.className='opt-pills';
   const applyUI=()=>{
-   const mode=(S.ui==='v1'||S.ui==='v3')?S.ui:'modern';
+   if(S.ui==='paper')S.ui='deck'; /* Paper was replaced by Deck */
+   const mode=(S.ui==='v1'||S.ui==='v3'||S.ui==='deck')?S.ui:'modern';
    document.body.dataset.ui=mode;
    uiRow.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===mode));
    const mSpan=$('#menu span');if(mSpan)mSpan.textContent='Menu';
@@ -18,7 +19,7 @@
     bs.forEach((b,j)=>b.classList.toggle('on',j===idx));
    }
   };
-  [['modern','Modern'],['v1','v1 (Classic)'],['v3','v3 (Studio)']].forEach(([v,l])=>{
+  [['modern','Modern'],['v1','v1 (Classic)'],['v3','v3 (Studio)'],['deck','Deck']].forEach(([v,l])=>{
    const b=el('button',uiRow,l);b.dataset.v=v;
    b.onclick=()=>{S.ui=v;save();applyUI()};
   });

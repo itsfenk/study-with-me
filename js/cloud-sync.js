@@ -39,6 +39,7 @@
  };
 
  function renderSubjectGoalsInTasks(){
+  if(window.srPaintSG){window.srPaintSG();return}
   const body=sgCard.querySelector('div');if(!body)return;
   const h3=sgCard.querySelector('h3');if(h3)h3.textContent=isAr()?'أهداف المواد':'Subject Goals';
   body.textContent='';

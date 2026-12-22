@@ -100,6 +100,15 @@ const genTourCode = () => {
 const sumAll = log => Object.values(log && typeof log === 'object' ? log : {})
   .reduce((s, m) => s + (Math.max(0, +m) || 0), 0);
 
+// minutes studied since the tournament started; backdated days before it don't count
+const tourMins = (meta, info, log) => {
+  const total = meta.startDay
+    ? sumAll(Object.fromEntries(Object.entries(log).filter(([d]) => d >= meta.startDay)))
+    : sumAll(log);
+  const base = Number.isFinite(+info.baseline) ? +info.baseline : total;
+  return Math.max(0, Math.round(total - base));
+};
+
 async function readTour(code) {
   const [raw, flat] = await pipeline([['GET', 'sr:tour:' + code], ['HGETALL', 'sr:tourm:' + code]]);
   if (!raw) return null;
@@ -113,19 +122,16 @@ async function readTour(code) {
     entries.push([flat[i], JSON.parse(flat[i + 1])]);
   }
   const userRaws = entries.length ? await pipeline(entries.map(([k]) => ['HGET', 'sr:users', k])) : [];
-  const members = entries.map(([, info], idx) => {
+  const final = meta.final || {};
+  const members = entries.map(([id, info], idx) => {
     const u = userRaws[idx] ? JSON.parse(userRaws[idx]) : null;
     const log = u && u.log ? u.log : (info.log || {});
-    const total = Math.round(sumAll(log));
     let mins = 0;
-    if (status !== 'waiting') {
-      const base = Number.isFinite(+info.baseline) ? +info.baseline : total;
-      mins = Math.max(0, Math.round(total - base));
-      // When tournament is finished, cap display at frozen final score if saved
-      if (status === 'finished' && Number.isFinite(+info.finalMins)) mins = +info.finalMins;
-    }
+    if (status === 'finished' && meta.final) mins = +final[id] || 0;
+    else if (status !== 'waiting') mins = tourMins(meta, info, log);
     const pct = meta.goalMin > 0 ? Math.min(100, Math.round(mins / meta.goalMin * 1000) / 10) : 0;
     return {
+      id,
       name: (u && u.name) || info.name,
       mins,
       pct,
@@ -135,7 +141,13 @@ async function readTour(code) {
   }).sort((a, b) => b.mins - a.mins || a.name.localeCompare(b.name));
   // Mark champion when finished (highest score > 0) or first to hit goal
   if (status === 'finished' && members.length && members[0].mins > 0) members[0].winner = true;
-  return { ...meta, status, now, members };
+  if (status === 'finished' && !meta.final) {
+    meta.final = Object.fromEntries(members.map(m => [m.id, m.mins]));
+    await redis('SET', 'sr:tour:' + code, JSON.stringify(meta), 'EX', TOUR_TTL);
+  }
+  members.forEach(m => delete m.id);
+  const { final: _, ...pub } = meta;
+  return { ...pub, status, now, members };
 }
 
 async function tournament(body, ip, res) {
@@ -171,6 +183,8 @@ async function tournament(body, ip, res) {
     await pipeline([
       ['HSET', 'sr:tourm:' + code, uid, JSON.stringify({ name: rawName, log: userLog, baseline: base, joinedAt: Date.now() })],
       ['EXPIRE', 'sr:tourm:' + code, TOUR_TTL],
+      ['HSET', 'sr:utour:' + uid, code, '1'],
+      ['EXPIRE', 'sr:utour:' + uid, TOUR_TTL],
     ]);
     return res.json({ tournament: await readTour(code) });
   }
@@ -193,11 +207,14 @@ async function tournament(body, ip, res) {
     const entries = [];
     for (let i = 0; i < (flat || []).length; i += 2) entries.push([flat[i], JSON.parse(flat[i + 1])]);
     const userRaws = entries.length ? await pipeline(entries.map(([k]) => ['HGET', 'sr:users', k])) : [];
+    // the host's local date, accepted only within a day of the server's
+    const startDay = /^\d{4}-\d\d-\d\d$/.test(body.today) && body.today >= dayStr(-1) && body.today <= dayStr(1) ? body.today : dayStr(0);
+    meta.startDay = startDay;
     const hsets = entries.map(([k, info], idx) => {
       const u = userRaws[idx] ? JSON.parse(userRaws[idx]) : null;
       const log = u && u.log ? u.log : (info.log || {});
       const base = Math.round(sumAll(log));
-      return ['HSET', 'sr:tourm:' + code, k, JSON.stringify({ ...info, log, baseline: base })];
+      return ['HSET', 'sr:tourm:' + code, k, JSON.stringify({ ...info, log, baseline: startDay ? Math.round(+log[startDay] || 0) : base })];
     });
     const now = Date.now();
     meta.status = 'active';
@@ -230,11 +247,15 @@ async function tournament(body, ip, res) {
     const uRaw = await redis('HGET', 'sr:users', uid);
     const u = uRaw ? JSON.parse(uRaw) : null;
     const baseLog = u && u.log ? u.log : userLog;
-    const base = Math.round(sumAll(baseLog));
+    const base = meta.startDay
+      ? Math.round(sumAll(Object.fromEntries(Object.entries(baseLog).filter(([d]) => d >= meta.startDay))))
+      : Math.round(sumAll(baseLog));
     await pipeline([
       ['HSET', 'sr:tourm:' + code, uid, JSON.stringify({ name: rawName, log: userLog, baseline: base, joinedAt: Date.now() })],
       ['EXPIRE', 'sr:tourm:' + code, TOUR_TTL],
       ['EXPIRE', 'sr:tour:' + code, TOUR_TTL],
+      ['HSET', 'sr:utour:' + uid, code, '1'],
+      ['EXPIRE', 'sr:utour:' + uid, TOUR_TTL],
     ]);
     return res.json({ tournament: await readTour(code) });
   }
@@ -294,6 +315,9 @@ module.exports = async (req, res) => {
       if (!token || !stored || !same(stored, hash(token))) return taken();
       user.th = stored;
       delete user.token;
+      // freeze any tournament that already ended before taking in newer minutes
+      const mine = await redis('HGETALL', 'sr:utour:' + id) || [];
+      for (let i = 0; i < mine.length; i += 2) await readTour(mine[i]);
       const next = clean(body.log);
       for (const d in next) user.log[d] = Math.max(user.log[d] || 0, next[d]);
       user.log = clean(user.log);

@@ -15,6 +15,7 @@
   const h3=sgEl.querySelector('h3')||el('h3',sgEl);
   const body=sgEl.querySelector('div')||el('div',sgEl);
   h3.textContent=isAr()?'أهداف المواد':'Subject Goals';
+  if(body.querySelector('.sg-edit-row'))return; /* don't wipe an open edit */
   body.textContent='';
   S.subGoals=S.subGoals||{};
   const SUB_PAL=['#ffb866','#5fd4c9','#8cc657','#f4a7b9','#9fa8ff','#facc15','#fb7185','#38bdf8','#a3e635','#c084fc'];
@@ -23,7 +24,7 @@
   const inpS=el('input',form);inpS.type='text';inpS.placeholder=isAr()?'اسم المادة':'Subject name';inpS.setAttribute('list','subs');inpS.required=true;
   const inpH=el('input',form);inpH.type='number';inpH.min='0.5';inpH.max='100';inpH.step='0.5';inpH.placeholder=isAr()?'س/أسبوع':'hrs/wk';inpH.required=true;
   el('button',form,isAr()?'حفظ الهدف':'Save goal');
-  form.onsubmit=e=>{e.preventDefault();const n=inpS.value.trim(),h=parseFloat(inpH.value);if(!n||!(h>0))return;S.subGoals[n]=h;save();paintSG()};
+  form.onsubmit=e=>{e.preventDefault();body.querySelector('.sg-edit-row')?.remove();const n=inpS.value.trim(),h=parseFloat(inpH.value);if(!n||!(h>0))return;S.subGoals[n]=h;save();paintSG()};
   const wk=new Set([0,1,2,3,4,5,6].map(i=>day(-i))),wm={};
   for(const s of S.sessions||[]){if(s&&wk.has(s.d)){const k=s.s||'General';wm[k]=(wm[k]||0)+(+s.m||0)}}
   const keys=Object.keys(S.subGoals);
@@ -34,7 +35,7 @@
    const top=el('div',it);top.className='sg-top';
    const nm=el('span',top);nm.className='sg-name';el('i',nm).style.background=col;nm.append(name);
    const rt=el('span',top);rt.style.cssText='display:inline-flex;align-items:center;gap:8px';
-   el('span',rt,`${doneH.toFixed(1)} / ${goalH}h (${pct}%)`);
+   el('span',rt,`${doneH.toFixed(1)} / ${goalH}h (${pct}%)`).dir='ltr';
    const ed=el('button',rt,'✏️');ed.type='button';ed.className='sg-edit';ed.title=isAr()?'تعديل المادة أو الوقت':'Edit subject or hours';
    ed.onclick=()=>{
     if(it.querySelector('.sg-edit-row'))return;
@@ -45,13 +46,18 @@
     sv.onclick=()=>{
      const nn=en.value.trim(),nh=parseFloat(eh.value);
      if(!nn||!(nh>0))return;
-     if(nn!==name)delete S.subGoals[name];
-     S.subGoals[nn]=nh;save();paintSG();
+     if(nn!==name){ /* carry studied hours over to the new name */
+      delete S.subGoals[name];
+      (S.sessions||[]).forEach(x=>{if(x&&x.s===name)x.s=nn});
+      if(S.sub&&S.sub[name]){S.sub[nn]=(+S.sub[nn]||0)+S.sub[name];delete S.sub[name]}
+      if(S.cur===name)S.cur=nn;
+     }
+     S.subGoals[nn]=nh;er.remove();save();paintSG();
     };
     const cn=el('button',er,isAr()?'إلغاء':'Cancel');cn.type='button';
     cn.onclick=()=>er.remove();
    };
-   const del=el('button',rt,'✕');del.className='sg-del';del.onclick=()=>{delete S.subGoals[name];save();paintSG()};
+   const del=el('button',rt,'✕');del.className='sg-del';del.onclick=()=>{body.querySelector('.sg-edit-row')?.remove();delete S.subGoals[name];save();paintSG()};
    const bar=el('div',it);bar.className='sg-bar';const fill=el('i',bar);fill.style.width=pct+'%';fill.style.background=col;
   });
  }
@@ -151,6 +157,7 @@
   };
  }
  window.srPaintEP=paintEP;
+ window.srPaintSG=paintSG;
  // Paint immediately AND on Tasks open / language switch / stats update
  paintSG();paintEP();
  after('openPage',n=>{if(n==='Tasks'){paintSG();paintEP()}});

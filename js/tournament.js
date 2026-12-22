@@ -40,6 +40,7 @@
     action:'tournament',
     name:S.online?.name||S.name||'Guest',
     log:S.log,
+    today:day(),
     ...payload
    })
   });

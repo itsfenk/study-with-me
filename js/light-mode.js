@@ -54,7 +54,7 @@
  const BTN_AR={
   'Add':'إضافة','Park':'ركن','Done':'تم','Undo':'تراجع','Remove':'حذف','Clear':'مسح',
   'Recalled':'افتكرتها','Forgot':'نسيتها','Set exam':'حفظ الامتحان','Export backup':'تصدير نسخة احتياطية',
-  'Ring':'دائري','Flip':'قلاب','Minimal':'بسيط','Modern':'حديث (Modern)','v1 (Classic)':'كلاسيكي (v1)','v3 (Studio)':'استوديو (v3)',
+  'Ring':'دائري','Flip':'قلاب','Minimal':'بسيط','Modern':'حديث (Modern)','v1 (Classic)':'كلاسيكي (v1)','v3 (Studio)':'استوديو (v3)','Deck':'لوحة القيادة (Deck)',
   'Day':'يوم','Week':'أسبوع','Month':'شهر','Year':'سنة'
  };
  const BTN_EN=Object.fromEntries(Object.entries(BTN_AR).map(([k,v])=>[v,k]));
@@ -110,10 +110,6 @@
   if(revHelp){revHelp.dir=isAr?'rtl':'ltr';revHelp.innerHTML=isAr?REV_HELP_AR:REV_HELP_EN}
 
   // Sounds & Scenes
-  document.querySelectorAll('#sounds .row button').forEach(b=>{
-   const raw=b.dataset.en||(b.dataset.en=b.textContent.trim());
-   b.textContent=isAr?(SND_AR[raw]||raw):(SND_EN[raw]||raw);
-  });
   const ownSndH=document.querySelector('section[data-n="Sounds"] .card h3');
   if(ownSndH)ownSndH.textContent=isAr?'أصواتك الخاصة':'Your own sounds';
   document.querySelectorAll('#scenes button span').forEach((sp,i)=>{

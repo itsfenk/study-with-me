@@ -62,18 +62,6 @@ let A,noise;
 function ac(){if(!A){A=new (window.AudioContext||window.webkitAudioContext)();noise=A.createBuffer(1,A.sampleRate*4,A.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}A.resume();return A}
 function tone(f,f2,dur,vol,out,when=0){const o=A.createOscillator(),g=A.createGain(),t=A.currentTime+when;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(out);o.start(t);o.stop(t+dur)}
 function chimeBase(){ac();[523,659,784].forEach((f,i)=>tone(f,f,1,.25,A.destination,i*.25))}
-function hiss(type,freq,vol,out){const s=A.createBufferSource(),f=A.createBiquadFilter(),g=A.createGain();s.buffer=noise;s.loop=true;f.type=type;f.frequency.value=freq;g.gain.value=vol;s.connect(f).connect(g).connect(out);s.start();return{s,g}}
-const SND={
- Birds:o=>{hiss('lowpass',500,.05,o);return setInterval(()=>{if(Math.random()<.5){const f=2200+Math.random()*2200;for(let i=0;i<2+Math.random()*4;i++)tone(f,f*(.7+Math.random()*.7),.09,.12,o,i*.13)}},700)},
- Rain:o=>{hiss('highpass',1000,.18,o);hiss('lowpass',700,.3,o)},
- Waves:o=>{const n=hiss('lowpass',600,.35,o),l=A.createOscillator(),g=A.createGain();l.frequency.value=.1;g.gain.value=.3;l.connect(g).connect(n.g.gain);l.start()},
- Fireplace:o=>{hiss('lowpass',250,.6,o);return setInterval(()=>{if(Math.random()<.4)tone(900+Math.random()*2500,200,.03,.15,o)},90)},
- 'Brown noise':o=>{hiss('lowpass',200,1.2,o)},
- 'White noise':o=>{hiss('lowpass',8000,.12,o)}};
-for(const [name,make] of Object.entries(SND)){const r=el('div',$('#sounds'));r.className='row';const b=el('button',r,name),v=el('input',r);v.type='range';v.max=1;v.step=.05;v.value=.6;let g,timer;
- b.onclick=()=>{ac();if(g){g.disconnect();clearInterval(timer);g=null}else{g=A.createGain();g.gain.value=v.value;g.connect(A.destination);timer=make(g)}b.classList.toggle('on',!!g)};
- v.oninput=()=>{if(g)g.gain.value=v.value}}
-
 /* scenes, painted on canvas so they need no downloads */
 const SC=[['Dusk hills','#232c5c','#e8907a','#ffd9a0','#141a33'],['Night sky','#050a1f','#27386b','#f4efe6','#0a1022'],['Forest morning','#8fb8b0','#e9e3b8','#fff6d0','#183a32'],['Sea sunset','#3b2d63','#f2a65a','#ffe2a8','#1d3154'],['Snow peaks','#5d7fa8','#cfdcec','#ffffff','#33486b']];
 function paint(){const c=$('#bg'),x=c.getContext('2d'),w=c.width=innerWidth,h=c.height=innerHeight,[n,a,b,sun,land]=SC[S.scene]||SC[0],g=x.createLinearGradient(0,0,0,h);
@@ -90,11 +78,11 @@ const all=()=>new Promise(r=>{if(!db)return r([]);const out=[],q=store().openCur
 async function show(){const f=(await all()).find(o=>o.id==S.wall),v=$('#bgv'),c=$('#bg');if(url)URL.revokeObjectURL(url);url=null;v.hidden=true;v.pause();v.removeAttribute('src');v.load();paint();document.body.classList.remove('has-wall');document.body.style.background='var(--bg)';c.hidden=false;
  if(!f)return;url=URL.createObjectURL(f.f);c.hidden=true;document.body.classList.add('has-wall');
  if(f.f.type.startsWith('video')){v.src=url;v.hidden=false}else document.body.style.background=`url(${url}) center/cover fixed`}
-async function media(){mediaUrls.forEach(u=>URL.revokeObjectURL(u));mediaUrls=[];const files=await all();$('#walls').textContent='';$('#mine').textContent='';
+async function media(){mediaUrls.forEach(u=>URL.revokeObjectURL(u));mediaUrls=[];const files=await all();$('#walls').textContent='';
  for(const {id,f} of files){const audio=f.type.startsWith('audio'),li=el(audio?'div':'li',$(audio?'#mine':'#walls'));li.className='row';
   if(audio){el('span',li,f.name);const a=el('audio',li);a.controls=a.loop=true;const u=URL.createObjectURL(f);mediaUrls.push(u);a.src=u}else{const b=el('button',li,f.name);b.className='grow';b.onclick=()=>{S.wall=id;save();show()}}
   el('button',li,'Remove').onclick=()=>{store().delete(id).onsuccess=()=>{media();show()}}}}
-for(const i of ['#af','#wf'])$(i).onchange=e=>{if(!db)return alert('This browser is blocking file storage. Try Chrome, Edge or Firefox outside private mode.');for(const f of e.target.files)store().add(f).onsuccess=media;e.target.value=''};
+for(const i of ['#wf'])$(i).onchange=e=>{if(!db)return alert('This browser is blocking file storage. Try Chrome, Edge or Firefox outside private mode.');for(const f of e.target.files)store().add(f).onsuccess=media;e.target.value=''};
 window.__srWallReady=new Promise(res=>{try{if(S.wall){document.body.classList.add('has-wall');const _c=$('#bg');if(_c)_c.hidden=true;}const q=indexedDB.open('studyroom',1);q.onupgradeneeded=()=>q.result.createObjectStore('f',{autoIncrement:true});q.onerror=()=>res();q.onsuccess=()=>{db=q.result;media();Promise.resolve(show()).then(res,res)}}catch(e){res()}});
 
 /* lists and stats */

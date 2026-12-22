@@ -1,0 +1,11 @@
+(function(){
+ var done=false;
+ function reveal(){
+  if(done)return;done=true;
+  try{if(typeof translateEverywhere==='function')translateEverywhere()}catch(e){}
+  document.documentElement.classList.remove('sr-booting');
+ }
+ var p=(window.__srWallReady&&typeof window.__srWallReady.then==='function')?window.__srWallReady:Promise.resolve();
+ p.then(function(){requestAnimationFrame(reveal)},function(){requestAnimationFrame(reveal)});
+ setTimeout(reveal,450);
+})();

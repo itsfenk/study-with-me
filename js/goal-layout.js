@@ -3,7 +3,6 @@ after('stats',()=>vg());vg();
 /* page layouts */
 const ts=document.querySelector('section[data-n=Tasks]'),two=el('div',ts);two.className='two';
 for(const [t,xs] of [['Today',['#tf','#tasks']],['Parking lot',['#pf','#park']]]){const c=el('div',two);c.className='card';el('h3',c,t);if(t=='Parking lot'){const p=[...ts.querySelectorAll(':scope > p')][0];p&&c.append(p)}xs.forEach(q=>c.append($(q)))}
-(()=>{const sp=document.querySelector('section[data-n=Sounds]'),c=el('div',sp);c.className='card';el('h3',c,'Your own sounds');c.append($('#af'),$('#mine'));document.querySelectorAll('#sounds .row').forEach((r,i)=>r.style.animationDelay=i*50+'ms')})();
 /* scene previews drawn from the same painter */
 function thumb(i){const c=el('canvas'),x=c.getContext('2d'),w=c.width=240,h=c.height=140,[n,a,b,sun,land]=SC[i],g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,a);g.addColorStop(.82,b);x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle=sun;
  if(i==1)for(let k=0;k<45;k++)x.fillRect(k*53%w,k*k*3%(h*.65),1.5,1.5);x.beginPath();x.arc(w*.7,h*.34,13,0,7);x.fill();x.fillStyle=land;

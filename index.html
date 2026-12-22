@@ -1,29 +1,12 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Study Room</title>
-<meta name="description" content="A calm study room: Pomodoro and deep-work timer, ambient sounds, spaced repetition, streaks and a friendly leaderboard.">
+<meta name="description" content="A calm study room: Pomodoro and deep-work timer, spaced repetition, streaks and a friendly leaderboard.">
 <meta name="theme-color" content="#121a2c"><meta name="color-scheme" content="dark">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;400;500;600&family=Tajawal:wght@400;500;700&family=Cairo:wght@300;400;600&family=JetBrains+Mono&family=Playfair+Display:wght@500&display=swap" rel="stylesheet">
-<script>(function(){
- try{
-  var s=JSON.parse(localStorage.studyroom||'{}');
-  var d=document.documentElement;
-  d.dataset.theme=s.theme||'Amber';
-  var m=s.mode==='light'?'light':'dark';
-  d.dataset.mode=m;
-  var ar=s.uiLang==='ar';
-  d.lang=ar?'ar':'en';
-  d.dir=ar?'rtl':'ltr';
-  d.classList.add('sr-booting');
-  var bg=m==='light'?'#f3f5fa':'#121a2c';
-  d.style.backgroundColor=bg;
-  var mc=document.querySelector('meta[name="theme-color"]');if(mc)mc.content=bg;
-  var cs=document.querySelector('meta[name="color-scheme"]');if(cs)cs.content=m;
-  setTimeout(function(){d.classList.remove('sr-booting')},700);
- }catch(e){}
-})();</script>
+<script src="js/boot.js"></script>
 <style>html.sr-booting body{opacity:0!important;visibility:hidden!important}html.sr-booting #bg{visibility:hidden!important}</style>
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/themes.css">
@@ -42,6 +25,7 @@
 <link rel="stylesheet" href="css/trophies.css" id="v8-4-trophies-style">
 <link rel="stylesheet" href="css/smart-study.css" id="v9-smart-style">
 <link rel="stylesheet" href="css/polish-ux.css" id="v9-1-polish-style">
+<link rel="stylesheet" href="css/deck.css" id="deck-style">
 </head><body>
 <noscript><p style="position:fixed;left:0;right:0;bottom:0;margin:0;padding:14px;background:#ff9d8f;color:#1d1408;font-family:system-ui;text-align:center;z-index:99">Study Room needs JavaScript. Please enable it and reload.</p></noscript>
 <canvas id="bg" aria-hidden="true"></canvas><video id="bgv" aria-hidden="true" autoplay muted loop playsinline hidden></video>
@@ -59,7 +43,6 @@
  <section data-n="Tasks"><form class="row" id="tf"><input class="grow" placeholder="Add a task" required><button>Add</button></form><ul id="tasks"></ul>
   <p>Distraction parking lot: write it down, deal with it on your break.</p><form class="row" id="pf"><input class="grow" placeholder="Something on your mind" required><button>Park</button></form><ul id="park"></ul></section>
  <section data-n="Review"><p>Add what you studied. It comes back after 1, 3, 7, 14 and 30 days. Recall it from memory before checking notes.</p><form class="row" id="rf"><input class="grow" placeholder="Topic" required><button>Add</button></form><ul id="revs"></ul></section>
- <section data-n="Sounds"><div id="sounds"></div><p>Your own audio (loops)</p><input type="file" id="af" accept="audio/*" multiple><div id="mine"></div></section>
  <section data-n="Rest"></section>
  <section data-n="Scenes"><div class="row" id="scenes"></div><p>Add your own pictures or videos</p><input type="file" id="wf" accept="image/*,video/*" multiple><ul id="walls"></ul></section>
  <section data-n="Progress"><p id="sum"></p><progress id="goalbar"></progress><div class="row">Daily goal (minutes) <input id="goal" type="number" min="10" aria-label="Daily goal in minutes" style="width:90px"></div><div id="bars"></div>
@@ -115,15 +98,6 @@
 <script src="js/trophies.js"></script>
 <script src="js/smart-study.js"></script>
 <script src="js/polish-ux.js"></script>
-<script>(function(){
- var done=false;
- function reveal(){
-  if(done)return;done=true;
-  try{if(typeof translateEverywhere==='function')translateEverywhere()}catch(e){}
-  document.documentElement.classList.remove('sr-booting');
- }
- var p=(window.__srWallReady&&typeof window.__srWallReady.then==='function')?window.__srWallReady:Promise.resolve();
- p.then(function(){requestAnimationFrame(reveal)},function(){requestAnimationFrame(reveal)});
- setTimeout(reveal,450);
-})();</script>
+<script src="js/deck-layout.js"></script>
+<script src="js/reveal.js"></script>
 </body></html>
