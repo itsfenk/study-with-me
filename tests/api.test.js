@@ -24,8 +24,23 @@ assert(ts==200&&tr.tournament.code.length==6&&tr.tournament.status=='waiting'&&t
 const tcode=tr.tournament.code;
 let[js,jr]=await call('POST',{action:'tournament',op:'join',code:tcode,name:'Mona',log:{[d]:500}},{},'5');
 assert(js==200&&jr.tournament.members.length==2&&jr.tournament.members[0].mins==0&&jr.tournament.members[1].mins==0);
-let[sts,str]=await call('POST',{action:'tournament',op:'start',code:tcode,name:'Ali'},{},'4');
-assert(sts==200&&str.tournament.status=='active'&&str.tournament.endsAt>str.tournament.startedAt&&str.tournament.members[0].mins==0);
+// Unauthorized start / leave must be rejected with 403
+assert.equal((await call('POST',{action:'tournament',op:'start',code:tcode,name:'Mona',token:jr.memberToken},{},'5'))[0],403);
+assert.equal((await call('POST',{action:'tournament',op:'start',code:tcode,name:'Ali',token:'wrong'},{},'5'))[0],403);
+assert.equal((await call('POST',{action:'tournament',op:'leave',code:tcode,name:'Mona',token:'wrong'},{},'5'))[0],403);
+// Host with valid token CAN start
+let[sts,str]=await call('POST',{action:'tournament',op:'start',code:tcode,name:'Ali',token:tr.hostToken},{},'4');
+assert(sts==200&&str.tournament.status=='active'&&str.tournament.endsAt>str.tournament.startedAt&&str.tournament.members[0].mins==0&&!str.tournament.hostTokenHash);
+// Private group leaderboard create / join / get / unauthorized kick blocked
+let[gcS,gcR]=await call('POST',{action:'group',op:'create',name:'Ali',title:'My Squad',log:{[d]:90}},{},'4');
+assert(gcS==200&&gcR.group.code.length==6&&gcR.memberToken&&!gcR.group.hostTokenHash);
+const gcode=gcR.group.code;
+let[gjS,gjR]=await call('POST',{action:'group',op:'join',code:gcode,name:'Sara',log:{[d]:45}},{},'5');
+assert(gjS==200&&gjR.group.members.length==2&&gjR.memberToken);
+assert.equal((await call('POST',{action:'group',op:'leave',code:gcode,name:'Sara',token:'fake'},{},'6'))[0],403);
+let[ggS,ggR]=await call('GET',null,{group:gcode},'6');
+assert(ggS==200&&ggR.group.code==gcode&&ggR.group.members.length==2);
+assert(!JSON.stringify(ggR).includes('authHash'));
 let[gs,gr]=await call('GET',null,{tour:tcode},'6');
 assert(gs==200&&gr.tournament.code==tcode&&gr.tournament.members.length==2);
 assert.equal((await call('GET',null,{tour:'XXXXXX'},'6'))[0],404);

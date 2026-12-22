@@ -102,3 +102,35 @@ html[data-mode="light"] .sr-m-title{color:#0f172a}
 html[data-mode="light"] .sr-m-msg{color:#475569}
 html[data-mode="light"] .sr-m-acts button{background:#f1f5f9;border-color:#cbd5e1;color:#0f172a}
 html[data-mode="light"] .sr-m-acts button.sr-m-ok{background:var(--lamp);border-color:var(--lamp);color:#1d1408}
+
+/* Subtle fixed bottom-right version badge (works in Dark/Light & RTL/LTR, hidden in Zen) */
+#sr-ver-badge{
+ position:fixed;right:12px;bottom:10px;z-index:40;
+ padding:3px 8px;border-radius:99px;
+ font:600 10.5px/1.4 'JetBrains Mono',monospace;letter-spacing:.02em;
+ color:var(--mute,#94a3b8);background:color-mix(in srgb,var(--panel,#181c26) 72%,transparent);
+ border:1px solid var(--line,#ffffff18);backdrop-filter:blur(6px);
+ opacity:.55;cursor:pointer;transition:opacity .18s,color .18s,border-color .18s;
+ user-select:none;
+}
+#sr-ver-badge:hover{opacity:1;color:var(--lamp,#ffb866);border-color:var(--lamp,#ffb866)}
+body.zen #sr-ver-badge{display:none!important}
+html[data-mode="light"] #sr-ver-badge{background:#ffffffcc;border-color:#cbd5e1;color:#475569}
+html[data-mode="light"] #sr-ver-badge:hover{color:#0f172a;border-color:var(--lamp)}
+
+/* Dead-center, symmetric #custom (Focus / Break) row across ALL layouts & RTL/LTR */
+#custom{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ gap:10px 14px!important;flex-wrap:wrap!important;
+ width:fit-content!important;max-width:100%!important;
+ margin:6px auto 4px!important;padding:0!important;
+ text-align:center!important;font-size:13px!important;
+}
+#custom input#cf,#custom input#cb{
+ width:66px!important;min-width:66px!important;
+ padding:7px 8px!important;border-radius:12px!important;
+ text-align:center!important;font-variant-numeric:tabular-nums!important;
+ direction:ltr!important;margin:0!important;
+}
+#tech{margin:0 auto!important;display:block!important;text-align:center!important;text-align-last:center!important}
+#tip{text-align:center!important;margin:4px auto 0!important}

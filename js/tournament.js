@@ -39,6 +39,7 @@
    body:JSON.stringify({
     action:'tournament',
     name:S.online?.name||S.name||'Guest',
+    token:(payload&&payload.code&&(S.tourTokens||{})[payload.code])||S.online?.token||'',
     log:S.log,
     today:day(),
     ...payload
@@ -46,6 +47,11 @@
   });
   const j=await r.json().catch(()=>({error:isAr()?'السيرفر غير متاح محليًا. ارفع التطبيق على Vercel لتشغيل المسابقات الأونلاين.':'Server unavailable locally. Deploy to Vercel for live tournaments.'}));
   if(!r.ok||j.error)throw new Error(j.error||'Error');
+  if((j.hostToken||j.memberToken)&&j.tournament&&j.tournament.code){
+   S.tourTokens=S.tourTokens||{};
+   S.tourTokens[j.tournament.code]=j.hostToken||j.memberToken;
+   save();
+  }
   return j.tournament;
  }
 

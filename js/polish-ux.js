@@ -100,3 +100,34 @@
   },50);
  });
 })();
+
+ // Subtle bottom-right version badge + one-tap update check
+ window.SR_VERSION='v9.28';
+ (function(){
+  const isAr=()=>typeof S!=='undefined'&&S.uiLang==='ar';
+  if(document.getElementById('sr-ver-badge'))return;
+  const b=document.createElement('button');
+  b.id='sr-ver-badge';b.type='button';b.textContent='v9.28';
+  b.title=isAr()?'إصدار التطبيق — اضغط للتحقق من التحديثات':'App version — click to check for updates';
+  b.onclick=async()=>{
+   const msg=(m)=>typeof srToast==='function'?srToast(m):alert(m);
+   try{
+    if('serviceWorker' in navigator){
+     const reg=await navigator.serviceWorker.getRegistration();
+     if(reg){
+      await reg.update();
+      if(reg.waiting){
+       reg.waiting.postMessage({type:'SKIP_WAITING'});
+       msg(isAr()?'✨ جاري تحديث التطبيق لآخر نسخة...':'✨ Updating to the latest version...');
+       setTimeout(()=>location.reload(),600);
+       return;
+      }
+     }
+    }
+    msg(isAr()?`✓ أنت على آخر نسخة (${window.SR_VERSION})`:`✓ You are on the latest version (${window.SR_VERSION})`);
+   }catch(e){
+    msg(isAr()?`الإصدار الحالي: ${window.SR_VERSION}`:`Current version: ${window.SR_VERSION}`);
+   }
+  };
+  document.body.append(b);
+ })();

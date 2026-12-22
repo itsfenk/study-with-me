@@ -109,6 +109,17 @@ const tourMins = (meta, info, log) => {
   return Math.max(0, Math.round(total - base));
 };
 
+
+async function verifyAccountToken(uid, token) {
+  if (!token) return false;
+  const raw = await redis('HGET', 'sr:users', uid);
+  if (!raw) return false;
+  const u = JSON.parse(raw);
+  const stored = u.th || (u.token && hash(u.token));
+  return !!(stored && same(stored, hash(token)));
+}
+const verifyHash = (storedHash, token) => !!(storedHash && token && same(storedHash, hash(token)));
+
 async function readTour(code) {
   const [raw, flat] = await pipeline([['GET', 'sr:tour:' + code], ['HGETALL', 'sr:tourm:' + code]]);
   if (!raw) return null;
@@ -146,7 +157,7 @@ async function readTour(code) {
     await redis('SET', 'sr:tour:' + code, JSON.stringify(meta), 'EX', TOUR_TTL);
   }
   members.forEach(m => delete m.id);
-  const { final: _, ...pub } = meta;
+  const { final: _, hostTokenHash: _h, hostId: _hi, ...pub } = meta;
   return { ...pub, status, now, members };
 }
 
@@ -164,6 +175,7 @@ async function tournament(body, ip, res) {
     let code = '';
     for (let i = 0; i < 6; i++) {
       const tryCode = genTourCode();
+      const hostToken = crypto.randomUUID();
       const meta = {
         code: tryCode,
         name: tname,
@@ -173,20 +185,23 @@ async function tournament(body, ip, res) {
         startedAt: 0,
         endsAt: 0,
         host: rawName,
+        hostId: uid,
+        hostTokenHash: hash(hostToken),
         createdAt: Date.now()
       };
+      var createdHostToken = hostToken;
       const ok = await redis('SET', 'sr:tour:' + tryCode, JSON.stringify(meta), 'EX', TOUR_TTL, 'NX');
       if (ok) { code = tryCode; break; }
     }
     if (!code) return res.status(500).json({ error: 'تعذّر توليد كود المسابقة، جرّب تاني.' });
     const base = Math.round(sumAll(userLog));
     await pipeline([
-      ['HSET', 'sr:tourm:' + code, uid, JSON.stringify({ name: rawName, log: userLog, baseline: base, joinedAt: Date.now() })],
+      ['HSET', 'sr:tourm:' + code, uid, JSON.stringify({ name: rawName, authHash: hash(createdHostToken), log: userLog, baseline: base, joinedAt: Date.now() })],
       ['EXPIRE', 'sr:tourm:' + code, TOUR_TTL],
       ['HSET', 'sr:utour:' + uid, code, '1'],
       ['EXPIRE', 'sr:utour:' + uid, TOUR_TTL],
     ]);
-    return res.json({ tournament: await readTour(code) });
+    return res.json({ tournament: await readTour(code), hostToken: createdHostToken, memberToken: createdHostToken });
   }
 
   const code = cleanCode(body.code);
@@ -202,6 +217,11 @@ async function tournament(body, ip, res) {
     const raw = await redis('GET', 'sr:tour:' + code);
     if (!raw) return res.status(404).json({ error: 'مفيش مسابقة بالكود ده.' });
     const meta = JSON.parse(raw);
+    if (meta.hostId) {
+      const isHostId = uid === meta.hostId;
+      const okTok = verifyHash(meta.hostTokenHash, body.token) || await verifyAccountToken(meta.hostId, body.token);
+      if (!isHostId || !okTok) return res.status(403).json({ error: 'المضيف بس يقدر يبدأ المسابقة.' });
+    }
     if (meta.status !== 'waiting') return res.json({ tournament: await readTour(code) });
     const flat = await redis('HGETALL', 'sr:tourm:' + code);
     const entries = [];
@@ -229,6 +249,11 @@ async function tournament(body, ip, res) {
   }
 
   if (op === 'leave') {
+    const mRaw = await redis('HGET', 'sr:tourm:' + code, uid);
+    if (!mRaw) return res.status(404).json({ error: 'العضو مش موجود في المسابقة.' });
+    const mInfo = JSON.parse(mRaw);
+    const okTok = verifyHash(mInfo.authHash, body.token) || await verifyAccountToken(uid, body.token);
+    if (!okTok) return res.status(403).json({ error: 'مش مسموح تخرّج عضو تاني.' });
     await redis('HDEL', 'sr:tourm:' + code, uid);
     return res.json({ tournament: await readTour(code) });
   }
@@ -250,17 +275,110 @@ async function tournament(body, ip, res) {
     const base = meta.startDay
       ? Math.round(sumAll(Object.fromEntries(Object.entries(baseLog).filter(([d]) => d >= meta.startDay))))
       : Math.round(sumAll(baseLog));
+    const memberToken = crypto.randomUUID();
     await pipeline([
-      ['HSET', 'sr:tourm:' + code, uid, JSON.stringify({ name: rawName, log: userLog, baseline: base, joinedAt: Date.now() })],
+      ['HSET', 'sr:tourm:' + code, uid, JSON.stringify({ name: rawName, authHash: hash(memberToken), log: userLog, baseline: base, joinedAt: Date.now() })],
       ['EXPIRE', 'sr:tourm:' + code, TOUR_TTL],
       ['EXPIRE', 'sr:tour:' + code, TOUR_TTL],
       ['HSET', 'sr:utour:' + uid, code, '1'],
       ['EXPIRE', 'sr:utour:' + uid, TOUR_TTL],
     ]);
-    return res.json({ tournament: await readTour(code) });
+    return res.json({ tournament: await readTour(code), memberToken });
   }
 
   return res.status(400).json({ error: 'عملية مسابقة غير معروفة.' });
+}
+
+
+const GROUP_TTL = 86400 * 180;
+async function readGroup(code) {
+  const [raw, flat] = await pipeline([['GET', 'sr:grp:' + code], ['HGETALL', 'sr:grpm:' + code]]);
+  if (!raw) return null;
+  const meta = JSON.parse(raw);
+  const now = Date.now();
+  const entries = [];
+  for (let i = 0; i < (flat || []).length; i += 2) entries.push([flat[i], JSON.parse(flat[i + 1])]);
+  const userRaws = entries.length ? await pipeline(entries.map(([k]) => ['HGET', 'sr:users', k])) : [];
+  const members = entries.map(([id, info], idx) => {
+    const u = userRaws[idx] ? JSON.parse(userRaws[idx]) : null;
+    return {
+      name: (u && u.name) || info.name,
+      log: (u && u.log) || info.log || {},
+      live: !!(u && u.live && now - u.live < 90000),
+    };
+  });
+  const { hostTokenHash: _h, hostId: _hi, ...pub } = meta;
+  return { ...pub, now, members };
+}
+
+async function groupBoard(body, ip, res) {
+  const op = String(body.op || 'get');
+  const rawName = cleanName(body.name) || 'Guest';
+  const uid = rawName.toLowerCase();
+  const userLog = clean(body.log);
+
+  if (op === 'create') {
+    if (await limited('newgrp:' + ip, 15, 3600)) return res.status(429).json({ error: 'أنشأت جروبات كتير. استنى شوية.' });
+    const gname = cleanName(body.title || body.gname) || 'ليدر بورد خاص';
+    const memberToken = crypto.randomUUID();
+    let code = '';
+    for (let i = 0; i < 6; i++) {
+      const tryCode = genTourCode();
+      const meta = { code: tryCode, name: gname, host: rawName, hostId: uid, hostTokenHash: hash(memberToken), createdAt: Date.now() };
+      const ok = await redis('SET', 'sr:grp:' + tryCode, JSON.stringify(meta), 'EX', GROUP_TTL, 'NX');
+      if (ok) { code = tryCode; break; }
+    }
+    if (!code) return res.status(500).json({ error: 'تعذّر توليد كود الجروب.' });
+    await pipeline([
+      ['HSET', 'sr:grpm:' + code, uid, JSON.stringify({ name: rawName, authHash: hash(memberToken), log: userLog, joinedAt: Date.now() })],
+      ['EXPIRE', 'sr:grpm:' + code, GROUP_TTL],
+    ]);
+    return res.json({ group: await readGroup(code), memberToken });
+  }
+
+  const code = cleanCode(body.code);
+  if (code.length < 2) return res.status(400).json({ error: 'كود الجروب غير صحيح.' });
+
+  if (op === 'get') {
+    const g = await readGroup(code);
+    if (!g) return res.status(404).json({ error: 'مفيش جروب بالكود ده.' });
+    return res.json({ group: g });
+  }
+
+  if (op === 'join') {
+    const raw = await redis('GET', 'sr:grp:' + code);
+    if (!raw) return res.status(404).json({ error: 'مفيش جروب بالكود ده.' });
+    const cur = await readGroup(code);
+    const exists = await redis('HGET', 'sr:grpm:' + code, uid);
+    if (!exists && (cur.members || []).length >= MAX_MEMBERS) return res.status(403).json({ error: 'الجروب مليان.' });
+    if (exists) {
+      const mInfo = JSON.parse(exists);
+      const okTok = verifyHash(mInfo.authHash, body.token) || await verifyAccountToken(uid, body.token);
+      if (!okTok) return res.status(403).json({ error: 'الاسم ده موجود بالفعل في الجروب.' });
+      // Update guest member log if they aren't using global account
+      await redis('HSET', 'sr:grpm:' + code, uid, JSON.stringify({ ...mInfo, log: userLog }));
+      return res.json({ group: await readGroup(code) });
+    }
+    const memberToken = crypto.randomUUID();
+    await pipeline([
+      ['HSET', 'sr:grpm:' + code, uid, JSON.stringify({ name: rawName, authHash: hash(memberToken), log: userLog, joinedAt: Date.now() })],
+      ['EXPIRE', 'sr:grpm:' + code, GROUP_TTL],
+      ['EXPIRE', 'sr:grp:' + code, GROUP_TTL],
+    ]);
+    return res.json({ group: await readGroup(code), memberToken });
+  }
+
+  if (op === 'leave') {
+    const mRaw = await redis('HGET', 'sr:grpm:' + code, uid);
+    if (!mRaw) return res.status(404).json({ error: 'العضو مش موجود في الجروب.' });
+    const mInfo = JSON.parse(mRaw);
+    const okTok = verifyHash(mInfo.authHash, body.token) || await verifyAccountToken(uid, body.token);
+    if (!okTok) return res.status(403).json({ error: 'مش مسموح تخرّج عضو تاني.' });
+    await redis('HDEL', 'sr:grpm:' + code, uid);
+    return res.json({ group: await readGroup(code) });
+  }
+
+  return res.status(400).json({ error: 'عملية جروب غير معروفة.' });
 }
 
 module.exports = async (req, res) => {
@@ -274,6 +392,8 @@ module.exports = async (req, res) => {
     if (await limited(ip, 240, 60)) return res.status(429).json({ error: 'طلبات كتير. استنى دقيقة وجرّب تاني.' });
 
     if (req.method === 'GET') {
+      const gcode = cleanCode(req.query && req.query.group);
+      if (gcode) { const g = await readGroup(gcode); return g ? res.json({ group: g }) : res.status(404).json({ error: 'مفيش جروب بالكود ده.' }); }
       const tcode = cleanCode(req.query && req.query.tour);
       if (tcode) { const t = await readTour(tcode); return t ? res.json({ tournament: t }) : res.status(404).json({ error: 'مفيش مسابقة بالكود ده.' }); }
       const code = cleanCode(req.query && req.query.room);
@@ -289,6 +409,7 @@ module.exports = async (req, res) => {
     if (typeof body !== 'object' || JSON.stringify(body).length > MAX_BODY) return res.status(413).json({ error: 'البيانات كبيرة أوي.' });
 
     if (body.action === 'room') return await room(body, ip, res);
+    if (body.action === 'group') return await groupBoard(body, ip, res);
     if (body.action === 'tournament') return await tournament(body, ip, res);
 
     const n = cleanName(body.name);
