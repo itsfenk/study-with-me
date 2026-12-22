@@ -63,12 +63,29 @@ function ac(){if(!A){A=new (window.AudioContext||window.webkitAudioContext)();no
 function tone(f,f2,dur,vol,out,when=0){const o=A.createOscillator(),g=A.createGain(),t=A.currentTime+when;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(out);o.start(t);o.stop(t+dur)}
 function chimeBase(){ac();[523,659,784].forEach((f,i)=>tone(f,f,1,.25,A.destination,i*.25))}
 /* scenes, painted on canvas so they need no downloads */
-const SC=[['Dusk hills','#232c5c','#e8907a','#ffd9a0','#141a33'],['Night sky','#050a1f','#27386b','#f4efe6','#0a1022'],['Forest morning','#8fb8b0','#e9e3b8','#fff6d0','#183a32'],['Sea sunset','#3b2d63','#f2a65a','#ffe2a8','#1d3154'],['Snow peaks','#5d7fa8','#cfdcec','#ffffff','#33486b']];
-function paint(){const c=$('#bg'),x=c.getContext('2d'),w=c.width=innerWidth,h=c.height=innerHeight,[n,a,b,sun,land]=SC[S.scene]||SC[0],g=x.createLinearGradient(0,0,0,h);
- g.addColorStop(0,a);g.addColorStop(.8,b);x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle=sun;
- if(S.scene==1)for(let i=0;i<180;i++)x.fillRect(i*137.5%w,i*i*7.3%(h*.7),1.5,1.5);
- x.beginPath();x.arc(w*.68,h*.36,h*.07,0,7);x.fill();x.fillStyle=land;
- for(let k=0;k<3;k++){x.globalAlpha=.45+k*.27;x.beginPath();x.moveTo(0,h);for(let i=0;i<=w+8;i+=8){const q=i/w*6+k*2,y=S.scene==3?Math.sin(q*9)*4:S.scene==4?Math.abs(Math.sin(q*1.7))*-h*.18+h*.08:Math.sin(q)*h*.05+Math.sin(q*2.7)*h*.02;x.lineTo(i,h*(.68+k*.1)+y)}x.lineTo(w,h);x.fill()}x.globalAlpha=1}
+const SC=[
+ ['Dusk hills','#232c5c','#e8907a','#ffd9a0','#141a33'],
+ ['Night sky','#050a1f','#27386b','#f4efe6','#0a1022'],
+ ['Forest morning','#8fb8b0','#e9e3b8','#fff6d0','#183a32'],
+ ['Sea sunset','#3b2d63','#f2a65a','#ffe2a8','#1d3154'],
+ ['Snow peaks','#5d7fa8','#cfdcec','#ffffff','#33486b'],
+ ['Aurora','#071324','#13384a','#a7f3d0','#081a26'],
+ ['Desert dusk','#4a2511','#e08a4b','#ffe4a3','#6b3419'],
+ ['Rainy city','#101828','#2a3b55','#cbd5e1','#0c1320'],
+ ['Sakura twilight','#31244f','#c07ca4','#ffe4f0','#241936'],
+ ['Ocean deep','#042038','#0e6b8a','#9ce9f5','#063350']
+];
+function paint(){const c=$('#bg'),x=c.getContext('2d'),w=c.width=innerWidth,h=c.height=innerHeight,sc=+S.scene||0,[n,a,b,sun,land]=SC[sc]||SC[0],g=x.createLinearGradient(0,0,0,h);
+ g.addColorStop(0,a);g.addColorStop(.82,b);x.fillStyle=g;x.fillRect(0,0,w,h);
+ if(sc===1||sc===5||sc===8){x.fillStyle='#ffffff';for(let i=0;i<(sc===1?180:110);i++){x.globalAlpha=.3+((i*37)%10)/14;x.fillRect((i*137.5)%w,(i*i*7.3)%(h*.68),sc===1?1.6:1.3,sc===1?1.6:1.3)}x.globalAlpha=1}
+ if(sc===5){for(let r=0;r<3;r++){const ag=x.createLinearGradient(0,h*.08,0,h*.55);ag.addColorStop(0,'#2dd4bf00');ag.addColorStop(.45,r===1?'#a78bfa44':'#34d39955');ag.addColorStop(1,'#2dd4bf00');x.fillStyle=ag;x.beginPath();for(let i=0;i<=w+16;i+=16){const yy=h*(.22+r*.07)+Math.sin(i/w*5+r*1.8)*h*.06;if(!i)x.moveTo(i,yy);else x.lineTo(i,yy)}for(let i=w+16;i>=0;i-=16){const yy=h*(.38+r*.08)+Math.sin(i/w*4.5+r*2.2)*h*.05;x.lineTo(i,yy)}x.closePath();x.fill()}}
+ if(sc===9){x.fillStyle='#ffffff14';for(let r=0;r<5;r++){const bx=w*(.15+r*.18);x.beginPath();x.moveTo(bx,0);x.lineTo(bx+w*.05,0);x.lineTo(bx+w*.16,h);x.lineTo(bx+w*.02,h);x.closePath();x.fill()}x.fillStyle='#cffafe33';for(let i=0;i<26;i++){x.beginPath();x.arc((i*97.3)%w,(i*61.7)%h,2+(i%5)*1.2,0,7);x.fill()}}
+ if(sc!==7&&sc!==9){x.fillStyle=sun;x.beginPath();x.arc(w*(sc===6?.32:.68),h*(sc===6?.52:.34),h*(sc===6?.11:.068),0,7);x.fill()}
+ if(sc===7){x.strokeStyle='#cbd5e138';x.lineWidth=1;for(let i=0;i<110;i++){const rx=(i*73.1)%w,ry=(i*41.9)%h;x.beginPath();x.moveTo(rx,ry);x.lineTo(rx-4,ry+18);x.stroke()}}
+ if(sc===8){for(let i=0;i<32;i++){x.fillStyle=i%2?'#fbcfe8cc':'#f9a8d4aa';x.beginPath();x.ellipse((i*89.4)%w,(i*53.2)%(h*.85),4,2.2,(i%6)*.5,0,7);x.fill()}}
+ if(sc===7){x.fillStyle=land;for(let bx=0;bx<w;bx+=46){const bh=h*(.12+((bx*17)%18)/100);x.fillRect(bx,h-bh-h*.06,40,bh+h*.1);x.fillStyle='#fbbf2444';for(let wy=h-bh;wy<h-h*.08;wy+=14){for(let wx=bx+6;wx<bx+34;wx+=10){if(((wx+wy)*13)%5===0)x.fillRect(wx,wy,4,6)}}x.fillStyle=land}}
+ x.fillStyle=land;
+ if(sc!==7){for(let k=0;k<3;k++){x.globalAlpha=.42+k*.28;x.beginPath();x.moveTo(0,h);for(let i=0;i<=w+8;i+=8){const q=i/w*6+k*2,y=sc===3||sc===9?Math.sin(q*8+k)*5:sc===4?Math.abs(Math.sin(q*1.7))*-h*.18+h*.08:sc===6?Math.sin(q*1.3+k)*h*.065:Math.sin(q)*h*.05+Math.sin(q*2.7)*h*.02;x.lineTo(i,h*(.68+k*.1)+y)}x.lineTo(w,h);x.fill()}x.globalAlpha=1}}
 SC.forEach((s,i)=>el('button',$('#scenes'),s[0]).onclick=()=>{S.scene=i;S.wall=null;save();show()});
 
 /* your files, kept in IndexedDB */

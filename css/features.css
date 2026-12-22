@@ -103,7 +103,9 @@ html[dir="rtl"] html[data-mode="light"] body[data-ui="v1"] #side{box-shadow:12px
 .sd-stars{display:flex;gap:6px;justify-content:center;margin-bottom:18px}
 .sd-stars button{background:none;border:0;font-size:28px;padding:2px 4px;color:#ffffff33;cursor:pointer;transition:transform .12s,color .12s}
 html[data-mode="light"] .sd-stars button{color:#cbd5e1}
-.sd-stars button.on{color:#facc15;transform:scale(1.12)}
+.sd-stars button.on{color:#facc15;transform:scale(1.12);filter:drop-shadow(0 0 6px #facc1566)}
+html[data-mode="light"] .sd-stars button.on{color:#f59e0b;transform:scale(1.12);filter:drop-shadow(0 1px 4px #f59e0b55)}
+.sd-stars button:hover{color:#fbbf24;transform:scale(1.15)}
 #sdSave{width:100%;padding:11px;border-radius:14px;background:var(--lamp);color:#1d1408;font-weight:700;border:0}
 
 /* =========================================================

@@ -47,7 +47,7 @@
  const TECH_EN=T.map(t=>[t[0],t[4]]);
  const SND_AR={Birds:'عصافير',Rain:'مطر',Waves:'أمواج',Fireplace:'نار هادئة','Brown noise':'ضوضاء بنية','White noise':'ضوضاء بيضاء'};
  const SND_EN={Birds:'Birds',Rain:'Rain',Waves:'Waves',Fireplace:'Fireplace','Brown noise':'Brown noise','White noise':'White noise'};
- const SCN_AR=['تلال الغروب','سماء الليل','صباح الغابة','غروب البحر','قمم الثلج'];
+ const SCN_AR=['تلال الغروب','سماء الليل','صباح الغابة','غروب البحر','قمم الثلج','شفق قطبي','صحراء ذهبية','ليلة ممطرة','زهر الكرز','أعماق المحيط'];
  const SCN_EN=SC.map(s=>s[0]);
  const TH_AR={Amber:'كهرماني',Forest:'غابة',Sakura:'ساكورا',Ocean:'محيط',Matcha:'ماتشا',Midnight:'منتصف الليل'};
  const TH_EN={Amber:'Amber',Forest:'Forest',Sakura:'Sakura',Ocean:'Ocean',Matcha:'Matcha',Midnight:'Midnight'};

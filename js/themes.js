@@ -140,9 +140,9 @@ function buildVoxelTree(t,x,y,h){
  const f=n=>n.toFixed(1);
  for(const[u,v,z,r]of vis){
   const cx=x+(u-v)*dx,cy=y+(u+v)*dy-z*vh,[topC,leftC,rightC]=pal(r),yt=cy-vh;
-  out+=`<polygon points="${f(cx)},${f(yt-dy)} ${f(cx+dx)},${f(yt)} ${f(cx)},${f(yt+dy)} ${f(cx-dx)},${f(yt)}" fill="${topC}"/>`
-   +`<polygon points="${f(cx-dx)},${f(yt)} ${f(cx)},${f(yt+dy)} ${f(cx)},${f(cy+dy)} ${f(cx-dx)},${f(cy)}" fill="${leftC}"/>`
-   +`<polygon points="${f(cx)},${f(yt+dy)} ${f(cx+dx)},${f(yt)} ${f(cx+dx)},${f(cy)} ${f(cx)},${f(cy+dy)}" fill="${rightC}"/>`;
+  out+=`<polygon points="${f(cx)},${f(yt-dy)} ${f(cx+dx)},${f(yt)} ${f(cx)},${f(yt+dy)} ${f(cx-dx)},${f(yt)}" fill="${topC}" stroke="${topC}" stroke-width="0.3" stroke-linejoin="round"/>`
+   +`<polygon points="${f(cx-dx)},${f(yt)} ${f(cx)},${f(yt+dy)} ${f(cx)},${f(cy+dy)} ${f(cx-dx)},${f(cy)}" fill="${leftC}" stroke="${leftC}" stroke-width="0.3" stroke-linejoin="round"/>`
+   +`<polygon points="${f(cx)},${f(yt+dy)} ${f(cx+dx)},${f(yt)} ${f(cx+dx)},${f(cy)} ${f(cx)},${f(cy+dy)}" fill="${rightC}" stroke="${rightC}" stroke-width="0.3" stroke-linejoin="round"/>`;
  }
  return out;
 }
@@ -161,7 +161,7 @@ function pxGrid(rows,pal,x,y,px,ox,oy){
    let end=c+1;
    while(end<row.length&&row[end]===ch)end++;
    const col=pal[ch];
-   if(col)s+=`<rect x="${f(x+(c-ox)*px)}" y="${f(y+(r-oy)*px)}" width="${f((end-c)*px)}" height="${f(px)}" fill="${col}"/>`;
+   if(col)s+=`<rect x="${f(x+(c-ox)*px)}" y="${f(y+(r-oy)*px)}" width="${f((end-c)*px+0.42)}" height="${f(px+0.42)}" fill="${col}"/>`;
    c=end;
   }
  }

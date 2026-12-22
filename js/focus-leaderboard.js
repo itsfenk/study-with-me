@@ -22,20 +22,42 @@ function swap(name){const P=J('sr_profiles',{});P[S.name]=S;put('sr_profiles',P)
 
 /* free gallery from Wikimedia Commons: download once, then offline */
 function gallery(sectionName,kind,topics){const s=document.querySelector(`section[data-n="${sectionName}"]`);
- el('p',s,'Free library (needs internet only while browsing and downloading)');const bar=el('div',s);bar.className='row';const msg=el('p',s),out=el('div',s);if(kind=='image')out.className='grid';
- for(const [label,q] of topics)el('button',bar,label).onclick=async()=>{msg.textContent='Searching…';out.textContent='';
+ const isAr=()=>typeof S!=='undefined'&&S.uiLang==='ar';
+ el('p',s,isAr()?'مكتبة صور مجانية (تحتاج إنترنت وقت التصفح والتحميل فقط)':'Free library (needs internet only while browsing and downloading)');
+ const bar=el('div',s);bar.className='row sr-lib-bar';const msg=el('p',s),out=el('div',s);if(kind=='image')out.className='grid sr-lib-grid';
+ for(const [label,q,arLabel] of topics)el('button',bar,isAr()&&arLabel?arLabel:label).onclick=async()=>{msg.textContent=isAr()?'جاري البحث…':'Searching…';out.textContent='';
   const search=kind=='image'?`filetype:bitmap ${q} incategory:"Featured pictures on Wikimedia Commons"`:`filetype:audio ${q}`;
-  try{const r=await(await fetch('https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=20&prop=imageinfo&iiprop=url|size|extmetadata&iiurlwidth=1920&gsrsearch='+encodeURIComponent(search))).json();
-   let list=Object.values(r.query?.pages||{}).map(p=>({n:p.title.slice(5),...p.imageinfo[0]}));
-   list=list.filter(x=>kind=='image'?x.width>x.height:x.duration>20&&x.size<2e7).slice(0,8);
-   msg.textContent=list.length?'':'Nothing found. Try another topic.';
-   for(const x of list){const d=el('div',out),src=kind=='image'?x.thumburl:x.url;
-    if(kind=='image'){const im=el('img',d);im.loading='lazy';im.decoding='async';im.alt=x.n;im.src=src}else{el('div',d,x.n);const a=el('audio',d);a.controls=true;a.preload='none';a.src=src}
-    const who=(x.extmetadata?.Artist?.value||'').replace(/<[^>]*>/g,'').trim().slice(0,40);
-    const c=el('small',d),l=el('a',c,who+' · '+(x.extmetadata?.LicenseShortName?.value||'see source'));l.href=x.descriptionurl;l.target='_blank';l.style.color='inherit';
-    const b=el('button',d,'Download ('+(kind=='image'?'picture':(x.size/1e6).toFixed(1)+' MB')+')');
-    b.onclick=async()=>{if(!db)return;b.textContent='Downloading…';try{const res=await fetch(src);if(!res.ok)throw 0;const blob=await res.blob();
+  try{const r=await(await fetch('https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=24&prop=imageinfo&iiprop=url|size|extmetadata&iiurlwidth=640&gsrsearch='+encodeURIComponent(search))).json();
+   let list=Object.values(r.query?.pages||{}).map(p=>({n:p.title.slice(5),...(p.imageinfo?.[0]||{})})).filter(x=>x.url);
+   list=list.filter(x=>kind=='image'?x.width>x.height&&x.width>=800:x.duration>20&&x.size<2e7).slice(0,8);
+   msg.textContent=list.length?'':(isAr()?'مفيش نتايج. جرّب تصنيف تاني.':'Nothing found. Try another topic.');
+   for(const x of list){const d=el('div',out);d.className='sr-lib-card';
+    const preview=kind=='image'?(x.thumburl||x.url):x.url;
+    const dlSrc=kind=='image'?(x.url||x.thumburl):x.url;
+    if(kind=='image'){
+     const wrap=el('div',d);wrap.className='sr-lib-thumb';
+     const im=el('img',wrap);im.loading='lazy';im.decoding='async';im.referrerPolicy='no-referrer';im.alt=x.n;im.src=preview;
+     im.onerror=()=>{if(im.dataset.fb!=='1'&&x.url&&im.src!==x.url){im.dataset.fb='1';im.src=x.url}else{d.style.display='none'}};
+     const ttl=el('div',d,x.n.replace(/\.[^.]+$/,'').replace(/_/g,' ').slice(0,48));ttl.className='sr-lib-title';
+    }else{el('div',d,x.n);const a=el('audio',d);a.controls=true;a.preload='none';a.src=preview}
+    const who=(x.extmetadata?.Artist?.value||'').replace(/<[^>]*>/g,'').trim().slice(0,32);
+    const c=el('small',d);c.className='sr-lib-meta';const l=el('a',c,(who?who+' · ':'')+(x.extmetadata?.LicenseShortName?.value||'CC'));l.href=x.descriptionurl;l.target='_blank';l.rel='noopener noreferrer';l.style.color='inherit';
+    const b=el('button',d,kind=='image'?(isAr()?'تحميل وتطبيق':'Download & Apply'):`Download (${(x.size/1e6).toFixed(1)} MB)`);
+    b.onclick=async()=>{if(!db)return;b.textContent=isAr()?'جاري التحميل…':'Downloading…';try{const res=await fetch(dlSrc,{referrerPolicy:'no-referrer'});if(!res.ok)throw 0;const blob=await res.blob();
       const type=kind=='image'?blob.type:(blob.type.startsWith('audio')?blob.type:'audio/ogg');
-      const add=store().add(new File([blob],x.n,{type}));add.onsuccess=()=>{b.textContent='Saved';if(kind=='image'){S.wall=add.result;save();show()}media()}}catch(e){b.textContent='Failed, try again'}}}
-  }catch(e){msg.textContent='Could not connect. Check your internet and try again.'}}}
-gallery('Scenes','image',[['Forest','forest'],['Mountains','mountain lake'],['Night sky','night sky stars'],['Sea','sea sunset'],['Library','library interior'],['City','city night']]);
+      const add=store().add(new File([blob],x.n,{type}));add.onsuccess=()=>{b.textContent=isAr()?'✓ اتحفظت':'✓ Saved';if(kind=='image'){S.wall=add.result;save();show()}media()}}catch(e){b.textContent=isAr()?'فشل — جرّب تاني':'Failed, try again'}}}
+  }catch(e){msg.textContent=isAr()?'مفيش اتصال — اتأكد من النت وجرّب تاني.':'Could not connect. Check your internet and try again.'}}}
+gallery('Scenes','image',[
+ ['Forest','forest','غابة'],
+ ['Mountains','mountain lake','جبال'],
+ ['Night sky','night sky stars','سماء الليل'],
+ ['Sea','sea sunset','بحر'],
+ ['Library','library interior','مكتبة'],
+ ['City','city night','مدينة'],
+ ['Aurora','aurora borealis','شفق قطبي'],
+ ['Desert','desert dunes sunset','صحراء'],
+ ['Rain','rain window reflection','مطر'],
+ ['Sakura','cherry blossom garden','زهر الكرز'],
+ ['Lake','calm lake reflection','بحيرة'],
+ ['Autumn','autumn forest path','خريف']
+]);
