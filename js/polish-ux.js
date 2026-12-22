@@ -102,12 +102,12 @@
 })();
 
  // Subtle bottom-right version badge + one-tap update check
- window.SR_VERSION='v11.0';
+ window.SR_VERSION='v11.3';
  (function(){
   const isAr=()=>typeof S!=='undefined'&&S.uiLang==='ar';
   if(document.getElementById('sr-ver-badge'))return;
   const b=document.createElement('button');
-  b.id='sr-ver-badge';b.type='button';b.textContent='v11.0';
+  b.id='sr-ver-badge';b.type='button';b.textContent='v11.3';
   b.title=isAr()?'إصدار التطبيق — اضغط للتحقق من التحديثات':'App version — click to check for updates';
   b.onclick=async()=>{
    const msg=(m)=>typeof srToast==='function'?srToast(m):alert(m);

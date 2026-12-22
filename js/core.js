@@ -95,10 +95,24 @@ const all=()=>new Promise(r=>{if(!db)return r([]);const out=[],q=store().openCur
 async function show(){const f=(await all()).find(o=>o.id==S.wall),v=$('#bgv'),c=$('#bg');if(url)URL.revokeObjectURL(url);url=null;v.hidden=true;v.pause();v.removeAttribute('src');v.load();paint();document.body.classList.remove('has-wall');document.body.style.background='transparent';document.body.style.backgroundImage='';c.hidden=false;
  if(!f)return;url=URL.createObjectURL(f.f);c.hidden=true;document.body.classList.add('has-wall');
  if(f.f.type.startsWith('video')){v.src=url;v.hidden=false}else document.body.style.background=`url(${url}) center/cover fixed`}
-async function media(){mediaUrls.forEach(u=>URL.revokeObjectURL(u));mediaUrls=[];const files=await all();$('#walls').textContent='';
- for(const {id,f} of files){const audio=f.type.startsWith('audio'),li=el(audio?'div':'li',$(audio?'#mine':'#walls'));li.className='row';
-  if(audio){el('span',li,f.name);const a=el('audio',li);a.controls=a.loop=true;const u=URL.createObjectURL(f);mediaUrls.push(u);a.src=u}else{const b=el('button',li,f.name);b.className='grow';b.onclick=()=>{S.wall=id;save();show()}}
-  el('button',li,'Remove').onclick=()=>{store().delete(id).onsuccess=()=>{media();show()}}}}
+async function media(){mediaUrls.forEach(u=>URL.revokeObjectURL(u));mediaUrls=[];const files=await all(),wBox=$('#walls'),mBox=$('#mine');if(wBox)wBox.textContent='';if(mBox)mBox.textContent='';
+ const isAr=()=>S.uiLang==='ar';
+ for(const {id,f} of files){const audio=f.type.startsWith('audio'),vid=f.type.startsWith('video');
+  if(audio){if(!mBox)continue;const li=el('div',mBox);li.className='row';el('span',li,f.name);const a=el('audio',li);a.controls=a.loop=true;const u=URL.createObjectURL(f);mediaUrls.push(u);a.src=u;
+   el('button',li,isAr()?'حذف':'Remove').onclick=()=>{store().delete(id).onsuccess=()=>{media();show()}};continue}
+  if(!wBox)continue;
+  const u=URL.createObjectURL(f);mediaUrls.push(u);
+  const li=el('li',wBox);li.className='sr-wall-card'+(S.wall==id?' act':'');
+  const th=el('div',li);th.className='sr-wall-thumb';th.title=f.name;
+  th.onclick=()=>{S.wall=id;save();show();wBox.querySelectorAll('.sr-wall-card').forEach(c=>c.classList.remove('act'));li.classList.add('act')};
+  if(vid){const v=el('video',th);v.src=u;v.muted=true;v.playsInline=true;v.preload='metadata';v.onmouseenter=()=>{try{v.play()}catch{}};v.onmouseleave=()=>{try{v.pause();v.currentTime=0}catch{}};const bd=el('span',th,'▶ VIDEO');bd.className='sr-wall-badge'}
+  else{const im=el('img',th);im.src=u;im.alt=f.name;im.loading='lazy';im.decoding='async'}
+  if(S.wall==id){const ck=el('span',th,'✓');ck.className='sr-wall-ck'}
+  const ft=el('div',li);ft.className='sr-wall-foot';
+  const rm=el('button',ft);rm.type='button';rm.className='sr-wall-del';
+  rm.title=isAr()?'حذف':'Remove';rm.setAttribute('aria-label',isAr()?'حذف':'Remove');
+  rm.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>';
+  rm.onclick=e=>{e.stopPropagation();store().delete(id).onsuccess=()=>{if(S.wall==id){S.wall=null;save()}media();show()}}}}
 for(const i of ['#wf'])$(i).onchange=e=>{if(!db)return alert('This browser is blocking file storage. Try Chrome, Edge or Firefox outside private mode.');for(const f of e.target.files)store().add(f).onsuccess=media;e.target.value=''};
 window.__srWallReady=new Promise(res=>{try{if(S.wall){document.body.classList.add('has-wall');const _c=$('#bg');if(_c)_c.hidden=true;}const q=indexedDB.open('studyroom',1);q.onupgradeneeded=()=>q.result.createObjectStore('f',{autoIncrement:true});q.onerror=()=>res();q.onsuccess=()=>{db=q.result;media();Promise.resolve(show()).then(res,res)}}catch(e){res()}});
 
