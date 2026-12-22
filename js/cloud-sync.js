@@ -182,12 +182,21 @@
   stkHeroVal.textContent=isAr()?`🔥 ${n} ${n===1?'يوم':'أيام'}`:`🔥 ${n} day${n===1?'':'s'}`;
  };
 
- /* 6. Debounced AUTO cloud sync (includes the last 500 sessions) + auto-pull once on load */
+ /* 6. Debounced AUTO cloud sync (ALL 55 state keys + last 500 sessions) + auto-pull once on load */
+ const SYNC_KEYS=['tasks', 'park', 'revs', 'sub', 'subGoals', 'plan', 'plans', 'exam', 'exams', 'calTiers', 'goal', 'tech', 'cf', 'cb', 'cl', 'cn', 'theme', 'treeStyle', 'mode', 'ui', 'uiLang', 'keys', 'resources', 'breakLinks', 'rewards', 'wirdUrl', 'wirdDoneDay', 'breakLog', 'trophies', 'tourCode', 'tourUnit', 'tourTokens', 'cur', 'scene', 'intent', 'auto', 'away', 'bi', 'buddy', 'calcDays', 'calcHrs', 'clock', 'featCheckin', 'followRoom', 'font', 'fx', 'lang', 'lastEnergy', 'lbRange', 'notif', 'nudgeTab', 'revMastered', 'room', 'trees'].map(String);
+ window.SR_SYNC_KEYS=SYNC_KEYS;
  let autoSyncT=null,pulled=false;
  const pullCloud=async()=>{
   const j=await api({...S.online,log:S.log,pull:true});
   if(j.state&&j.stateAt>(S._lastPull||0)){
-   for(const k of ['tasks','park','revs','subGoals','plan'])if(j.state[k])S[k]=j.state[k];
+   for(const k of SYNC_KEYS){
+    if(!(k in j.state)||j.state[k]===undefined)continue;
+    if(k==='tourTokens'&&j.state[k]&&typeof j.state[k]==='object'){
+     S.tourTokens=Object.assign({},S.tourTokens||{},j.state[k]);
+    }else{
+     S[k]=j.state[k];
+    }
+   }
    if(Array.isArray(j.state.sessions)){
     /* v9.11: merge by timestamp instead of replace-by-length so history is never dropped */
     const seen=new Set((S.sessions||[]).map(s=>s&&s.t));
@@ -198,15 +207,15 @@
   for(const d in j.log)S.log[d]=Math.max(S.log[d]||0,j.log[d]);
   pulled=true;writeState();
  };
- const buildCloudPayload=()=>({
-  tasks:S.tasks,park:S.park,revs:S.revs,sub:S.sub,subGoals:S.subGoals,
-  plan:S.plan,plans:S.plans,exam:S.exam,exams:S.exams,calTiers:S.calTiers,
-  goal:S.goal,tech:S.tech,cf:S.cf,cb:S.cb,cl:S.cl,cn:S.cn,
-  theme:S.theme,treeStyle:S.treeStyle,mode:S.mode,ui:S.ui,uiLang:S.uiLang,keys:S.keys,
-  resources:S.resources,breakLinks:S.breakLinks,rewards:S.rewards,
-  wirdUrl:S.wirdUrl,breakLog:(S.breakLog||[]).slice(0,40),trophies:S.trophies,
-  sessions:(S.sessions||[]).slice(-500)
- });
+ const buildCloudPayload=()=>{
+  const out={};
+  for(const k of SYNC_KEYS){
+   if(S[k]===undefined)continue;
+   out[k]=k==='breakLog'?(S.breakLog||[]).slice(0,40):S[k];
+  }
+  out.sessions=(S.sessions||[]).slice(-500);
+  return out;
+ };
  after('save',()=>{
   if(!S.online)return;
   clearTimeout(autoSyncT);

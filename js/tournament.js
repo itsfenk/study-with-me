@@ -284,6 +284,7 @@
  }
 
  after('rank',()=>{
+  if(!activeCode&&S.tourCode)activeCode=S.tourCode;
   renderTour();
   if(activeCode&&!tourData)loadTour(activeCode);
  });
