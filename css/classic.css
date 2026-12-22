@@ -42,3 +42,20 @@ body[data-ui="v1"] #scenes button::before{display:none!important}
 body[data-ui="v1"] #scenes button.act{background:var(--lamp)!important;border-color:var(--lamp)!important;color:#1d1408!important;box-shadow:none!important}
 body[data-ui="v1"] #tasks li,body[data-ui="v1"] #park li,body[data-ui="v1"] #revs li,body[data-ui="v1"] #walls li{background:none;border:0;border-radius:0;padding:0}
 body[data-ui="v1"] #side section.on>*,body[data-ui="v1"] #clock>*{animation:none!important}
+
+/* v11.7: Classic v1 — Center main cleanly & dock sidebar right in Arabic (RTL), left in English (LTR) */
+body[data-ui="v1"] main{
+ margin:0 auto!important;width:100%!important;max-width:100%!important;
+ padding:84px 16px 24px!important;display:flex!important;flex-direction:column!important;align-items:center!important;
+}
+body[data-ui="v1"] #clock{margin:0 auto!important;width:min(540px,100%)!important;text-align:center!important}
+body[data-ui="v1"] #side{
+ left:0!important;right:auto!important;border-left:0!important;border-right:1px solid var(--line)!important;
+ transform:translateX(-101%)!important;
+}
+html[dir="rtl"] body[data-ui="v1"] #side{
+ left:auto!important;right:0!important;border-right:0!important;border-left:1px solid var(--line)!important;
+ transform:translateX(101%)!important;
+}
+body[data-ui="v1"].menu #side,
+html[dir="rtl"] body[data-ui="v1"].menu #side{transform:none!important;visibility:visible!important}

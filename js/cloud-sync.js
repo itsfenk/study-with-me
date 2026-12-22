@@ -183,7 +183,7 @@
  };
 
  /* 6. Debounced AUTO cloud sync (ALL 55 state keys + last 500 sessions) + auto-pull once on load */
- const SYNC_KEYS=['tasks', 'park', 'revs', 'sub', 'subGoals', 'plan', 'plans', 'exam', 'exams', 'calTiers', 'goal', 'tech', 'cf', 'cb', 'cl', 'cn', 'theme', 'treeStyle', 'mode', 'ui', 'uiLang', 'keys', 'resources', 'breakLinks', 'rewards', 'wirdUrl', 'wirdDoneDay', 'breakLog', 'trophies', 'tourCode', 'tourUnit', 'tourTokens', 'cur', 'scene', 'intent', 'auto', 'away', 'bi', 'buddy', 'calcDays', 'calcHrs', 'clock', 'featCheckin', 'followRoom', 'font', 'fx', 'lang', 'lastEnergy', 'lbRange', 'notif', 'nudgeTab', 'revMastered', 'room', 'trees'].map(String);
+ const SYNC_KEYS=['tasks', 'park', 'revs', 'sub', 'subGoals', 'plan', 'plans', 'exam', 'exams', 'calTiers', 'goal', 'tech', 'cf', 'cb', 'cl', 'cn', 'theme', 'treeStyle', 'mode', 'ui', 'uiLang', 'keys', 'resources', 'breakLinks', 'rewards', 'wirdUrl', 'wirdDoneDay', 'breakLog', 'trophies', 'tourCode', 'tourUnit', 'tourTokens', 'cur', 'scene', 'intent', 'auto', 'away', 'bi', 'buddy', 'calcDays', 'calcHrs', 'clock', 'featCheckin', 'followRoom', 'font', 'fx', 'lang', 'lastEnergy', 'lbRange', 'notif', 'nudgeTab', 'revMastered', 'room', 'trees', 'calMode'].map(String);
  window.SR_SYNC_KEYS=SYNC_KEYS;
  let autoSyncT=null,pulled=false;
  const pullCloud=async()=>{

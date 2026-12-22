@@ -174,8 +174,7 @@
   if(flB){const n=streak(S.log);flB.dir=isAr?'rtl':'ltr';flB.textContent=isAr?(n===1?'يوم واحد':n===2?'يومان':n>10?n+' يومًا':n+' أيام'):(n===1?'1 day':n+' days')}
   const vgl=$('#vgl');
   if(vgl){const m=+S.log[day()]||0,g=Math.max(1,+S.goal||120);vgl.innerHTML=isAr?`${m}/${g}<br>دقيقة`:`${m}/${g}<br>min`}
-  const v3L=document.querySelector('#v3rail .v3-mini small');
-  if(v3L)v3L.textContent=isAr?(brk?'استراحة':'تركيز'):(brk?'Break':'Focus');
+
 
   // Garden badges
   document.querySelectorAll('.g-badge').forEach(b=>{

@@ -453,9 +453,36 @@
   if(!i)b.classList.add('cur');
   v3Btns[n]=b;
  });
- const v3Mini=el('div',v3Rail);v3Mini.className='v3-mini';
- const v3MiniT=el('b',v3Mini,'00:00');const v3MiniL=el('small',v3Mini,'Focus');
- new MutationObserver(()=>{v3MiniT.textContent=$('#time').textContent;v3MiniL.textContent=brk?'Break':'Focus'}).observe($('#time'),{childList:true});
+ const v3Mini=el('div',v3Rail);v3Mini.className='v3-mini v3-clock';
+ const v3ClockRow=el('div',v3Mini);v3ClockRow.className='v3-clk-row';
+ const v3MiniT=el('b',v3ClockRow,'--:--');
+ const v3MiniAm=el('span',v3ClockRow,'');v3MiniAm.className='v3-clk-am';
+ const v3MiniL=el('small',v3Mini,'');v3MiniL.className='v3-clk-date';
+ const toArDigits=str=>String(str).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+ const paintV3Clock=()=>{
+  const now=new Date(),ar=S.uiLang==='ar',hijri=S.calMode==='hijri';
+  let h=now.getHours();const m=String(now.getMinutes()).padStart(2,'0');
+  const ap=h>=12?(ar?'م':'PM'):(ar?'ص':'AM');
+  h=h%12||12;
+  const tStr=`${String(h).padStart(2,'0')}:${m}`;
+  v3MiniT.textContent=ar?toArDigits(tStr):tStr;
+  v3MiniAm.textContent=ap;
+  v3Mini.title=ar
+   ?(hijri?'تقويم هجري — اضغط للتبديل إلى ميلادي':'تقويم ميلادي — اضغط للتبديل إلى هجري')
+   :(hijri?'Hijri — click to switch to Gregorian':'Gregorian — click to switch to Hijri');
+  try{
+   const loc=hijri?(ar?'ar-SA-u-ca-islamic-umalqura':'en-US-u-ca-islamic-umalqura'):(ar?'ar-EG':'en-US');
+   v3MiniL.textContent=now.toLocaleDateString(loc,{weekday:'short',day:'numeric',month:'short'});
+  }catch{v3MiniL.textContent=now.toISOString().slice(0,10)}
+ };
+ const toggleCalMode=()=>{S.calMode=S.calMode==='hijri'?'greg':'hijri';save();paintV3Clock();if(typeof srToast==='function')srToast(S.uiLang==='ar'?(S.calMode==='hijri'?'التاريخ: هجري':'التاريخ: ميلادي'):(S.calMode==='hijri'?'Date: Hijri':'Date: Gregorian'))};
+ v3Mini.style.cursor='pointer';
+ v3Mini.setAttribute('role','button');
+ v3Mini.setAttribute('tabindex','0');
+ v3Mini.onclick=toggleCalMode;
+ v3Mini.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleCalMode()}};
+ document.addEventListener('click',e=>{if(e.target.closest('button[data-v="ar"],button[data-v="en"]'))setTimeout(paintV3Clock,40)});
+ paintV3Clock();setInterval(paintV3Clock,1000);
 
  const v3Side=el('aside',$('main'));v3Side.id='v3side';
  const cProg=el('div',v3Side);cProg.className='v3-card';

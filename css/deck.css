@@ -128,3 +128,7 @@ body[data-ui="deck"] #side #tabs{display:none}
 body[data-clock="flip"][data-clock] #dial#dial,body[data-clock="minimal"][data-clock] #dial#dial{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 /* clock digits always read minutes:seconds, also in Arabic (RTL) */
 #time{direction:ltr}
+
+/* v11.7: Deck layout bottom breathing room */
+body[data-ui="deck"] #side{padding-bottom:68px!important}
+body[data-ui="deck"] #side section.on{padding-bottom:36px!important}

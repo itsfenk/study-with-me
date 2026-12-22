@@ -318,3 +318,19 @@ section[data-n="Settings"] .card .date-enhance{
 .sr-lib-search{display:flex;gap:8px;margin-bottom:10px;align-items:center}
 .sr-lib-search input{flex:1;min-width:0;min-height:38px;border-radius:12px;padding:8px 12px}
 .sr-lib-search button{min-height:38px;padding:0 16px;border-radius:12px;font-weight:600;flex:none}
+
+/* v11.7: Version badge only on main home screen, opposite side of UI direction */
+html[dir="rtl"] #sr-ver-badge{right:auto!important;left:12px!important}
+html[dir="ltr"] #sr-ver-badge{left:auto!important;right:12px!important}
+body.menu #sr-ver-badge{display:none!important}
+
+/* v11.8: Make all 4 fonts work visibly in BOTH Arabic (RTL) and English (LTR) */
+html body[data-font="Outfit"],
+html[dir="rtl"] body[data-font="Outfit"]{font-family:'Outfit','Tajawal',system-ui,sans-serif!important}
+html body[data-font="Cairo"],
+html[dir="rtl"] body[data-font="Cairo"]{font-family:'Cairo','Outfit',system-ui,sans-serif!important}
+html body[data-font="Mono"],
+html[dir="rtl"] body[data-font="Mono"]{font-family:'JetBrains Mono','Tajawal',monospace!important}
+html body[data-font="Serif"],
+html[dir="rtl"] body[data-font="Serif"]{font-family:'Playfair Display','Amiri',Georgia,serif!important}
+body[data-font] button,body[data-font] input,body[data-font] select,body[data-font] textarea{font-family:inherit}
