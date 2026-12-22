@@ -156,28 +156,109 @@ html[data-mode="light"] #sr-ver-badge:hover{color:#0f172a;border-color:var(--lam
 .sr-lib-meta{font-size:10.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sr-lib-card button{width:100%;margin-top:auto;padding:7px 10px;font-size:12px;font-weight:600;border-radius:10px}
 
-/* v11: Clean, structured alignment for Settings -> Streak & Settings -> Timer cards */
-section[data-n="Settings"] .card .row{
- display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px;
-}
-section[data-n="Settings"] .card .row:last-child{margin-bottom:0}
-section[data-n="Settings"] .card label{
- display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;font-size:13.5px;font-weight:500;
-}
+/* v11.4: Vibrant, practical Streak & Timer cards (Dark + Light) */
+section[data-n="Settings"] .card[data-key="Streak"] .stk-hero,
 section[data-n="Settings"] .stk-hero{
- display:flex;align-items:center;justify-content:space-between;gap:10px;
- padding:12px 16px;border-radius:14px;margin:8px 0 14px;
- background:var(--soft);border:1px solid var(--line);
+ display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;
+ padding:14px 18px!important;border-radius:16px!important;margin:10px 0 14px!important;
+ background:linear-gradient(135deg,#f9731626,#fbbf2414)!important;
+ border:1px solid #f9731655!important;box-shadow:0 6px 20px #f9731618!important;
 }
+html[data-mode="light"] section[data-n="Settings"] .stk-hero{
+ background:linear-gradient(135deg,#ffedd5,#fef3c7)!important;
+ border-color:#fdba74!important;box-shadow:0 4px 14px #f9731620!important;
+}
+section[data-n="Settings"] .stk-hero b{
+ font-size:22px!important;font-weight:800!important;
+ background:linear-gradient(90deg,#f97316,#facc15);-webkit-background-clip:text;background-clip:text;color:transparent;
+ display:inline-block;
+}
+html[data-mode="light"] section[data-n="Settings"] .stk-hero b{
+ background:linear-gradient(90deg,#ea580c,#d97706);-webkit-background-clip:text;background-clip:text;color:transparent;
+}
+
+/* Missed time sub-card */
+section[data-n="Settings"] .sr-miss-row,
 section[data-n="Settings"] .stk-row{
- display:grid!important;grid-template-columns:1fr auto auto;align-items:start;gap:8px;
+ display:flex!important;flex-wrap:wrap!important;align-items:flex-start!important;gap:10px!important;
+ padding:12px!important;border-radius:14px!important;margin-bottom:10px!important;
+ background:var(--soft)!important;border:1px solid var(--line)!important;
 }
-section[data-n="Settings"] .stk-row > .date-enhance{width:100%;min-width:162px}
-section[data-n="Settings"] .stk-row input[type="number"]{width:88px;text-align:center}
-@media(max-width:520px){
- section[data-n="Settings"] .stk-row{grid-template-columns:1fr 1fr}
- section[data-n="Settings"] .stk-row > .date-enhance{grid-column:1 / -1}
+section[data-n="Settings"] .sr-miss-row > b,
+section[data-n="Settings"] .stk-row > b{
+ flex:1 1 100%!important;font-size:13px!important;color:var(--ink)!important;margin-bottom:2px!important;
+ display:flex!important;align-items:center!important;gap:6px!important;
 }
+section[data-n="Settings"] .sr-miss-row > .date-enhance,
+section[data-n="Settings"] .stk-row > .date-enhance{
+ flex:1 1 180px!important;min-width:170px!important;
+}
+section[data-n="Settings"] .sr-miss-row > input[type="number"],
+section[data-n="Settings"] .stk-row > input[type="number"]{
+ flex:0 0 92px!important;width:92px!important;text-align:center!important;min-height:38px!important;
+}
+section[data-n="Settings"] .sr-miss-row > button,
+section[data-n="Settings"] .stk-row > button{
+ flex:0 0 auto!important;min-height:38px!important;padding:0 18px!important;border-radius:12px!important;
+ background:linear-gradient(135deg,#f97316,#f59e0b)!important;color:#1c1104!important;
+ border:0!important;font-weight:700!important;box-shadow:0 4px 12px #f9731644!important;
+}
+section[data-n="Settings"] .sr-miss-row > button:hover,
+section[data-n="Settings"] .stk-row > button:hover{filter:brightness(1.08)}
+
+/* Studying away sub-card (cool cyan/indigo accent!) */
+section[data-n="Settings"] .sr-away-row{
+ flex:1 1 100%!important;display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;
+ padding:11px 14px!important;margin:6px 0 0!important;border-radius:12px!important;
+ background:linear-gradient(135deg,#0ea5e91a,#6366f114)!important;
+ border:1px solid #38bdf844!important;
+}
+html[data-mode="light"] section[data-n="Settings"] .sr-away-row{
+ background:linear-gradient(135deg,#e0f2fe,#e0e7ff)!important;border-color:#7dd3fc!important;
+}
+section[data-n="Settings"] .sr-away-row > b{font-size:13px!important;color:var(--ink)!important;flex:1 1 auto!important}
+section[data-n="Settings"] .sr-away-row > button{
+ min-height:34px!important;padding:0 14px!important;border-radius:10px!important;font-weight:700!important;font-size:12.5px!important;
+ background:linear-gradient(135deg,#0ea5e9,#6366f1)!important;color:#fff!important;border:0!important;
+ box-shadow:0 3px 10px #0ea5e933!important;
+}
+section[data-n="Settings"] .sr-away-row > button:hover{filter:brightness(1.1)}
+
+/* Timer card — clean rows + vibrant Exam Countdown sub-card */
+section[data-n="Settings"] .card[data-key="Timer"] label,
+section[data-n="Settings"] label:has(> input[type="checkbox"]),
+section[data-n="Settings"] label:has(> #goal){
+ display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;
+ padding:11px 14px!important;border-radius:13px!important;margin-bottom:10px!important;
+ background:var(--soft)!important;border:1px solid var(--line)!important;font-size:13.5px!important;font-weight:600!important;
+}
+section[data-n="Settings"] label:has(> input[type="checkbox"]:checked){
+ background:linear-gradient(135deg,#10b9811c,#06b6d412)!important;border-color:#10b98155!important;
+}
+html[data-mode="light"] section[data-n="Settings"] label:has(> input[type="checkbox"]:checked){
+ background:linear-gradient(135deg,#d1fae5,#cffafe)!important;border-color:#6ee7b7!important;
+}
+section[data-n="Settings"] label:has(> #goal) input[type="number"]{
+ width:100px!important;text-align:center!important;font-weight:700!important;font-size:15px!important;
+ color:var(--lamp)!important;border-color:color-mix(in srgb,var(--lamp) 45%,var(--line))!important;
+}
+section[data-n="Settings"] .sr-exam-row{
+ display:flex!important;flex-wrap:wrap!important;align-items:flex-start!important;gap:10px!important;
+ padding:12px!important;border-radius:14px!important;margin-top:4px!important;
+ background:linear-gradient(135deg,#8b5cf61c,#ec489912)!important;
+ border:1px solid #8b5cf644!important;
+}
+html[data-mode="light"] section[data-n="Settings"] .sr-exam-row{
+ background:linear-gradient(135deg,#ede9fe,#fce7f3)!important;border-color:#c4b5fd!important;
+}
+section[data-n="Settings"] .sr-exam-row > input[type="text"]{flex:1 1 100%!important;min-height:38px!important;border-radius:12px!important}
+section[data-n="Settings"] .sr-exam-row > .date-enhance{flex:1 1 180px!important;min-width:170px!important}
+section[data-n="Settings"] .sr-exam-row > button{
+ flex:0 0 auto!important;min-height:38px!important;padding:0 18px!important;border-radius:12px!important;
+ background:linear-gradient(135deg,#8b5cf6,#ec4899)!important;color:#fff!important;
+ border:0!important;font-weight:700!important;box-shadow:0 4px 12px #8b5cf644!important;
+}
+section[data-n="Settings"] .sr-exam-row > button:hover{filter:brightness(1.08)}
 section[data-n="Settings"] .card input[type="text"],
 section[data-n="Settings"] .card input[type="number"]{
  min-height:38px;border-radius:12px;padding:7px 12px;

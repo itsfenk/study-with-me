@@ -6,7 +6,7 @@ subj.onchange=()=>{S.cur=subj.value.trim()||'General';save();subList()};
 const ex=el('div',$('#phase').parentNode);$('#phase').after(ex);ex.style.cssText='color:var(--mute);font-size:14px';
 const g=document.querySelector('section[data-n="Progress"]'),box=el('div',g);box.id='extra';
 const au=el('label',g);au.append(Object.assign(el('input'),{type:'checkbox',checked:!!S.auto,onchange:e=>{S.auto=e.target.checked;save()}}),' Start the next phase automatically');
-const eb=el('div',g);eb.className='row';const en=el('input',eb),ed=el('input',eb),es=el('button',eb,'Set exam');en.placeholder='Exam name';en.dataset.i18nPh='examName';ed.type='date';ed.value=S.exam?.d||'';en.value=S.exam?.n||'';
+const eb=el('div',g);eb.className='row sr-exam-row';const en=el('input',eb),ed=el('input',eb),es=el('button',eb,'Set exam');en.placeholder='Exam name';en.dataset.i18nPh='examName';ed.type='date';ed.min=day();ed.value=S.exam?.d||'';en.value=S.exam?.n||'';
 es.onclick=()=>{S.exam=ed.value?{n:en.value||'Exam',d:ed.value}:null;save();more()};
 function more(){const t=S.trees||{},all=Object.values(t).reduce((a,b)=>a+b,0),wk=[0,1,2,3,4,5,6].reduce((a,i)=>a+(t[day(-i)]||0),0);
  box.textContent='';
