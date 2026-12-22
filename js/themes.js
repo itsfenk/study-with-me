@@ -147,15 +147,227 @@ function buildVoxelTree(t,x,y,h){
  return out;
 }
 
+
+// Pixel-grid helper for crisp 2D RPG & Cozy pixel art trees (tiny, super fast, zero deps)
+function pxGrid(rows,pal,x,y,px,ox,oy){
+ let s='';
+ const f=n=>n.toFixed(1);
+ for(let r=0;r<rows.length;r++){
+  const row=rows[r];
+  let c=0;
+  while(c<row.length){
+   const ch=row[c];
+   if(ch==='.'){c++;continue;}
+   let end=c+1;
+   while(end<row.length&&row[end]===ch)end++;
+   const col=pal[ch];
+   if(col)s+=`<rect x="${f(x+(c-ox)*px)}" y="${f(y+(r-oy)*px)}" width="${f((end-c)*px)}" height="${f(px)}" fill="${col}"/>`;
+   c=end;
+  }
+ }
+ return s;
+}
+
+// 4) RPG / Fantasy Pixel Art Trees (inspired by image_34f762.png: gnarled trunks + vibrant fantasy hues)
+function buildRpgTree(t,x,y){
+ const sh=`<ellipse cx="${x.toFixed(1)}" cy="${(y+1.2).toFixed(1)}" rx="${t==='l'?12:9.5}" ry="4.4" fill="#00000042"/>`;
+ const bark={K:'#3b2010',B:'#6b3f1f',T:'#9e6333',H:'#c98a4a'};
+ if(t==='b'){ // Emerald Sapling
+  return sh+pxGrid([
+   '.....LL.....',
+   '...LLGGL....',
+   '..LGGGGGD...',
+   '.LGGGGGDD...',
+   '..DGGDGD....',
+   '...DDTD.....',
+   '.....BT.....',
+   '.....BT.....',
+   '....KTB.....',
+   '....KBTB....',
+   '...KKBBKK...',
+  ],{...bark,L:'#a3e635',G:'#4ade80',D:'#15803d'},x,y,1.8,5.5,10.5);
+ }
+ if(t==='r'){ // Golden Olive / Willow
+  return sh+pxGrid([
+   '....LL..LL....',
+   '..LLGGLGGGL...',
+   '.LGGGGGGGGGD..',
+   '.LGGGDGGGGGDD.',
+   '..DGGDDGGGGD..',
+   '...DDTTDDGD...',
+   '....KBTB..D...',
+   '.....BTK......',
+   '.....BTK......',
+   '....KBTB......',
+   '...KKBTHK.....',
+   '..KKBTTBKK....',
+  ],{...bark,L:'#fde047',G:'#84cc16',D:'#3f6212'},x,y,1.85,6.5,11.5);
+ }
+ if(t==='c'){ // Autumn Maple (fiery orange & crimson)
+  return sh+pxGrid([
+   '....LL..LL....',
+   '..LLGGLLGGL...',
+   '.LGGGGGGGGGD..',
+   '.LGGLGGGGGGDD.',
+   '.DGGGGDGGGGDD.',
+   '..DDGGDDGGDD..',
+   '...DDDDDDDD...',
+   '.....BTTK.....',
+   '.....BTK......',
+   '.....BTK......',
+   '....KBTBK.....',
+   '...KKBTTKK....',
+  ],{...bark,L:'#fde047',G:'#f97316',D:'#b91c1c'},x,y,1.85,6.5,11.5);
+ }
+ if(t==='p'){ // Mystic Blue / Crystal Frost
+  return sh+pxGrid([
+   '.....LL.LL....',
+   '...LLGGLLGGL..',
+   '..LGGGGGGGGDD.',
+   '.LGGGLGGGGGDD.',
+   '.DGGGGDGGGGDD.',
+   '..DDGDDGGDDD..',
+   '...DDBTD.DD...',
+   '....KBTB......',
+   '.....BTK......',
+   '.....BTK......',
+   '....KBTBK.....',
+   '...KKBTTKK....',
+   '..KKBTHBKK....',
+  ],{...bark,L:'#a5f3fc',G:'#0ea5e9',D:'#1d4ed8'},x,y,1.9,6.5,12.5);
+ }
+ if(t==='l'){ // Hero Sakura / Lavender Blossom Spirit
+  return sh+pxGrid([
+   '.....LL..LL..LL...',
+   '...LLGGLLFFLGGGL..',
+   '..LGGGGFFFFGGGGDD.',
+   '.LGGFFGGGGGGFFGGD.',
+   '.DGGGGGGFFGGGGGGD.',
+   '..DGGFFGGGGFFGGDD.',
+   '..DDDGGGDGGGGDDD..',
+   '....DDBTTTDD.DD...',
+   '.....KBTB.B.......',
+   '......BTK.........',
+   '.....KBTB.........',
+   '.....KBTB.........',
+   '....KBTHBK........',
+   '...KKBTTBKK.......',
+  ],{...bark,L:'#bef264',G:'#65a30d',D:'#365314',F:'#e879f9'},x,y,1.9,8.5,13.5);
+ }
+ // Withered gnarled snag
+ return sh+pxGrid([
+  '.K......K..',
+  '..K.K..K...',
+  '...KB.KB...',
+  '....KBK....',
+  '....KBT....',
+  '....KBT....',
+  '...KBTBK...',
+  '..KKBTBKK..',
+ ],{K:'#291c12',B:'#57402e',T:'#7c5d43'},x,y,1.8,5,7.5);
+}
+
+// 5) Cozy Top-Down Pixel Art Trees (inspired by image_3517ac.png: plump crowns, flared roots, dark outlines)
+function buildCozyTree(t,x,y){
+ const sh=`<ellipse cx="${x.toFixed(1)}" cy="${(y+1.4).toFixed(1)}" rx="${t==='w'?8.5:11}" ry="4.8" fill="#00000040"/>`;
+ const out={K:'#2b1e14',B:'#734525',T:'#9e6238'};
+ if(t==='b'){ // Apple Tree
+  return sh+pxGrid([
+   '....KKKKKK....',
+   '..KKLLLLLLKK..',
+   '.KLGGRGGGLGGK.',
+   '.KGGGGGGGRGGK.',
+   'KLGGRGGGGGGGDK',
+   'KGGGGGRGGGGDDK',
+   '.KDGGGGGGGRDK.',
+   '.KDDGGGGGGDDK.',
+   '..KKDDGGDDKK..',
+   '....KKBTKK....',
+   '...KKBTTBKK...',
+  ],{...out,L:'#86efac',G:'#22c55e',D:'#14532d',R:'#ef4444'},x,y,1.85,6.5,10.5);
+ }
+ if(t==='r'){ // Cozy Round Oak
+  return sh+pxGrid([
+   '....KKKKKK....',
+   '..KKLLLLLLKK..',
+   '.KLLGGGGGGLLK.',
+   'KLGGGGGGGGGGDK',
+   'KGGGGGGGGGGDDK',
+   'KDGGGGGGGGGDDK',
+   '.KDGGGGGGGDDK.',
+   '.KDDGGGGGDDDK.',
+   '..KKDDDDDDKK..',
+   '....KKBTKK....',
+   '...KKBTTBKK...',
+  ],{...out,L:'#bef264',G:'#4d7c0f',D:'#365314'},x,y,1.9,6.5,10.5);
+ }
+ if(t==='c'){ // Tropical Palm / Fern
+  return sh+pxGrid([
+   '..KK..KK..KK..',
+   '.KLGKKLGKKLGK.',
+   'KLGGGLGGGLGGGK',
+   '.KDGGGGGGGGDK.',
+   '..KKDDGGDDKK..',
+   'KLGGKKBBKKGGGK',
+   '.KDDK.BT.KDDK.',
+   '.....KBTK.....',
+   '.....KTTK.....',
+   '....KBTBKK....',
+  ],{...out,L:'#86efac',G:'#16a34a',D:'#14532d'},x,y,1.9,6.5,9.5);
+ }
+ if(t==='p'){ // Snowy Winter Tree
+  return sh+pxGrid([
+   '....KKKKKK....',
+   '..KKSSSSSSKK..',
+   '.KSSWWSSSSWWK.',
+   'KSSSGSSWWGSSSK',
+   'KGSSGSSSGSSGDK',
+   'KGGSSSSGGGSSDK',
+   '.KDGGSSGGGDDK.',
+   '.KDDGGGGGDDDK.',
+   '..KKDDDDDDKK..',
+   '....KKBTKK....',
+   '...KKBTTBKK...',
+  ],{...out,S:'#f8fafc',W:'#bae6fd',G:'#15803d',D:'#14532d'},x,y,1.9,6.5,10.5);
+ }
+ if(t==='l'){ // Grand Autumn / Red Maple
+  return sh+pxGrid([
+   '.....KKKKKK.....',
+   '...KKLLLLLLKK...',
+   '..KLGGLGGGGLLK..',
+   '.KGGGGGGGGGGGDK.',
+   'KLGGLLGGGGGGGDDK',
+   'KGGGGGGGLGGGGDDK',
+   'KDGGGGGGGGGGDDDK',
+   '.KDGGGGGGGGGDDK.',
+   '.KDDGGGGGGGDDDK.',
+   '..KKDDDDDDDDKK..',
+   '.....KKBTKK.....',
+   '....KKBTTBKK....',
+  ],{...out,L:'#fde047',G:'#ea580c',D:'#7f1d1d'},x,y,1.95,7.5,11.5);
+ }
+ // Cute Cut Stump
+ return sh+pxGrid([
+  '...KKKKKK...',
+  '..KTTTTTTK..',
+  '.KTWTTTTWTK.',
+  '.KBBBBBBBBK.',
+  '..KBBTTBBK..',
+  '.KKBTTBBKK..',
+ ],{K:'#2b1e14',B:'#6b3f1f',T:'#d69e66',W:'#9c6638'},x,y,1.8,5.5,5.5);
+}
+
 function getTreeStyle(){
  const s=S.treeStyle;
- if(s==='classic'||s==='iso'||s==='voxel')return s;
+ if(s==='classic'||s==='iso'||s==='voxel'||s==='rpg'||s==='cozy')return s;
  return 'voxel';
 }
 function tree(t,x,y,h){
  const st=getTreeStyle();
  if(st==='classic')return treeClassic(t,x,y,h);
  if(st==='iso')return treeIso(t,x,y,h);
+ if(st==='rpg')return buildRpgTree(t,x,y);
+ if(st==='cozy')return buildCozyTree(t,x,y);
  return buildVoxelTree(t,x,y,h);
 }
 
@@ -180,7 +392,7 @@ function tileSlots(N){
 }
 
 function island(list,mode){
- const st=getTreeStyle(),isClassic=st==='classic',isVoxel=st==='voxel';
+ const st=getTreeStyle(),isClassic=st==='classic',isVoxel=st==='voxel',isPixel=isVoxel||st==='rpg'||st==='cozy';
  const N=gridSizeFor(mode||'week',list.length);
  const W=44,H=22;
  const topPad=56; // Generous headroom so even the tallest Cypress/Pine/Oak at (0,0) is NEVER clipped!
@@ -192,7 +404,7 @@ function island(list,mode){
  const [Lx,Ly]=P(0,N),[Rx,Ry]=P(N,0),[Bx,By]=P(N,N);
  const totalH=By+d+26;
  const pt=a=>a.map(n=>n.toFixed(1)).join(',');
- const cr=isVoxel?' shape-rendering="crispEdges"':'';
+ const cr=isPixel?' shape-rendering="crispEdges"':'';
 
  let s=`<svg viewBox="0 0 ${totalW.toFixed(0)} ${totalH.toFixed(0)}" width="100%" style="display:block;overflow:visible" role="img" aria-label="Forest garden"${cr}>`
   +`<ellipse cx="${cx0.toFixed(1)}" cy="${(By+d+2).toFixed(1)}" rx="${(N*W*0.48).toFixed(1)}" ry="${(N*2.7).toFixed(1)}" fill="#0005" class="shd"/><g class="isl">`;
@@ -264,6 +476,8 @@ function gardenR(){if(!gp.classList.contains('on'))return;const r=rng();gd.textC
  const stRow=el('div',gd);stRow.className='row';stRow.style.cssText='justify-content:center;gap:6px;flex-wrap:wrap;margin:4px 0 6px';
  [
   ['voxel',isAr?'🧊 3D Pixel':'🧊 3D Pixel'],
+  ['rpg',isAr?'✨ RPG فانتازي':'✨ RPG Fantasy'],
+  ['cozy',isAr?'🎮 Cozy بيكسل':'🎮 Cozy Pixel'],
   ['iso',isAr?'🌲 متنوّع (Iso)':'🌲 Isometric'],
   ['classic',isAr?'🌳 كلاسيكي':'🌳 Classic']
  ].forEach(([v,lbl])=>{
@@ -275,6 +489,10 @@ function gardenR(){if(!gp.classList.contains('on'))return;const r=rng();gd.textC
  const lg=el('div',gd);lg.style.cssText='display:flex;gap:8px;flex-wrap:wrap;justify-content:center;font-size:11px;color:var(--mute);margin:2px 0 8px';
  lg.textContent=curStyle==='classic'
   ?(isAr?'شجيرة 15–24د · صنوبر 25–49د · كبيرة 50+د':'Bush 15–24m · Pine 25–49m · Large 50+m')
+  :curStyle==='rpg'
+  ?(isAr?'🌱 زمرد 15–24د · 🌳 ذهبية 25–44د · 🍁 خريف 45–59د · 💠 زرقاء سحرية 60–89د (أو كل 3) · 🌸 زهرة أسطورية 90+د (أو 6 و12)':'🌱 Emerald 15–24m · 🌳 Willow 25–44m · 🍁 Autumn 45–59m · 💠 Mystic Blue 60–89m (or 3rd) · 🌸 Blossom 90+m (or 6th/12th)')
+  :curStyle==='cozy'
+  ?(isAr?'🍎 تفاح 15–24د · 🌳 بلوط 25–44د · 🌴 نخيل 45–59د · ❄️ ثلجية 60–89د (أو كل 3) · 🍁 خريف حمراء 90+د (أو 6 و12)':'🍎 Apple 15–24m · 🌳 Oak 25–44m · 🌴 Palm 45–59m · ❄️ Snowy 60–89m (or 3rd) · 🍁 Red Maple 90+m (or 6th/12th)')
   :(isAr
    ?'🫐 شجيرة 15–24د · 🌳 مدورة 25–44د · 🌲 سرو 45–59د · 🌲 صنوبر 60–89د (أو كل 3 جلسات) · 👑 بلوط 90+د (أو الجلسة 6 و12)'
    :'🫐 Bush 15–24m · 🌳 Round 25–44m · 🌲 Cypress 45–59m · 🌲 Pine 60–89m (or 3rd) · 👑 Oak 90+m (or 6th/12th)');

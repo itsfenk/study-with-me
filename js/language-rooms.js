@@ -226,9 +226,9 @@
 
  function renderExamPlan(){
   const a=isAr(),T=(x,y)=>a?x:y,btn=(p,x,f)=>{const b=el('button',p,x);b.type='button';b.onclick=f;return b};
+  // Unified exam planner lives in subject-goals.js (window.srPaintEP). Never delete S.plan or overwrite the card here!
+  if(typeof window.srPaintEP==='function'){window.srPaintEP();return;}
   S.exams=S.exams||[];
-  const old=S.plan||(S.exam&&{name:S.exam.n,date:S.exam.d,items:[]});
-  if(old){S.exams.push({name:old.name,date:old.date,items:old.items||[]});delete S.plan;S.exam=null;save()}
   const spread=(E,list)=>{const n=Math.max(1,Math.ceil((new Date(E.date+'T00:00')-new Date())/864e5));list.forEach((it,i)=>it.d=day(Math.floor(i*n/list.length)))};
   const redo=()=>{save();renderExamPlan()};
   planH3.textContent=T('امتحاناتي','My exams');planBody.textContent='';
@@ -333,7 +333,7 @@
    if(!S.online)return alert(isAr()?'سجّل دخولك في الليدر بورد الأول عشان المزامنة تشتغل.':'Join the Leaderboard first to enable cloud sync.');
    fBtn.disabled=true;
    try{
-    const payload={tasks:S.tasks,park:S.park,revs:S.revs,sub:S.sub,subGoals:S.subGoals,plan:S.plan,exam:S.exam,exams:S.exams,calTiers:S.calTiers,goal:S.goal,tech:S.tech,theme:S.theme,mode:S.mode,ui:S.ui,uiLang:S.uiLang,keys:S.keys,sessions:(S.sessions||[]).slice(-100)};
+    const payload={tasks:S.tasks,park:S.park,revs:S.revs,sub:S.sub,subGoals:S.subGoals,plan:S.plan,plans:S.plans,exam:S.exam,exams:S.exams,calTiers:S.calTiers,goal:S.goal,tech:S.tech,theme:S.theme,mode:S.mode,ui:S.ui,uiLang:S.uiLang,keys:S.keys,sessions:(S.sessions||[]).slice(-100)};
     const j=await api({...S.online,log:S.log,live:run&&!brk,state:payload});
     for(const d in j.log)S.log[d]=Math.max(S.log[d]||0,j.log[d]);
     save();

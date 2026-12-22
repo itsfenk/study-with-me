@@ -65,15 +65,33 @@
   body.textContent='';
   body.dir=isAr()?'rtl':'ltr';
 
-  // Migrate single legacy S.plan into S.plans array
+  // Auto-recover & merge ALL exams from S.plans, S.exams, and legacy S.plan / S.exam (never lose user data!)
   if(!Array.isArray(S.plans))S.plans=[];
-  if(S.plan&&S.plan.items&&S.plan.items.length&&!S.plans.some(p=>p.name===S.plan.name&&p.date===S.plan.date)){
-   S.plans.push({id:Date.now(),...S.plan});
-  }
+  const mergeOne=cand=>{
+   if(!cand||(!cand.name&&!(cand.items&&cand.items.length)))return;
+   const nm=(cand.name||'').trim()||(isAr()?'امتحان':'Exam');
+   const dt=cand.date||'';
+   const its=Array.isArray(cand.items)?cand.items:[];
+   const ex=S.plans.find(p=>(p.name||'').trim()===nm&&(p.date||'')===dt);
+   if(ex){
+    ex.items=ex.items||[];
+    its.forEach(it=>{if(it&&it.n&&!ex.items.some(x=>x.n===it.n))ex.items.push({...it})});
+   }else{
+    S.plans.push({id:cand.id||Date.now()+Math.floor(Math.random()*9999),name:nm,date:dt,items:its.map(x=>({...x}))});
+   }
+  };
+  let recovered=false;
+  const beforeLen=S.plans.length;
+  if(Array.isArray(S.exams))S.exams.forEach(mergeOne);
+  if(S.plan&&S.plan.items&&S.plan.items.length)mergeOne(S.plan);
+  if(S.exam&&S.exam.n)mergeOne({name:S.exam.n,date:S.exam.d||'',items:[]});
+  if(S.plans.length>beforeLen)recovered=true;
   const syncLegacy=()=>{
    const first=S.plans.find(p=>p.items&&p.items.some(i=>!i.done))||S.plans[0];
    if(first)S.plan={name:first.name,date:first.date,items:first.items};else delete S.plan;
+   S.exams=S.plans.map(p=>({name:p.name,date:p.date,items:p.items||[]}));
   };
+  if(recovered){syncLegacy();save();}
   const todayStr=day();
 
   if(S.plans.length){
@@ -106,6 +124,14 @@
      el('span',r,it.n);
      el('small',r,it.d===todayStr?(isAr()?'النهارده':'Today'):it.d);
     });
+    const addT=el('form',card);addT.className='row';addT.style.cssText='margin-top:8px;gap:6px';
+    const ti=el('input',addT);ti.className='grow';ti.placeholder=isAr()?'ضيف درس جديد للامتحان…':'Add topic to exam…';
+    const tb=el('button',addT,isAr()?'+ إضافة':'+ Add');tb.type='submit';tb.style.cssText='padding:4px 10px;font-size:11.5px';
+    addT.onsubmit=e=>{
+     e.preventDefault();const n=ti.value.trim();if(!n)return;
+     P.items=P.items||[];P.items.push({n,d:todayStr,done:false});
+     syncLegacy();save();paintEP();
+    };
    });
   }
 
@@ -124,6 +150,7 @@
    S.plans.push(np);syncLegacy();save();paintEP();
   };
  }
+ window.srPaintEP=paintEP;
  // Paint immediately AND on Tasks open / language switch / stats update
  paintSG();paintEP();
  after('openPage',n=>{if(n==='Tasks'){paintSG();paintEP()}});

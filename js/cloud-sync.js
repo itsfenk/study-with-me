@@ -67,6 +67,8 @@
  }
 
  function renderExamPlanInTasks(){
+  // Delegate to unified multi-exam planner (subject-goals.js) so S.plan / S.exams / S.plans never conflict
+  if(typeof window.srPaintEP==='function'){window.srPaintEP();return;}
   const body=planCard.querySelector('div');if(!body)return;
   const h3=planCard.querySelector('h3');if(h3)h3.textContent=isAr()?'خطة الامتحان':'Exam Study Planner';
   body.textContent='';

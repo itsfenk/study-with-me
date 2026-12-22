@@ -6,7 +6,42 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;400;500;600&family=Tajawal:wght@400;500;700&family=Cairo:wght@300;400;600&family=JetBrains+Mono&family=Playfair+Display:wght@500&display=swap" rel="stylesheet">
+<script>(function(){
+ try{
+  var s=JSON.parse(localStorage.studyroom||'{}');
+  var d=document.documentElement;
+  d.dataset.theme=s.theme||'Amber';
+  var m=s.mode==='light'?'light':'dark';
+  d.dataset.mode=m;
+  var ar=s.uiLang==='ar';
+  d.lang=ar?'ar':'en';
+  d.dir=ar?'rtl':'ltr';
+  d.classList.add('sr-booting');
+  var bg=m==='light'?'#f3f5fa':'#121a2c';
+  d.style.backgroundColor=bg;
+  var mc=document.querySelector('meta[name="theme-color"]');if(mc)mc.content=bg;
+  var cs=document.querySelector('meta[name="color-scheme"]');if(cs)cs.content=m;
+  setTimeout(function(){d.classList.remove('sr-booting')},1200);
+ }catch(e){}
+})();</script>
+<style>html.sr-booting body{opacity:0;visibility:hidden}body{transition:opacity .12s ease}</style>
 <link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/themes.css">
+<link rel="stylesheet" href="css/navigation.css">
+<link rel="stylesheet" href="css/pages.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/effects.css">
+<link rel="stylesheet" href="css/classic.css" id="v1-style">
+<link rel="stylesheet" href="css/studio.css" id="v3-suite-style">
+<link rel="stylesheet" href="css/light-mode.css" id="v4-polish-style">
+<link rel="stylesheet" href="css/features.css" id="v5-style">
+<link rel="stylesheet" href="css/mode-toggle.css" id="v6-style">
+<link rel="stylesheet" href="css/review.css" id="v6-2-style">
+<link rel="stylesheet" href="css/toggles.css" id="v6-4-style">
+<link rel="stylesheet" href="css/tournament.css" id="v8-3-tour-style">
+<link rel="stylesheet" href="css/trophies.css" id="v8-4-trophies-style">
+<link rel="stylesheet" href="css/smart-study.css" id="v9-smart-style">
+<link rel="stylesheet" href="css/polish-ux.css" id="v9-1-polish-style">
 </head><body>
 <noscript><p style="position:fixed;left:0;right:0;bottom:0;margin:0;padding:14px;background:#ff9d8f;color:#1d1408;font-family:system-ui;text-align:center;z-index:99">Study Room needs JavaScript. Please enable it and reload.</p></noscript>
 <canvas id="bg"></canvas><video id="bgv" autoplay muted loop playsinline hidden></video>
@@ -42,25 +77,17 @@
 <script src="js/timer-persistence.js"></script>
 <script src="js/missed-time.js"></script>
 <script src="js/subjects-garden.js"></script>
-<link rel="stylesheet" href="css/themes.css">
 <script src="js/themes.js"></script>
-<link rel="stylesheet" href="css/navigation.css">
 <div id="chip" role="button" tabindex="0" title="Back to timer"></div>
 <script src="js/navigation.js"></script>
-<link rel="stylesheet" href="css/pages.css">
 <div id="fx"></div><div id="buddy" role="status" aria-live="polite" dir="auto"></div>
 <script src="js/ambience-buddy.js"></script>
-<link rel="stylesheet" href="css/layout.css">
 <div id="vgoal"><span class="vg-top" id="vgp">0%</span><div class="vg-track"><div class="vg-fill" id="vgf"></div></div><span class="vg-lbl" id="vgl"></span></div>
 <script src="js/goal-layout.js"></script>
-<link rel="stylesheet" href="css/effects.css">
-<link rel="stylesheet" href="css/classic.css" id="v1-style">
+
 <script src="js/classic-layout.js"></script>
-<link rel="stylesheet" href="css/studio.css" id="v3-suite-style">
 <script src="js/progress-studio.js"></script>
-<link rel="stylesheet" href="css/light-mode.css" id="v4-polish-style">
 <script src="js/light-mode.js"></script>
-<link rel="stylesheet" href="css/features.css" id="v5-style">
 <dialog id="sessDlg" dir="auto">
  <h3 id="sdTitle">خلصت اللي قلت عليه؟</h3>
  <p id="sdSub"></p>
@@ -80,19 +107,13 @@
  <button type="button" id="sdSave">حفظ</button>
 </dialog>
 <script src="js/language-rooms.js"></script>
-<link rel="stylesheet" href="css/mode-toggle.css" id="v6-style">
 <script src="js/cloud-sync.js"></script>
-<link rel="stylesheet" href="css/review.css" id="v6-2-style">
 <script src="js/review.js"></script>
 <script src="js/subject-goals.js"></script>
-<link rel="stylesheet" href="css/toggles.css" id="v6-4-style">
 <script src="js/feature-toggles.js"></script>
-<link rel="stylesheet" href="css/tournament.css" id="v8-3-tour-style">
 <script src="js/tournament.js"></script>
-<link rel="stylesheet" href="css/trophies.css" id="v8-4-trophies-style">
 <script src="js/trophies.js"></script>
-<link rel="stylesheet" href="css/smart-study.css" id="v9-smart-style">
 <script src="js/smart-study.js"></script>
-<link rel="stylesheet" href="css/polish-ux.css" id="v9-1-polish-style">
 <script src="js/polish-ux.js"></script>
+<script>requestAnimationFrame(function(){document.documentElement.classList.remove('sr-booting')});</script>
 </body></html>
