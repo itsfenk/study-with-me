@@ -1,5 +1,5 @@
 (()=>{
- /* Tournament (مسابقة / بطولة) inside Leaderboard — normal leaderboard time stays untouched */
+ /* Tournament (مسابقة / بطولة) — Lobby -> Host Start (from 0) -> Optional Days Limit -> Auto-Finish */
  const isAr=()=>S.uiLang==='ar';
  let activeCode=S.tourCode||'';
  let viewUnit=S.tourUnit||'min'; // 'min' | 'hr' | 'day'
@@ -8,11 +8,7 @@
  let tourErr='';
  let tourBusy=false;
 
- const fmtNum=v=>{
-  if(v>=100)return String(Math.round(v*10)/10);
-  if(v>=10)return String(Math.round(v*10)/10);
-  return String(Math.round(v*100)/100);
- };
+ const fmtNum=v=>v>=100?String(Math.round(v*10)/10):v>=10?String(Math.round(v*10)/10):String(Math.round(v*100)/100);
  const toUnit=(mins,u=viewUnit)=>{
   const m=Math.max(0,+mins||0);
   if(u==='hr')return fmtNum(m/60);
@@ -25,6 +21,15 @@
   const h=(m/60).toFixed(m%60===0?0:1);
   const d=(m/1440).toFixed(m%1440===0?0:2);
   return isAr()?`${m} دقيقة = <b>${h}</b> ساعة = <b>${d}</b> يوم`:`${m} min = <b>${h}</b> hrs = <b>${d}</b> days`;
+ };
+ const fmtLeft=endsAt=>{
+  const ms=Math.max(0,endsAt-Date.now());
+  const d=Math.floor(ms/86400000);
+  const h=Math.floor((ms%86400000)/3600000);
+  const m=Math.floor((ms%3600000)/60000);
+  if(d>0)return isAr()?`باقي ${d} يوم و${h} ساعة`:`${d}d ${h}h left`;
+  if(h>0)return isAr()?`باقي ${h} ساعة و${m} دقيقة`:`${h}h ${m}m left`;
+  return isAr()?`باقي ${m} دقيقة`:`${m}m left`;
  };
 
  async function tourReq(payload){
@@ -80,9 +85,41 @@
     activeCode='';S.tourCode='';tourData=null;tourErr='';save();renderTour();
    };
 
+   // Status banner
+   const status=tourData.status||'active';
+   const banner=el('div',box);banner.className=`tour-status ${status}`;
+   if(status==='waiting'){
+    banner.textContent=isAr()
+     ?'⏳ في انتظار البداية — ابعت الكود لإخواتك/صحابك، ولما الكل يدخل اضغط «ابدأ المسابقة» وهيبدأ العد من الصفر!'
+     :'⏳ Lobby open — share the code, then press "Start Tournament" when everyone joins. Everyone starts at 0!';
+   }else if(status==='finished'){
+    const top=tourData.members?.[0];
+    banner.textContent=isAr()
+     ?`🏁 انتهت المسابقة!${top&&top.mins>0?` البطل: ${top.name} 🏆 (${toUnit(top.mins)} ${unitLabel()})`:''}`
+     :`🏁 Tournament finished!${top&&top.mins>0?` Winner: ${top.name} 🏆 (${toUnit(top.mins)} ${unitLabel()})`:''}`;
+   }else{
+    banner.textContent=tourData.endsAt
+     ?(isAr()?`🟢 شغّالة الآن · ${fmtLeft(tourData.endsAt)}`:`🟢 Live · ${fmtLeft(tourData.endsAt)}`)
+     :(isAr()?'🟢 شغّالة الآن · سباق مفتوح لحد ما حد يوصل للهدف':'🟢 Live · Open race until someone hits the goal');
+   }
+
+   // Big Start button when waiting in lobby
+   if(status==='waiting'){
+    const startBtn=el('button',box,tourBusy?(isAr()?'جاري البدء...':'Starting...'):(isAr()?'🚀 ابدأ المسابقة الآن (العد من 0)':'🚀 Start Tournament Now (from 0)'));
+    startBtn.type='button';startBtn.className='tour-start-btn';startBtn.disabled=tourBusy;
+    startBtn.onclick=async()=>{
+     tourBusy=true;tourErr='';renderTour();
+     try{tourData=await tourReq({op:'start',code:activeCode})}catch(e){tourErr=e.message}
+     tourBusy=false;renderTour();
+    };
+   }
+
    // Tournament summary + conversion
    const info=el('div',box);info.className='tour-conv';
-   info.innerHTML=`<b>${tourData.name}</b> · ${isAr()?'الهدف':'Goal'}: ${convText(tourData.goalMin)} · ${tourData.allTime?(isAr()?'كل الوقت':'All time'):((isAr()?'بداية من ':'From ')+tourData.startDate)}`;
+   const durTxt=tourData.durationDays>0
+    ?(isAr()?`المدة: ${tourData.durationDays} يوم`:`Duration: ${tourData.durationDays} days`)
+    :(isAr()?'بدون حد زمني':'No time limit');
+   info.innerHTML=`<b>${tourData.name}</b> · ${isAr()?'الهدف':'Goal'}: ${convText(tourData.goalMin)} · ${durTxt}`;
 
    // Display unit switcher (min / hr / day)
    const uRow=el('div',box);uRow.className='tour-units';
@@ -99,17 +136,24 @@
     el('small',list,isAr()?'لسه مفيش مشاركين.':'No participants yet.');
    }else{
     mems.forEach((m,i)=>{
-     const item=el('div',list);item.className='tour-item'+(m.done?' win':'');
+     const isWin=m.done||m.winner;
+     const item=el('div',list);item.className='tour-item'+(isWin?' win':'');
      const top=el('div',item);top.className='tour-item-top';
-     const medal=i===0?'🥇':i===1?'🥈':i===2?'🥉':`#${i+1}`;
-     const nm=el('span',top,`${medal} ${m.name}${m.live?' 🟢':''}${m.done?' 🏆':''}`);
+     const medal=status==='waiting'?'👤':i===0?'🥇':i===1?'🥈':i===2?'🥉':`#${i+1}`;
+     const nm=el('span',top,`${medal} ${m.name}${m.live?' 🟢':''}${isWin?' 🏆':''}`);
      nm.className='tour-name';
      el('span',top,`${toUnit(m.mins)} / ${toUnit(tourData.goalMin)} ${unitLabel()}`);
      const bar=el('div',item);bar.className='tour-bar';
      const fill=el('i',bar);fill.style.width=`${Math.min(100,m.pct||0)}%`;
      const meta=el('div',item);meta.className='tour-meta';
      const rem=Math.max(0,tourData.goalMin-m.mins);
-     el('span',meta,m.done?(isAr()?'وصل للهدف!':'Goal reached!'):(isAr()?`باقي ${toUnit(rem)} ${unitLabel()}`:`${toUnit(rem)} ${unitLabel()} left`));
+     el('span',meta,
+      status==='waiting'
+       ?(isAr()?'جاهز · هيبدأ من 0':'Ready · starts at 0')
+       :isWin
+        ?(isAr()?(m.winner&&!m.done?'أعلى نتيجة 🏆':'وصل للهدف 🏆'):(m.winner&&!m.done?'Highest score 🏆':'Goal reached 🏆'))
+        :(isAr()?`باقي ${toUnit(rem)} ${unitLabel()}`:`${toUnit(rem)} ${unitLabel()} left`)
+     );
      el('span',meta,`${m.pct||0}%`);
     });
    }
@@ -118,7 +162,7 @@
    return;
   }
 
-  // Not in a tournament: show Join (code) / Create tabs
+  // Not in a tournament: Join / Create tabs
   const tabs=el('div',box);tabs.className='tour-tabs';
   const tJoin=el('button',tabs,isAr()?'دخول بكود المسابقة':'Join with code');tJoin.type='button';
   tJoin.className=tourMode==='join'?'on':'';
@@ -145,7 +189,7 @@
     }catch(e){tourErr=e.message}
     tourBusy=false;renderTour();
    };
-   const hint=el('small',box,isAr()?'وقتك في الليدر بورد العام بيفضل محسوب عادي، ودي خانة منفصلة لسباق المسابقة.':'Your regular leaderboard time is unaffected; this box tracks the tournament race separately.');
+   const hint=el('small',box,isAr()?'وقتك في الليدر بورد العام بيفضل محسوب عادي، ودي خانة منفصلة لسباق المسابقة (بتبدأ من الصفر لما المنشئ يضغط ابدأ).':'Regular leaderboard time stays normal. This box tracks the race starting from 0 when the host presses Start.');
    hint.style.display='block';hint.style.color='var(--mute)';
   }else{
    const r1=el('div',box);r1.className='tour-row';
@@ -167,9 +211,20 @@
    const updConv=()=>{conv.innerHTML=convText(getGoalMin())};
    gin.oninput=updConv;usel.onchange=updConv;updConv();
 
-   const chkLbl=el('label',box);chkLbl.className='tour-chk';
-   const chk=el('input',chkLbl);chk.type='checkbox';chk.checked=true;
-   el('span',chkLbl,isAr()?'احسب من النهارده فقط (بداية عادلة للكل)':'Count from today only (fair start for everyone)');
+   // Duration selector (by days!)
+   const r3=el('div',box);r3.className='tour-row';
+   el('small',r3,isAr()?'مدة المسابقة:':'Duration:').style.color='var(--mute)';
+   const dsel=el('select',r3);
+   [
+    ['0',isAr()?'مفتوحة لحد ما حد يوصل للهدف':'Open until goal is hit'],
+    ['3',isAr()?'3 أيام':'3 days'],
+    ['7',isAr()?'7 أيام (أسبوع)':'7 days (1 week)'],
+    ['14',isAr()?'14 يوم (أسبوعين)':'14 days (2 weeks)'],
+    ['30',isAr()?'30 يوم (شهر)':'30 days (1 month)']
+   ].forEach(([v,lbl])=>{const o=el('option',dsel,lbl);o.value=v});
+   dsel.value='7';
+   const dHint=el('small',box,isAr()?'المسابقة بتتفتح كـ Lobby الأول عشان الكل يدخل، وبعدين تضغط «ابدأ» وتعد من الصفر! لما المدة تخلص بتتقفل تلقائي وتعلن أعلى نتيجة.':'Opens as a Lobby so everyone can join, then press Start to count from 0! Auto-closes when time runs out and crowns the leader.');
+   dHint.style.cssText='display:block;color:var(--mute);margin-bottom:10px;line-height:1.4';
 
    const cBtn=el('button',box,tourBusy?(isAr()?'جاري الإنشاء...':'Creating...'):(isAr()?'إنشاء المسابقة وتوليد الكود':'Create tournament & get code'));
    cBtn.type='button';cBtn.disabled=tourBusy;cBtn.style.width='100%';
@@ -181,8 +236,7 @@
       op:'create',
       title:nin.value.trim()||(isAr()?'مسابقة المذاكرة':'Study Tournament'),
       goalMin,
-      startDate:day(),
-      allTime:!chk.checked
+      durationDays:+dsel.value||0
      });
      activeCode=tourData.code;S.tourCode=activeCode;save();
     }catch(e){tourErr=e.message}
@@ -210,7 +264,6 @@
   renderTour();
   if(activeCode&&!tourData)loadTour(activeCode);
  });
- // Keep unit/language synced when user switches UI language
  document.addEventListener('click',e=>{
   if(e.target.closest('button[data-v="ar"],button[data-v="en"]'))setTimeout(renderTour,40);
  });

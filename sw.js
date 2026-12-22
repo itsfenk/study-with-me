@@ -1,6 +1,6 @@
 /* Study Room service worker: precached app shell for offline use,
    network-first everywhere else so deploys go live immediately, fonts cache-first. */
-const VER = 'sr-v19';
+const VER = 'sr-v22';
 const SHELL = ['/', '/manifest.webmanifest', '/icon.svg', '/js/hooks.js',
   '/js/core.js',
   '/js/focus-leaderboard.js',
@@ -21,6 +21,7 @@ const SHELL = ['/', '/manifest.webmanifest', '/icon.svg', '/js/hooks.js',
   '/js/subject-goals.js',
   '/js/feature-toggles.js',
   '/js/tournament.js',
+  '/js/trophies.js',
   '/css/base.css',
   '/css/themes.css',
   '/css/navigation.css',
@@ -34,7 +35,8 @@ const SHELL = ['/', '/manifest.webmanifest', '/icon.svg', '/js/hooks.js',
   '/css/mode-toggle.css',
   '/css/review.css',
   '/css/toggles.css',
-  '/css/tournament.css'];
+  '/css/tournament.css',
+  '/css/trophies.css'];
 const FONTS = ['https://fonts.googleapis.com', 'https://fonts.gstatic.com'];
 
 self.addEventListener('install', e => {

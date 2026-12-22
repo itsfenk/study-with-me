@@ -94,3 +94,21 @@ html[data-mode="light"] .tour-conv,
 html[data-mode="light"] .tour-code-pill{background:#ffffff;border-color:#cbd5e1}
 html[data-mode="light"] .tour-item.win{border-color:#eab308}
 html[data-mode="light"] .tour-err{color:#dc2626}
+.tour-status{
+  padding:9px 12px;border-radius:12px;font-size:12.5px;font-weight:600;
+  margin-bottom:10px;line-height:1.45;
+  background:var(--panel);border:1px solid var(--line);color:var(--ink);
+}
+.tour-status.waiting{border-color:#f59e0b88;background:#f59e0b18}
+.tour-status.active{border-color:#22c55e88;background:#22c55e18}
+.tour-status.finished{border-color:#facc15aa;background:#facc1522}
+.tour-start-btn{
+  width:100%;padding:11px 14px;margin-bottom:10px;
+  border-radius:14px;border:0;font-weight:700;font-size:14px;
+  background:var(--lamp);color:#1d1408;cursor:pointer;
+  box-shadow:0 8px 20px var(--glow);
+}
+.tour-start-btn:hover{filter:brightness(1.06)}
+html[data-mode="light"] .tour-status.waiting{background:#fef3c7;border-color:#f59e0b;color:#78350f}
+html[data-mode="light"] .tour-status.active{background:#dcfce7;border-color:#22c55e;color:#14532d}
+html[data-mode="light"] .tour-status.finished{background:#fef9c3;border-color:#eab308;color:#713f12}

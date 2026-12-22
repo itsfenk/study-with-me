@@ -19,11 +19,13 @@ await call('POST',{action:'room',code:'ab1',name:'Ali',cid:'a',op:'setTimer',run
 [s,p]=await call('POST',{action:'room',code:'AB1',name:'Sara',cid:'b'},{},'3');assert(p.room.run&&Object.keys(p.room.members).length==2&&!p.room.ids);
 let last;for(let i=0;i<12;i++)last=(await call('POST',{name:'bot'+i},{},'9'))[0];assert.equal(last,429);
 for(let i=0;i<241;i++)last=(await call('GET',null,{},'7'))[0];assert.equal(last,429);
-let[ts,tr]=await call('POST',{action:'tournament',op:'create',name:'Ali',title:'Siblings',goalMin:2000,startDate:d},{},'4');
-assert(ts==200&&tr.tournament.code.length==6&&tr.tournament.goalMin==2000&&tr.tournament.members.length==1);
+let[ts,tr]=await call('POST',{action:'tournament',op:'create',name:'Ali',title:'Siblings',goalMin:2000,durationDays:7},{},'4');
+assert(ts==200&&tr.tournament.code.length==6&&tr.tournament.status=='waiting'&&tr.tournament.durationDays==7&&tr.tournament.members[0].mins==0);
 const tcode=tr.tournament.code;
 let[js,jr]=await call('POST',{action:'tournament',op:'join',code:tcode,name:'Mona',log:{[d]:500}},{},'5');
-assert(js==200&&jr.tournament.members.length==2&&jr.tournament.members[0].name=='Ali'&&jr.tournament.members[0].mins==960&&jr.tournament.members[1].mins==500);
+assert(js==200&&jr.tournament.members.length==2&&jr.tournament.members[0].mins==0&&jr.tournament.members[1].mins==0);
+let[sts,str]=await call('POST',{action:'tournament',op:'start',code:tcode,name:'Ali'},{},'4');
+assert(sts==200&&str.tournament.status=='active'&&str.tournament.endsAt>str.tournament.startedAt&&str.tournament.members[0].mins==0);
 let[gs,gr]=await call('GET',null,{tour:tcode},'6');
 assert(gs==200&&gr.tournament.code==tcode&&gr.tournament.members.length==2);
 assert.equal((await call('GET',null,{tour:'XXXXXX'},'6'))[0],404);
