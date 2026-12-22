@@ -13,7 +13,7 @@ function burn(){const n=streak(S.log),lit=!!S.log[day()],k=Math.min(1.15,.7+n*.0
  for(const p of P){p.y+=p.v;p.x*=.965;p.x+=Math.sin(p.y/18+Date.now()/220)*.5;p.a-=p.d;if(p.a>0)glow(110+p.x,225-p.y,p.s*(.3+p.a*.7),`${8+p.a*38},100%,${48+p.a*14}%`,p.a*.5)}
  P=P.filter(p=>p.a>0);
  if(lit)glow(110,214,30*k,'52,100%,85%',.8);else glow(110,215,34,'20,60%,45%',.55);
- $('#flame b').textContent=n+' day'+(n==1?'':'s');setTimeout(()=>requestAnimationFrame(burn),/menu|focus/.test(document.body.className)?400:33)}
+ const _fb=$('#flame b');if(_fb){const _ar=S.uiLang==='ar';const _tx=_ar?(n===1?'يوم واحد':n===2?'يومان':n>10?n+' يومًا':n+' أيام'):(n===1?'1 day':n+' days');if(_fb.textContent!==_tx)_fb.textContent=_tx;_fb.dir=_ar?'rtl':'ltr'}setTimeout(()=>requestAnimationFrame(burn),/menu|focus/.test(document.body.className)?400:33)}
 burn();
 
 /* online account and leaderboard */

@@ -25,8 +25,8 @@
  const fixFlameText=()=>{
   const fb=$('#flame b');if(!fb)return;
   const n=streak(S.log);
-  fb.dir='auto';
-  fb.textContent=isAr()?(n===1?'يوم واحد':n===2?'يومان':n+' أيام'):(n===1?'1 day':n+' days');
+  fb.dir=isAr()?'rtl':'ltr';
+  fb.textContent=isAr()?(n===1?'يوم واحد':n===2?'يومان':n>10?n+' يومًا':n+' أيام'):(n===1?'1 day':n+' days');
  };
 
  /* =========================================================

@@ -88,6 +88,103 @@ async function room(body, ip, res) {
   return res.json({ room: publicRoom(await readRoom(code)) });
 }
 
+
+const TOUR_TTL = 86400 * 180;
+const genTourCode = () => {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let out = '';
+  const bytes = crypto.randomBytes(6);
+  for (let i = 0; i < 6; i++) out += chars[bytes[i] % chars.length];
+  return out;
+};
+const sumFrom = (log, startDate) => Object.entries(log && typeof log === 'object' ? log : {})
+  .filter(([d]) => !startDate || d >= startDate)
+  .reduce((s, [, m]) => s + (Math.max(0, +m) || 0), 0);
+
+async function readTour(code) {
+  const [raw, flat] = await pipeline([['GET', 'sr:tour:' + code], ['HGETALL', 'sr:tourm:' + code]]);
+  if (!raw) return null;
+  const meta = JSON.parse(raw);
+  const now = Date.now();
+  const entries = [];
+  for (let i = 0; i < (flat || []).length; i += 2) {
+    const key = flat[i], info = JSON.parse(flat[i + 1]);
+    entries.push([key, info]);
+  }
+  const userRaws = entries.length ? await pipeline(entries.map(([k]) => ['HGET', 'sr:users', k])) : [];
+  const members = entries.map(([, info], idx) => {
+    const u = userRaws[idx] ? JSON.parse(userRaws[idx]) : null;
+    const log = u && u.log ? u.log : (info.log || {});
+    const mins = Math.round(sumFrom(log, meta.allTime ? '' : meta.startDate));
+    const pct = meta.goalMin > 0 ? Math.min(100, Math.round(mins / meta.goalMin * 1000) / 10) : 0;
+    return {
+      name: (u && u.name) || info.name,
+      mins,
+      pct,
+      done: mins >= meta.goalMin,
+      live: !!(u && u.live && now - u.live < 90000),
+    };
+  }).sort((a, b) => b.mins - a.mins || a.name.localeCompare(b.name));
+  return { ...meta, now, members };
+}
+
+async function tournament(body, ip, res) {
+  const op = String(body.op || 'get');
+  const rawName = cleanName(body.name) || 'Guest';
+  const uid = rawName.toLowerCase();
+  const userLog = clean(body.log);
+
+  if (op === 'create') {
+    if (await limited('newtour:' + ip, 15, 3600)) return res.status(429).json({ error: 'أنشأت مسابقات كتير. استنى شوية.' });
+    const tname = cleanName(body.title || body.tname) || 'مسابقة المذاكرة';
+    const goalMin = Math.max(10, Math.min(525600, Math.round(+body.goalMin || 2000)));
+    const startDate = /^\d{4}-\d\d-\d\d$/.test(String(body.startDate || '')) ? String(body.startDate) : dayStr(0);
+    const allTime = !!body.allTime;
+    let code = '';
+    for (let i = 0; i < 6; i++) {
+      const tryCode = genTourCode();
+      const meta = { code: tryCode, name: tname, goalMin, startDate, allTime, host: rawName, createdAt: Date.now() };
+      const ok = await redis('SET', 'sr:tour:' + tryCode, JSON.stringify(meta), 'EX', TOUR_TTL, 'NX');
+      if (ok) { code = tryCode; break; }
+    }
+    if (!code) return res.status(500).json({ error: 'تعذّر توليد كود المسابقة، جرّب تاني.' });
+    await pipeline([
+      ['HSET', 'sr:tourm:' + code, uid, JSON.stringify({ name: rawName, log: userLog, joinedAt: Date.now() })],
+      ['EXPIRE', 'sr:tourm:' + code, TOUR_TTL],
+    ]);
+    return res.json({ tournament: await readTour(code) });
+  }
+
+  const code = cleanCode(body.code);
+  if (code.length < 2) return res.status(400).json({ error: 'كود المسابقة غير صحيح.' });
+
+  if (op === 'get') {
+    const t = await readTour(code);
+    if (!t) return res.status(404).json({ error: 'مفيش مسابقة بالكود ده.' });
+    return res.json({ tournament: t });
+  }
+
+  if (op === 'leave') {
+    await redis('HDEL', 'sr:tourm:' + code, uid);
+    return res.json({ tournament: await readTour(code) });
+  }
+
+  if (op === 'join') {
+    const t = await readTour(code);
+    if (!t) return res.status(404).json({ error: 'مفيش مسابقة بالكود ده.' });
+    const exists = await redis('HGET', 'sr:tourm:' + code, uid);
+    if (!exists && (t.members || []).length >= MAX_MEMBERS) return res.status(403).json({ error: 'المسابقة مليانة.' });
+    await pipeline([
+      ['HSET', 'sr:tourm:' + code, uid, JSON.stringify({ name: rawName, log: userLog, joinedAt: Date.now() })],
+      ['EXPIRE', 'sr:tourm:' + code, TOUR_TTL],
+      ['EXPIRE', 'sr:tour:' + code, TOUR_TTL],
+    ]);
+    return res.json({ tournament: await readTour(code) });
+  }
+
+  return res.status(400).json({ error: 'عملية مسابقة غير معروفة.' });
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   try {
@@ -99,6 +196,8 @@ module.exports = async (req, res) => {
     if (await limited(ip, 240, 60)) return res.status(429).json({ error: 'طلبات كتير. استنى دقيقة وجرّب تاني.' });
 
     if (req.method === 'GET') {
+      const tcode = cleanCode(req.query && req.query.tour);
+      if (tcode) { const t = await readTour(tcode); return t ? res.json({ tournament: t }) : res.status(404).json({ error: 'مفيش مسابقة بالكود ده.' }); }
       const code = cleanCode(req.query && req.query.room);
       if (code) return res.json({ room: publicRoom(await readRoom(code)) });
       const users = (await redis('HVALS', 'sr:users')).map(v => { const { name, log, live } = JSON.parse(v); return { name, log, live }; });
@@ -112,6 +211,7 @@ module.exports = async (req, res) => {
     if (typeof body !== 'object' || JSON.stringify(body).length > MAX_BODY) return res.status(413).json({ error: 'البيانات كبيرة أوي.' });
 
     if (body.action === 'room') return await room(body, ip, res);
+    if (body.action === 'tournament') return await tournament(body, ip, res);
 
     const n = cleanName(body.name);
     if (n.length < 2 || n.includes('#')) return res.status(400).json({ error: 'الاسم من 2 لـ 20 حرف ومن غير #.' });

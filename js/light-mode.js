@@ -175,7 +175,7 @@
   const sumEl=$('#sum');
   if(sumEl){const m=S.log[day()]||0,n=streak(S.log);sumEl.textContent=isAr?`النهارده: ${m} من ${S.goal} دقيقة · الاستمرارية: ${n} ${n===1?'يوم':'أيام'}`:`Today: ${m} of ${S.goal} minutes. Streak: ${n} day${n==1?'':'s'}.`}
   const flB=$('#flame b');
-  if(flB){const n=streak(S.log);flB.textContent=isAr?`${n} ${n===1?'يوم':'أيام'}`:`${n} day${n==1?'':'s'}`}
+  if(flB){const n=streak(S.log);flB.dir=isAr?'rtl':'ltr';flB.textContent=isAr?(n===1?'يوم واحد':n===2?'يومان':n>10?n+' يومًا':n+' أيام'):(n===1?'1 day':n+' days')}
   const vgl=$('#vgl');
   if(vgl){const m=+S.log[day()]||0,g=Math.max(1,+S.goal||120);vgl.innerHTML=isAr?`${m}/${g}<br>دقيقة`:`${m}/${g}<br>min`}
   const v3L=document.querySelector('#v3rail .v3-mini small');
