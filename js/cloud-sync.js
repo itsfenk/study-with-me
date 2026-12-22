@@ -181,13 +181,17 @@
   stkHeroVal.textContent=isAr()?`🔥 ${n} ${n===1?'يوم':'أيام'}`:`🔥 ${n} day${n===1?'':'s'}`;
  };
 
- /* 6. Debounced AUTO cloud sync (includes last 100 sessions!) + auto-pull once on load */
+ /* 6. Debounced AUTO cloud sync (includes the last 500 sessions) + auto-pull once on load */
  let autoSyncT=null,pulled=false;
  const pullCloud=async()=>{
   const j=await api({...S.online,log:S.log,pull:true});
   if(j.state&&j.stateAt>(S._lastPull||0)){
    for(const k of ['tasks','park','revs','subGoals','plan'])if(j.state[k])S[k]=j.state[k];
-   if(Array.isArray(j.state.sessions)&&j.state.sessions.length>(S.sessions||[]).length)S.sessions=j.state.sessions;
+   if(Array.isArray(j.state.sessions)){
+    /* v9.11: merge by timestamp instead of replace-by-length so history is never dropped */
+    const seen=new Set((S.sessions||[]).map(s=>s&&s.t));
+    S.sessions=(S.sessions||[]).concat(j.state.sessions.filter(s=>s&&typeof s==='object'&&!seen.has(s.t))).sort((a,b)=>((a&&a.t)||0)-((b&&b.t)||0)).slice(-500);
+   }
    S._lastPull=j.stateAt;
   }
   for(const d in j.log)S.log[d]=Math.max(S.log[d]||0,j.log[d]);
@@ -200,7 +204,7 @@
   theme:S.theme,treeStyle:S.treeStyle,mode:S.mode,ui:S.ui,uiLang:S.uiLang,keys:S.keys,
   resources:S.resources,breakLinks:S.breakLinks,rewards:S.rewards,
   wirdUrl:S.wirdUrl,breakLog:(S.breakLog||[]).slice(0,40),trophies:S.trophies,
-  sessions:(S.sessions||[]).slice(-100)
+  sessions:(S.sessions||[]).slice(-500)
  });
  after('save',()=>{
   if(!S.online)return;

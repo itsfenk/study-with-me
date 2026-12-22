@@ -22,7 +22,7 @@
    featPlan:document.getElementById('examPlanCard'),
    featRooms:document.querySelector('.room-box')
   };
-  Object.entries(map).forEach(([k,el])=>{if(el)el.hidden=!val});
+  Object.entries(map).forEach(([k,node])=>{if(node)node.hidden=!val});
   document.querySelectorAll('.tk-est,.tk-plus').forEach(x=>x.hidden=!val);
   const tfEstIn=document.querySelector('#tf input[type=number]');if(tfEstIn)tfEstIn.hidden=!val;
   if(board.classList.contains('on'))rank();

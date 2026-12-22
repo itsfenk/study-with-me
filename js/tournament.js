@@ -119,7 +119,11 @@
    const durTxt=tourData.durationDays>0
     ?(isAr()?`المدة: ${tourData.durationDays} يوم`:`Duration: ${tourData.durationDays} days`)
     :(isAr()?'بدون حد زمني':'No time limit');
-   info.innerHTML=`<b>${tourData.name}</b> · ${isAr()?'الهدف':'Goal'}: ${convText(tourData.goalMin)} · ${durTxt}`;
+   /* v9.11: tournament name is user data — render as text, never as HTML */
+   el('b',info,tourData.name);
+   info.append(' · '+(isAr()?'الهدف':'Goal')+': ');
+   info.insertAdjacentHTML('beforeend',convText(tourData.goalMin));
+   info.append(' · '+durTxt);
 
    // Display unit switcher (min / hr / day)
    const uRow=el('div',box);uRow.className='tour-units';

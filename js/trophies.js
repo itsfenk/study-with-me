@@ -31,7 +31,7 @@
   const subGoalsCount=Object.keys(S.subGoals||{}).length;
   const subjects=new Set(sessions.map(s=>String(s.s||'').trim()).filter(Boolean)).size;
   const maxSessMin=Math.max(0,...sessions.map(s=>+s.m||0));
-  const fiveStarCount=sessions.filter(s=>+s.rate===5).length;
+  const fiveStarCount=sessions.filter(s=>+s.focus===5).length;
   const cleanSessions=sessions.filter(s=>!s.w).length;
   const last5Clean=sessions.length>=5&&sessions.slice(-5).every(s=>!s.w)?1:0;
   const last10Clean=sessions.length>=10&&sessions.slice(-10).every(s=>!s.w)?1:0;
@@ -140,7 +140,7 @@
 
  let toastEl=null,toastT=null;
  function showToast(def){
-  if(!toastEl){toastEl=el('div',document.body);toastEl.id='trToast'}
+  if(!toastEl){toastEl=el('div',document.body);toastEl.id='trToast';toastEl.setAttribute('role','status');toastEl.setAttribute('aria-live','polite')}
   toastEl.dir=isAr()?'rtl':'ltr';
   toastEl.textContent=`${def.ico} ${isAr()?'مبروك! فتحت شارة: ':'Unlocked trophy: '}${isAr()?def.ar:def.en} (+${TIER_XP[def.tier]} XP)`;
   toastEl.classList.add('show');

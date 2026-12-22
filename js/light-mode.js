@@ -153,7 +153,7 @@
   });
   const goalRow=$('#goal')?.parentNode;
   if(goalRow){const tx=[...goalRow.childNodes].find(n=>n.nodeType===3);if(tx)tx.textContent=isAr?'الهدف اليومي (دقائق) ':'Daily goal (minutes) '}
-  const examName=document.querySelector('input[placeholder="Exam name"],input[placeholder="اسم الامتحان"]');
+  const examName=document.querySelector('input[data-i18n-ph="examName"]');
   if(examName)examName.placeholder=isAr?'اسم الامتحان':'Exam name';
   const streakB=[...st.querySelectorAll('b')].find(b=>/Missed time|فاتك وقت/.test(b.textContent));
   if(streakB)streakB.textContent=isAr?'فاتك وقت؟ ضيفه:':'Missed time? Add it:';

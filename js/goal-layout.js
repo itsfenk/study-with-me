@@ -1,4 +1,4 @@
-const vg=()=>{const m=+S.log[day()]||0,g=Math.max(1,+S.goal||120),p=Math.min(100,Math.round(m/g*100));$('#vgf').style.height=p+'%';$('#vgp').textContent=p+'%';$('#vgl').innerHTML=m+'/'+g+'<br>min'};
+const vg=()=>{const m=+S.log[day()]||0,g=Math.max(1,+S.goal||120),p=Math.min(100,Math.round(m/g*100));$('#vgf').style.height=p+'%';$('#vgp').textContent=p+'%';$('#vgl').innerHTML=m+'/'+g+'<br>min';const vgw=$('#vgoal');if(vgw)vgw.setAttribute('aria-label',S.uiLang==='ar'?'اليوم: '+m+' من '+g+' دقيقة':'Today: '+m+' of '+g+' minutes')};
 after('stats',()=>vg());vg();
 /* page layouts */
 const ts=document.querySelector('section[data-n=Tasks]'),two=el('div',ts);two.className='two';

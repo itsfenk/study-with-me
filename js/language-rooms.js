@@ -333,7 +333,7 @@
    if(!S.online)return alert(isAr()?'سجّل دخولك في الليدر بورد الأول عشان المزامنة تشتغل.':'Join the Leaderboard first to enable cloud sync.');
    fBtn.disabled=true;
    try{
-    const payload={tasks:S.tasks,park:S.park,revs:S.revs,sub:S.sub,subGoals:S.subGoals,plan:S.plan,plans:S.plans,exam:S.exam,exams:S.exams,calTiers:S.calTiers,goal:S.goal,tech:S.tech,theme:S.theme,mode:S.mode,ui:S.ui,uiLang:S.uiLang,keys:S.keys,sessions:(S.sessions||[]).slice(-100)};
+    const payload={tasks:S.tasks,park:S.park,revs:S.revs,sub:S.sub,subGoals:S.subGoals,plan:S.plan,plans:S.plans,exam:S.exam,exams:S.exams,calTiers:S.calTiers,goal:S.goal,tech:S.tech,theme:S.theme,mode:S.mode,ui:S.ui,uiLang:S.uiLang,keys:S.keys,sessions:(S.sessions||[]).slice(-500)};
     const j=await api({...S.online,log:S.log,live:run&&!brk,state:payload});
     for(const d in j.log)S.log[d]=Math.max(S.log[d]||0,j.log[d]);
     save();

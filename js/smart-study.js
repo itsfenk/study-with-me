@@ -113,7 +113,7 @@
   // Coffee / break SVG icon swap on pop & v3rail
   const cupSvg='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 0 1 0 8h-1M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8zM6 2v3M10 2v3M14 2v3"/></svg>';
   document.querySelectorAll('#pop button[data-n="Rest"] svg, #v3rail button[data-n="Rest"] svg').forEach(sv=>{
-   if(!sv.dataset.sb){sv.outerHTML=cupSvg;const ns=sv.parentNode?.querySelector('svg');if(ns)ns.dataset.sb='1'}
+   if(!sv.dataset.sb){const par=sv.parentNode;sv.outerHTML=cupSvg;const ns=par&&par.querySelector('svg');if(ns)ns.dataset.sb='1'}
   });
  };
 

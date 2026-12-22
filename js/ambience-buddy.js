@@ -1,5 +1,5 @@
 /* ambient fireflies and a burst when a session ends */
-const fx=$('#fx');for(let i=0;i<14;i++){const f=el('i',fx);f.className='ff';f.style.cssText=`left:${Math.random()*100}%;--dx:${Math.random()*120-60}px;animation-duration:${14+Math.random()*14}s;animation-delay:${-Math.random()*20}s`}
+const fx=$('#fx');fx.setAttribute('aria-hidden','true');for(let i=0;i<14;i++){const f=el('i',fx);f.className='ff';f.style.cssText=`left:${Math.random()*100}%;--dx:${Math.random()*120-60}px;animation-duration:${14+Math.random()*14}s;animation-delay:${-Math.random()*20}s`}
 function burst(){for(let i=0;i<28;i++){const p=el('i',fx),a=Math.random()*6.28,d=120+Math.random()*200;p.className='cf';p.style.cssText=`--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d-90}px;--c:${['var(--lamp)','#fff','#ff8f6b','#8cc657'][i%4]}`;setTimeout(()=>p.remove(),1400)}}
 after('chime',()=>{if(!brk)burst()});
 setInterval(()=>document.body.classList.toggle('running',run&&!brk),500);

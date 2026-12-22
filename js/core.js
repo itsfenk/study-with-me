@@ -1,7 +1,36 @@
 const $=s=>document.querySelector(s),el=(t,p,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;p&&p.append(e);return e};
 let S={tasks:[],park:[],revs:[],log:{},goal:120,tech:0,cf:40,cb:8,scene:0};
-try{Object.assign(S,JSON.parse(localStorage.studyroom||'{}'))}catch(e){}
-const writeState=()=>{try{localStorage.studyroom=JSON.stringify(S)}catch(e){}};
+try{const j=JSON.parse(localStorage.studyroom||'{}');for(const k of ['__proto__','constructor','prototype'])delete j[k];Object.assign(S,j)}catch(e){}
+/* v9.11: normalize loaded/imported state so a corrupt backup can never break boot */
+function normalizeState(){try{
+ const arr=(k,ok)=>{if(!Array.isArray(S[k]))S[k]=[];else S[k]=S[k].filter(ok)};
+ arr('tasks',x=>x&&typeof x==='object');arr('park',x=>typeof x==='string'||typeof x==='number');
+ arr('revs',x=>x&&typeof x==='object');arr('sessions',x=>x&&typeof x==='object');
+ arr('resources',x=>x&&typeof x==='object');arr('breakLinks',x=>x&&typeof x==='object');
+ arr('rewards',x=>typeof x==='string');
+ if(S.sessions.length>1500)S.sessions=S.sessions.slice(-1500);
+ const obj=k=>{if(!S[k]||typeof S[k]!='object'||Array.isArray(S[k]))S[k]={};for(const d in S[k])if(typeof S[k][d]=='object')delete S[k][d]};
+ obj('log');obj('sub');obj('subGoals');obj('trees');
+ const num=(k,d,lo,hi)=>{if(typeof S[k]!='number'||!(S[k]>=lo&&S[k]<=hi))S[k]=d};
+ num('goal',120,1,2000);num('tech',0,0,5);
+ if(typeof S.name!='string'||!S.name)S.name='Me';
+ if(S.uiLang!=='ar'&&S.uiLang!=='en')S.uiLang='en';
+ if(typeof S.cur!='string'||!S.cur)S.cur='General';
+ if(!S.keys||typeof S.keys!='object'||Array.isArray(S.keys))S.keys={};
+ const opt=(k,lo,hi,d)=>{if(S[k]!==undefined&&!(+S[k]>=lo&&+S[k]<=hi))S[k]=d};
+ opt('cf',1,600,40);opt('cb',1,120,8);opt('cl',1,600,45);opt('cn',2,10,4);
+}catch(e){}}
+normalizeState();
+let saveWarned=false;
+const writeState=()=>{try{localStorage.studyroom=JSON.stringify(S)}catch(e){
+ /* v9.11: storage full — drop non-critical caches, retry once, then warn exactly once */
+ try{localStorage.removeItem('sr_timer')}catch(_){}
+ try{localStorage.removeItem('sr_profiles')}catch(_){}
+ try{localStorage.studyroom=JSON.stringify(S);return}catch(e2){
+  console.error('Study Room: could not persist state',e2);
+  if(!saveWarned){saveWarned=true;alert(S.uiLang==='ar'?'تحذير: مساحة التخزين ممتلئة، فتعذّر حفظ تقدمك. صدّر نسخة احتياطية من الإعدادات ثم أعد تحميل الصفحة.':'Warning: local storage is full, so your progress could not be saved. Export a backup from Settings, then reload the page.')}
+ }
+}};
 function save(){return runHooks('save',writeState)}
 function setup(...a){return runHooks('setup',setupBase,...a)}
 function draw(...a){return runHooks('draw',drawBase,...a)}
@@ -18,7 +47,7 @@ const flow=()=>S.tech==4&&!brk, mins=()=>S.tech==5?[S.cf,S.cb,S.cl||S.cb*3]:T[S.
 const elapsed=()=>used+(run?(Date.now()-t0)/1000:0);
 function setupBase(b,secs){brk=b;run=false;used=0;len=secs??mins()[b?1:0]*60;draw()}
 function drawBase(){const s=Math.max(0,Math.round(flow()?elapsed():len-elapsed())),t=String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
- $('#time').textContent=t;document.title=t+(brk?' break':' focus');$('#go').textContent=run?'Pause':'Start';
+ $('#time').textContent=t;document.title=t+(brk?(S.uiLang==='ar'?' استراحة':' break'):(S.uiLang==='ar'?' تركيز':' focus'));$('#go').textContent=run?'Pause':'Start';
  $('#phase').textContent=brk?'Break: stand up, drink water, then say aloud what you just learned.':'Focus, round '+(rounds+1);
  $('#custom').style.display=S.tech==5?'flex':'none';$('#tip').textContent=T[S.tech][4]}
 function toggle(){ac();if(run){used=elapsed();run=false}else{t0=Date.now();run=true}draw()}
@@ -89,6 +118,6 @@ $('#go').onclick=toggle;$('#skip').onclick=end;$('#reset').onclick=()=>setup(brk
 const zen=()=>document.body.classList.toggle('zen'),full=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
 $('#zen').onclick=zen;$('#full').onclick=full;
 onkeydown=e=>{if(e.target.matches('input,select,textarea,button')||document.querySelector('dialog[open]'))return;const K=S.keys||{toggle:'Space',focus:'KeyX',zen:'KeyZ',full:'KeyF'};if(e.code===K.toggle){e.preventDefault();toggle()}else if(e.code===K.zen){e.preventDefault();zen()}else if(e.code===K.full){e.preventDefault();full()}};
-$('#exp').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({...S,online:undefined})]));a.download='study-room-backup.json';a.click()};
-$('#imp').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!j||typeof j!='object'||Array.isArray(j))throw 0;delete j.online;Object.assign(S,j);save();location.reload()}catch(x){alert('That file is not a Study Room backup.')}};
+$('#exp').onclick=()=>{const a=el('a');const u=URL.createObjectURL(new Blob([JSON.stringify({...S,online:undefined})]));a.href=u;a.download='study-room-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+$('#imp').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!j||typeof j!='object'||Array.isArray(j))throw 0;delete j.online;for(const k of ['__proto__','constructor','prototype'])delete j[k];Object.assign(S,j);normalizeState();save();location.reload()}catch(x){alert('That file is not a Study Room backup.')}};
 let rz;onresize=()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(paint)};setup(false);lists();stats();paint();

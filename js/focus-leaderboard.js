@@ -10,7 +10,7 @@ const fb=el('button',$('#go').parentNode,'Full focus');fb.onclick=focusOn;
 F.onclick=toggle;
 addEventListener('keydown',e=>{if(e.code=='Escape')focusOff();if(e.code===(S.keys?.focus||'KeyX')&&!e.target.matches('input,select,textarea')&&!document.querySelector('dialog[open]'))document.body.classList.contains('focus')?focusOff():focusOn()});
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)focusOff()});
-onmousemove=()=>{document.body.classList.remove('idle');clearTimeout(idle);idle=setTimeout(()=>document.body.classList.add('idle'),2000)};
+let mmT=0;onmousemove=()=>{const now=Date.now();if(now-mmT<250)return;mmT=now;document.body.classList.remove('idle');clearTimeout(idle);idle=setTimeout(()=>document.body.classList.add('idle'),2000)};
 
 /* leaderboard */
 const sec=name=>{const s=el('section',$('#side'));s.dataset.n=name;el('button',$('#tabs'),name);return s};

@@ -154,7 +154,9 @@
  function renderFeatToggles(){
   const L=tr();
   featH3.textContent=L.cards.Features;
-  featBody.textContent='';
+  /* v9.11: remove only the rows this function owns, so rows added by
+     feature-toggles.js survive language switches instead of flickering away */
+  featBody.querySelectorAll('[data-ps-feat]').forEach(x=>x.remove());
   [
    ['featCal',L.featCal,L.featCalD],
    ['featTl',L.featTl,L.featTlD],
@@ -162,7 +164,7 @@
    ['featSubGoals',L.featSubGoals,L.featSubGoalsD],
    ['featLbFilters',L.featLbFilters,L.featLbFiltersD]
   ].forEach(([key,title,desc])=>{
-   const r=el('div',featBody);r.className='sw-row';
+   const r=el('div',featBody);r.className='sw-row';r.dataset.psFeat='1';
    const meta=el('div',r);meta.className='sw-meta';
    el('b',meta,title);el('small',meta,desc);
    const lbl=el('label',r);lbl.className='sw-tgl';
