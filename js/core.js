@@ -47,7 +47,7 @@ const flow=()=>S.tech==4&&!brk, mins=()=>S.tech==5?[S.cf,S.cb,S.cl||S.cb*3]:T[S.
 const elapsed=()=>used+(run?(Date.now()-t0)/1000:0);
 function setupBase(b,secs){brk=b;run=false;used=0;len=secs??mins()[b?1:0]*60;draw()}
 function drawBase(){const s=Math.max(0,Math.round(flow()?elapsed():len-elapsed())),t=String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
- $('#time').textContent=t;document.title=t+(brk?(S.uiLang==='ar'?' استراحة':' break'):(S.uiLang==='ar'?' تركيز':' focus'));$('#go').textContent=run?'Pause':'Start';
+ if($('#time').dataset.last!==t){$('#time').dataset.last=t;$('#time').textContent=t;}document.title=t+(brk?(S.uiLang==='ar'?' استراحة':' break'):(S.uiLang==='ar'?' تركيز':' focus'));$('#go').textContent=run?'Pause':'Start';
  $('#phase').textContent=brk?'Break: stand up, drink water, then say aloud what you just learned.':'Focus, round '+(rounds+1);
  $('#custom').style.display=S.tech==5?'flex':'none';$('#tip').textContent=T[S.tech][4]}
 function toggle(){ac();if(run){used=elapsed();run=false}else{t0=Date.now();run=true}draw()}
@@ -100,9 +100,78 @@ function statsBase(){const m=S.log[day()]||0;let k=m?0:-1,n=0;while(S.log[day(k)
 /* wiring */
 document.querySelectorAll('section').forEach((s,i)=>{const b=el('button',$('#tabs'),s.dataset.n);b.onclick=()=>{document.querySelectorAll('section,#tabs button').forEach(e=>e.classList.remove('on'));s.classList.add('on');b.classList.add('on')};if(!i)b.click()});
 T.forEach((t,i)=>el('option',$('#tech'),t[0]).value=i);$('#tech').value=S.tech;
-$('#tech').onchange=e=>{S.tech=+e.target.value;save();setup(false)};
-for(const k of ['cf','cb','goal']){$('#'+k).value=S[k];$('#'+k).onchange=e=>{S[k]=Math.max(1,+e.target.value||S[k]);save();stats();if(k!='goal')setup(false)}}
-$('#go').onclick=toggle;$('#skip').onclick=end;$('#reset').onclick=()=>setup(brk,len);
+window.srToast=function(msg){
+ let t=document.getElementById('sr-toast');
+ if(!t){t=document.createElement('div');t.id='sr-toast';t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:999;padding:10px 18px;border-radius:99px;background:var(--panel,#181c26);color:var(--ink,#f7f5f2);border:1px solid var(--lamp,#ffb866);box-shadow:0 8px 28px #0006;font-size:13px;font-weight:600;max-width:90vw;text-align:center;pointer-events:none;transition:opacity .2s';document.body.append(t);}
+ t.textContent=msg;t.style.opacity='1';clearTimeout(t._tm);t._tm=setTimeout(()=>{t.style.opacity='0'},3200);
+};
+const _isAr=()=>S.uiLang==='ar';
+const _hasProgress=()=>run||elapsed()>0;
+$('#tech').onchange=e=>{
+ S.tech=+e.target.value;save();
+ if(!_hasProgress())setup(false);
+ else srToast(_isAr()?'✓ اتحفظ النظام — هيطبق من الجولة الجاية بدون ما يقطع جلستك الحالية':'✓ Technique saved — applies next round without resetting');
+};
+for(const k of ['cf','cb','goal']){
+ $('#'+k).value=S[k];
+ $('#'+k).onchange=e=>{
+  S[k]=Math.max(1,+e.target.value||S[k]);save();stats();
+  if(k!=='goal'){
+   if(!_hasProgress())setup(false);
+   else srToast(_isAr()?'✓ اتحفظ الوقت — هيطبق من الجولة الجاية بدون ما يعمل ريسيت':'✓ Duration saved — applies next round without resetting');
+  }
+ };
+}
+$('#go').onclick=toggle;
+window.srConfirm=function({icon='⏳',title='',msg='',okText='',cancelText=''}={}){
+ const ar=_isAr();
+ return new Promise(resolve=>{
+  const dlg=document.createElement('dialog');
+  dlg.className='sr-modal';
+  dlg.dir=ar?'rtl':'ltr';
+  const ico=document.createElement('div');ico.className='sr-m-ico';ico.textContent=icon;
+  const h=document.createElement('h3');h.className='sr-m-title';h.textContent=title||(ar?'تأكيد':'Confirm');
+  const p=document.createElement('p');p.className='sr-m-msg';p.textContent=msg;
+  const acts=document.createElement('div');acts.className='sr-m-acts';
+  const no=document.createElement('button');no.type='button';no.textContent=cancelText||(ar?'تراجع':'Cancel');
+  const yes=document.createElement('button');yes.type='button';yes.className='sr-m-ok';yes.textContent=okText||(ar?'تأكيد':'Confirm');
+  acts.append(no,yes);dlg.append(ico,h,p,acts);document.body.append(dlg);
+  let settled=false;
+  const done=v=>{if(settled)return;settled=true;try{dlg.close()}catch{}dlg.remove();resolve(v)};
+  no.onclick=()=>done(false);
+  yes.onclick=()=>done(true);
+  dlg.addEventListener('cancel',e=>{e.preventDefault();done(false)});
+  dlg.addEventListener('click',e=>{if(e.target===dlg)done(false)});
+  dlg.showModal();
+  yes.focus();
+ });
+};
+$('#skip').onclick=async()=>{
+ if(!brk&&(run||elapsed()>=60)){
+  const ok=await srConfirm({
+   icon:'⏹️',
+   title:_isAr()?'إنهاء الجولة الحالية؟':'End this round?',
+   msg:_isAr()?'أنت وسط جلسة تركيز دلوقتي — متأكد إنك عايز تنهي الجولة؟':'You are in the middle of a focus session — end this phase now?',
+   okText:_isAr()?'آه، أنهيها':'End phase',
+   cancelText:_isAr()?'كمّل مذاكرة':'Keep going'
+  });
+  if(!ok)return;
+ }
+ end();
+};
+$('#reset').onclick=async()=>{
+ if(run||elapsed()>=60){
+  const ok=await srConfirm({
+   icon:'🔄',
+   title:_isAr()?'إعادة التايمر من الأول؟':'Reset the timer?',
+   msg:_isAr()?'الوقت اللي فات من الجولة الحالية هيتشال ومش هيتحسب ضمن جلستك.':'Progress in the current round will be cleared.',
+   okText:_isAr()?'آه، اعمل ريسيت':'Reset',
+   cancelText:_isAr()?'لا، خليها شغالة':'Keep going'
+  });
+  if(!ok)return;
+ }
+ setup(brk,len);
+};
 const zen=()=>document.body.classList.toggle('zen'),full=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
 $('#zen').onclick=zen;$('#full').onclick=full;
 onkeydown=e=>{if(e.target.matches('input,select,textarea,button')||document.querySelector('dialog[open]'))return;const K=S.keys||{toggle:'Space',focus:'KeyX',zen:'KeyZ',full:'KeyF'};if(e.code===K.toggle){e.preventDefault();toggle()}else if(e.code===K.zen){e.preventDefault();zen()}else if(e.code===K.full){e.preventDefault();full()}};

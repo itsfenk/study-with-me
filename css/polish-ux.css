@@ -74,3 +74,31 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover{opacity:1;background
 #pop button.cur svg{color:var(--lamp)!important}
 html[data-mode="light"] #pop button.cur{color:#0f172a!important;background:#e2e8f0!important}
 html[data-mode="light"] body[data-ui="v3"] #v3rail button.cur{color:#ffffff!important}
+
+/* Sleek theme-aware confirmation modal (replaces native browser "This page says" confirm) */
+dialog.sr-modal{
+ border:1px solid var(--line);border-radius:20px;padding:22px 22px 18px;
+ background:var(--panel);color:var(--ink);
+ max-width:min(410px,92vw);width:100%;
+ box-shadow:0 24px 64px #00000066,0 0 0 1px #ffffff08 inset;
+ animation:srModalIn .16s ease-out;
+}
+dialog.sr-modal::backdrop{background:#00000078;backdrop-filter:blur(6px)}
+@keyframes srModalIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+.sr-m-ico{
+ width:44px;height:44px;border-radius:14px;display:grid;place-items:center;
+ font-size:22px;margin-bottom:12px;
+ background:var(--soft);border:1px solid var(--line);
+}
+.sr-m-title{margin:0 0 6px;font-size:17px;font-weight:700;color:var(--ink);line-height:1.35}
+.sr-m-msg{margin:0 0 18px;font-size:13.5px;color:var(--mute);line-height:1.6}
+.sr-m-acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.sr-m-acts button{padding:9px 18px;border-radius:12px;font-size:13px;font-weight:600;border:1px solid var(--line);background:var(--soft);color:var(--ink)}
+.sr-m-acts button.sr-m-ok{background:var(--lamp);border-color:var(--lamp);color:#1d1408;box-shadow:0 4px 14px var(--glow)}
+.sr-m-acts button:hover{filter:brightness(1.08)}
+html[data-mode="light"] dialog.sr-modal{background:#ffffff;border-color:#cbd5e1;color:#0f172a;box-shadow:0 24px 64px #0f172a33}
+html[data-mode="light"] dialog.sr-modal::backdrop{background:#0f172a55}
+html[data-mode="light"] .sr-m-title{color:#0f172a}
+html[data-mode="light"] .sr-m-msg{color:#475569}
+html[data-mode="light"] .sr-m-acts button{background:#f1f5f9;border-color:#cbd5e1;color:#0f172a}
+html[data-mode="light"] .sr-m-acts button.sr-m-ok{background:var(--lamp);border-color:var(--lamp);color:#1d1408}

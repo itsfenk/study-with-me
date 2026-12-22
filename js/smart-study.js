@@ -152,7 +152,22 @@
   el('small',bl,isAr()?`النهارده: ${todaySess} جلسات · ${todayMin} دقيقة مذاكرة`:`Today: ${todaySess} sessions · ${todayMin} min studied`);
   const goBrk=el('button',ban,brk?(isAr()?'رجوع للتركيز':'Back to Focus'):(isAr()?'ابدأ راحة الآن':'Start Break'));
   goBrk.type='button';
-  goBrk.onclick=()=>{if(!brk)setup(true);closePage()};
+  goBrk.onclick=async()=>{
+   if(!brk){
+    if(run||elapsed()>=60){
+     const ok=await srConfirm({
+      icon:'☕',
+      title:isAr()?'تبدأ راحة دلوقتي؟':'Start a break now?',
+      msg:isAr()?'أنت وسط جلسة تركيز — متأكد إنك عايز تقطعها وتبدأ الراحة؟':'You are mid-session — switch to a break right now?',
+      okText:isAr()?'آه، ابدأ راحة':'Start break',
+      cancelText:isAr()?'كمّل مذاكرة':'Keep going'
+     });
+     if(!ok)return;
+    }
+    setup(true);
+   }
+   closePage();
+  };
 
   // Interactive Study Companion + Energy Check-in
   const comp=el('div',sbWrap);comp.className='sb-companion';
@@ -217,7 +232,8 @@
     if($('#tech'))$('#tech').value=5;
     if($('#cf'))$('#cf').value=fMin;
     if($('#cb'))$('#cb').value=bMin;
-    setup(false);closePage();
+    if(!run&&elapsed()===0){setup(false);closePage();}
+    else if(typeof srToast==='function'){srToast(isAr()?`✓ اتحفظ (${fMin}/${bMin} + ${lMin}د كل ${nRnd} جلسات) — هيطبق من الجولة الجاية`:`✓ Saved (${fMin}/${bMin} + ${lMin}m every ${nRnd}) — applies next round`);}
    };
   });
 

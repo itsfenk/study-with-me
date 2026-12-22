@@ -3,11 +3,51 @@ const fx=$('#fx');fx.setAttribute('aria-hidden','true');for(let i=0;i<14;i++){co
 function burst(){for(let i=0;i<28;i++){const p=el('i',fx),a=Math.random()*6.28,d=120+Math.random()*200;p.className='cf';p.style.cssText=`--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d-90}px;--c:${['var(--lamp)','#fff','#ff8f6b','#8cc657'][i%4]}`;setTimeout(()=>p.remove(),1400)}}
 after('chime',()=>{if(!brk)burst()});
 setInterval(()=>document.body.classList.toggle('running',run&&!brk),500);
-/* flip clock */
+/* real mechanical split-flap flip clock (Fliqlo-style 4-layer 3D hinge) */
 let pm='',ps='';const tm=$('#time');
-function flip(){if(document.body.dataset.clock!='flip')return;const t=tm.textContent.trim();if(!/^\d\d:\d\d$/.test(t))return;const[m,s]=t.split(':');tm.textContent='';
- const mk=(v,p)=>{el('span',tm,v).className='flip-card'+(v!=p?' flap':'')};mk(m,pm);el('span',tm,':').className='flip-colon';mk(s,ps);pm=m;ps=s}
-new MutationObserver(()=>{if(!tm.querySelector('.flip-card'))flip()}).observe(tm,{childList:true});
+function mkFlap(cur,prev){
+ const card=document.createElement('span');
+ card.className='flip-card sf-card';
+ // Accessible single value node so $('#time').textContent stays clean "MM:SS"
+ const sr=document.createElement('span');sr.className='sf-val';sr.textContent=cur;card.append(sr);
+ const hasFlip=prev&&prev!==cur;
+ const oldV=hasFlip?prev:cur;
+ // Static halves
+ const top=document.createElement('span');top.className='sf-half sf-top';top.dataset.v=cur;
+ const bot=document.createElement('span');bot.className='sf-half sf-bot';bot.dataset.v=oldV;
+ card.append(top,bot);
+ if(hasFlip){
+  // Falling upper flap (shows OLD value, folds 0 -> -90deg around bottom hinge)
+  const ft=document.createElement('span');ft.className='sf-half sf-ft';ft.dataset.v=oldV;
+  // Unfolding lower flap (shows NEW value, unfolds 90 -> 0deg around top hinge)
+  const fb=document.createElement('span');fb.className='sf-half sf-fb';fb.dataset.v=cur;
+  card.append(ft,fb);
+  // Force clean animation start & settle static bottom to new value after fold completes
+  card.classList.add('sf-anim');
+  let done=false;const fin=()=>{if(done)return;done=true;bot.dataset.v=cur;ft.remove();fb.remove();card.classList.remove('sf-anim')};fb.addEventListener('animationend',fin,{once:true});setTimeout(fin,780);
+ }
+ return card;
+}
+function flip(){
+ if(document.body.dataset.clock!='flip')return;
+ const t=tm.textContent.trim();
+ if(!/^\d\d:\d\d$/.test(t))return;
+ const[m,s]=t.split(':');
+ const mChanged=m!==pm,sChanged=s!==ps;
+ const existing=tm.querySelectorAll('.sf-card');
+ if(existing.length===2){
+  // Update ONLY the card(s) that actually changed so the other card stays rock-solid
+  if(mChanged)existing[0].replaceWith(mkFlap(m,pm));
+  if(sChanged)existing[1].replaceWith(mkFlap(s,ps));
+ }else{
+  tm.textContent='';
+  tm.append(mkFlap(m,pm));
+  const col=document.createElement('span');col.className='flip-colon';col.textContent=':';tm.append(col);
+  tm.append(mkFlap(s,ps));
+ }
+ pm=m;ps=s;
+}
+new MutationObserver(()=>{if(!tm.querySelector('.sf-card'))flip()}).observe(tm,{childList:true});
 /* settings: look and study buddy */
 const row=(c,key,def,opts,after)=>{const r=el('div',c);r.className='opt-pills';const sync=()=>r.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(S[key]??def)==b.dataset.v));
  opts.forEach(([v,l])=>{const b=el('button',r,l);b.dataset.v=v;b.onclick=()=>{S[key]=typeof def=='number'?+v:v;save();sync();after&&after()}});sync()};
