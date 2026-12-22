@@ -1,0 +1,20 @@
+/* Ensure sky toggle is ALWAYS crisp and visible */
+#modeBtn{display:inline-flex!important;visibility:visible!important;opacity:1!important;z-index:12!important;min-width:70px;min-height:34px}
+body.focus #modeBtn,body.zen #modeBtn{display:none!important}
+body.menu:not([data-ui="v1"]):not([data-ui="v3"]) #modeBtn{display:none!important}
+#modeBtn .sky-toggle{display:block!important;visibility:visible!important;opacity:1!important}
+
+/* Polished Streak card */
+.stk-hero{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:14px;background:var(--soft);border:1px solid var(--line);margin-bottom:10px}
+.stk-hero b{font-size:22px;color:var(--lamp);font-weight:700;display:block;line-height:1.1}
+.stk-hero small{font-size:11.5px;color:var(--mute)}
+.stk-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+.stk-row input[type=date]{flex:1;min-width:130px}
+.stk-row input[type=number]{width:92px}
+
+/* Session log check-in badges */
+.slog-ci{display:inline-flex;align-items:center;gap:4px;font-size:11px;margin-top:2px;color:var(--mute)}
+.slog-ci .ci-stars{color:#facc15;letter-spacing:.5px}
+.slog-ci .ci-yes{color:#4ade80;font-weight:600}
+.slog-ci .ci-part{color:#facc15;font-weight:600}
+.slog-ci .ci-no{color:#fb7185;font-weight:600}

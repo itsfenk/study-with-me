@@ -1,0 +1,5 @@
+.feat-master{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.feat-master button{flex:1;min-width:140px;padding:9px 12px;border-radius:12px;font-size:12.5px;font-weight:600}
+.feat-master button.off-all{background:#fb718522;border-color:#fb718555;color:#fb7185}
+.feat-master button.on-all{background:var(--lamp);border-color:var(--lamp);color:#1d1408}
+html[data-mode="light"] .feat-master button.on-all{color:#fff}

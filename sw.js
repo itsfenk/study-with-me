@@ -1,7 +1,38 @@
 /* Study Room service worker: precached app shell for offline use,
    network-first everywhere else so deploys go live immediately, fonts cache-first. */
-const VER = 'sr-v15';
-const SHELL = ['/', '/manifest.webmanifest', '/icon.svg'];
+const VER = 'sr-v17';
+const SHELL = ['/', '/manifest.webmanifest', '/icon.svg', '/js/hooks.js',
+  '/js/core.js',
+  '/js/focus-leaderboard.js',
+  '/js/menu-account.js',
+  '/js/timer-persistence.js',
+  '/js/missed-time.js',
+  '/js/subjects-garden.js',
+  '/js/themes.js',
+  '/js/navigation.js',
+  '/js/ambience-buddy.js',
+  '/js/goal-layout.js',
+  '/js/classic-layout.js',
+  '/js/progress-studio.js',
+  '/js/light-mode.js',
+  '/js/language-rooms.js',
+  '/js/cloud-sync.js',
+  '/js/review.js',
+  '/js/subject-goals.js',
+  '/js/feature-toggles.js',
+  '/css/base.css',
+  '/css/themes.css',
+  '/css/navigation.css',
+  '/css/pages.css',
+  '/css/layout.css',
+  '/css/effects.css',
+  '/css/classic.css',
+  '/css/studio.css',
+  '/css/light-mode.css',
+  '/css/features.css',
+  '/css/mode-toggle.css',
+  '/css/review.css',
+  '/css/toggles.css'];
 const FONTS = ['https://fonts.googleapis.com', 'https://fonts.gstatic.com'];
 
 self.addEventListener('install', e => {

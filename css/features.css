@@ -1,0 +1,130 @@
+/* =========================================================
+   1. GORGEOUS ANIMATED DAY/NIGHT SKY PILL TOGGLE (image_e24634.png)
+   ========================================================= */
+#modeBtn{
+ padding:0!important;border:0!important;background:none!important;
+ box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ cursor:pointer;display:inline-flex;align-items:center;
+}
+#modeBtn small{display:none!important}
+.sky-toggle{
+ position:relative;width:70px;height:34px;flex:none;border-radius:99px;overflow:hidden;display:block!important;
+ background:linear-gradient(135deg,#38bdf8,#0ea5e9 55%,#0284c7);
+ border:1.5px solid #ffffff66;
+ box-shadow:inset 0 2px 6px #00000028,0 4px 12px #0ea5e940;
+ transition:background .35s ease,box-shadow .35s ease,border-color .35s ease;
+ display:block;
+}
+.sky-sun{
+ position:absolute;top:4px;left:4px;width:21px;height:21px;border-radius:50%;
+ background:radial-gradient(circle at 35% 35%,#fef08a,#facc15 65%,#f59e0b);
+ box-shadow:0 0 10px #fde047aa,0 0 2px #fff;
+ transition:transform .38s cubic-bezier(.34,1.35,.64,1),background .35s,box-shadow .35s;
+}
+.sky-sun::before,.sky-sun::after{
+ content:"";position:absolute;border-radius:50%;background:#cbd5e1;opacity:0;transition:opacity .3s;
+}
+.sky-sun::before{width:6px;height:6px;top:4px;left:5px}
+.sky-sun::after{width:4px;height:4px;top:12px;left:11px}
+.sky-cloud{
+ position:absolute;background:#f8fafc;border-radius:99px;
+ box-shadow:6px -3px 0 1px #e2e8f0,11px 0 0 -1px #fff;
+ transition:transform .35s ease,opacity .3s ease;
+}
+.sky-cloud.c1{width:14px;height:6px;top:8px;right:12px;opacity:.92}
+.sky-cloud.c2{width:11px;height:5px;top:19px;right:21px;opacity:.85}
+.sky-star{
+ position:absolute;width:2.5px;height:2.5px;border-radius:50%;background:#fff;
+ box-shadow:0 0 4px #fff;opacity:0;transform:scale(.4);
+ transition:opacity .35s ease,transform .35s ease;
+}
+.sky-star.s1{top:7px;left:11px}
+.sky-star.s2{top:16px;left:22px;width:2px;height:2px}
+.sky-star.s3{top:9px;left:30px;width:1.8px;height:1.8px}
+.sky-star.s4{top:22px;left:12px;width:1.6px;height:1.6px}
+
+/* Dark state */
+html:not([data-mode="light"]) .sky-toggle{
+ background:linear-gradient(135deg,#0b132b,#1c2541 60%,#0f172a);
+ border-color:#ffffff2b;
+ box-shadow:inset 0 2px 6px #00000066,0 4px 12px #00000044;
+}
+html:not([data-mode="light"]) .sky-sun{
+ transform:translateX(36px);
+ background:radial-gradient(circle at 35% 35%,#f8fafc,#e2e8f0 70%,#cbd5e1);
+ box-shadow:0 0 10px #e2e8f088;
+}
+html:not([data-mode="light"]) .sky-sun::before,
+html:not([data-mode="light"]) .sky-sun::after{opacity:.7}
+html:not([data-mode="light"]) .sky-cloud{opacity:0;transform:translateY(8px)}
+html:not([data-mode="light"]) .sky-star{opacity:.95;transform:scale(1)}
+
+/* Placement: inside v3 rail (zero overlap with bento cards — image_e188a9.jpg!) */
+body[data-ui="v3"] #modeBtn{position:static;margin:4px auto 8px}
+body[data-ui="v1"] #modeBtn{left:98px;top:21px}
+html[dir="rtl"] body[data-ui="v1"] #modeBtn{left:auto;right:108px}
+body:not([data-ui="v1"]):not([data-ui="v3"]) #modeBtn{left:122px;top:21px}
+html[dir="rtl"] body:not([data-ui="v1"]):not([data-ui="v3"]) #modeBtn{left:auto;right:128px}
+body.focus #modeBtn,body.zen #modeBtn{display:none!important}
+body.menu:not([data-ui="v1"]):not([data-ui="v3"]) #modeBtn{display:none!important}
+
+/* =========================================================
+   2. POLISHED LIGHT MODE (crisp contrast & warm depth — image_dfe3f7.jpg)
+   ========================================================= */
+html[data-mode="light"] body:not(.has-wall)::before{background:linear-gradient(160deg,#f8fafcb8 0%,#e2e8f0c8 100%)!important}
+html[data-mode="light"] #clock{background:#ffffffd9!important;border:1px solid #cbd5e1!important;border-radius:28px;padding:24px 20px;box-shadow:0 20px 50px #0f172a14}
+html[data-mode="light"] #dial{background:#f8fafce6!important;border:1.5px solid #cbd5e1!important;box-shadow:inset 0 2px 10px #0f172a0a,0 14px 36px #0f172a12}
+html[data-mode="light"] #time{color:#0f172a;font-weight:300}
+html[data-mode="light"] #intent{background:#fff!important;border:1.5px solid #cbd5e1!important;color:#0f172a;box-shadow:0 4px 12px #0f172a08}
+html[data-mode="light"] #flame b{color:#334155}
+html[data-mode="light"] .card{background:#ffffffee!important;border:1px solid #cbd5e1!important;box-shadow:0 8px 24px #0f172a0c}
+html[data-mode="light"] #go{box-shadow:0 10px 26px var(--glow)}
+html[data-mode="light"] body[data-ui="v1"] #side{box-shadow:-12px 0 36px #0f172a14}
+html[dir="rtl"] html[data-mode="light"] body[data-ui="v1"] #side{box-shadow:12px 0 36px #0f172a14}
+
+/* =========================================================
+   3. KEYBOARD SHORTCUTS REBIND TABLE
+   ========================================================= */
+.kb-grid{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.kb-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 10px;border-radius:10px;background:var(--soft);border:1px solid var(--line);font-size:13px}
+.kb-row kbd{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;padding:3px 9px;border-radius:7px;background:var(--panel);border:1px solid var(--line);min-width:54px;text-align:center;cursor:pointer;color:var(--lamp)}
+.kb-row kbd:hover{border-color:var(--lamp)}
+.kb-row kbd.wait{background:var(--lamp);color:#1d1408;animation:nudge 1s infinite}
+
+/* =========================================================
+   4. END-OF-SESSION CHECK-IN DIALOG
+   ========================================================= */
+#sessDlg{width:min(380px,92vw);border-radius:24px;padding:24px;text-align:center}
+#sessDlg h3{margin:0 0 8px;font-size:19px}
+#sessDlg p{margin:0 0 14px;color:var(--mute);font-size:13.5px}
+.sd-opts{display:flex;gap:8px;justify-content:center;margin-bottom:16px}
+.sd-opts button{flex:1;border-radius:12px;padding:10px 8px;font-weight:600}
+.sd-opts button.on{background:var(--lamp);border-color:var(--lamp);color:#1d1408}
+.sd-stars{display:flex;gap:6px;justify-content:center;margin-bottom:18px}
+.sd-stars button{background:none;border:0;font-size:28px;padding:2px 4px;color:#ffffff33;cursor:pointer;transition:transform .12s,color .12s}
+html[data-mode="light"] .sd-stars button{color:#cbd5e1}
+.sd-stars button.on{color:#facc15;transform:scale(1.12)}
+#sdSave{width:100%;padding:11px;border-radius:14px;background:var(--lamp);color:#1d1408;font-weight:700;border:0}
+
+/* =========================================================
+   5. SMART WEEKLY REPORT, EXAM PLANNER, LIVE ROOMS, TASK ESTIMATE
+   ========================================================= */
+.ins-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.ins-box{padding:12px;border-radius:14px;background:var(--soft);border:1px solid var(--line)}
+.ins-box small{display:block;font-size:11px;color:var(--mute);margin-bottom:4px}
+.ins-box b{display:block;font-size:16px;color:var(--lamp);font-weight:700}
+.plan-now{padding:12px 14px;border-radius:14px;background:var(--soft);border:1px solid var(--lamp);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.plan-now b{color:var(--lamp);font-size:14px}
+.plan-list{display:flex;flex-direction:column;gap:6px;max-height:240px;overflow-y:auto;margin-top:8px}
+.plan-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:var(--soft);border:1px solid var(--line);font-size:12.5px}
+.plan-item.done{opacity:.55;text-decoration:line-through}
+.plan-item small{margin-inline-start:auto;color:var(--mute);font-size:11px}
+.plan-ta{width:100%;min-height:76px;border-radius:12px;padding:8px 12px;background:var(--soft);border:1px solid var(--line);color:inherit;font:inherit;resize:vertical;margin:6px 0}
+.room-box{margin-top:14px;padding:14px 16px;border-radius:16px;background:var(--soft);border:1px solid var(--line)}
+.room-box h4{margin:0 0 8px;font-size:13px;color:var(--lamp)}
+.room-timer{font-size:32px;font-weight:300;font-variant-numeric:tabular-nums;text-align:center;margin:8px 0}
+.room-mems{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.room-mems span{padding:4px 10px;border-radius:99px;background:var(--panel);border:1px solid var(--line);font-size:12px}
+.tk-est{font-size:11px;padding:2px 7px;border-radius:99px;background:var(--panel);border:1px solid var(--line);color:var(--lamp);font-variant-numeric:tabular-nums;flex:none}
+.tk-plus{padding:3px 7px!important;font-size:11px!important;border-radius:8px!important}
+.slog-meta{display:flex;gap:6px;align-items:center;font-size:11px;color:var(--mute)}

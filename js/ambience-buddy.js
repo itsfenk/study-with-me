@@ -1,0 +1,38 @@
+/* ambient fireflies and a burst when a session ends */
+const fx=$('#fx');for(let i=0;i<14;i++){const f=el('i',fx);f.className='ff';f.style.cssText=`left:${Math.random()*100}%;--dx:${Math.random()*120-60}px;animation-duration:${14+Math.random()*14}s;animation-delay:${-Math.random()*20}s`}
+function burst(){for(let i=0;i<28;i++){const p=el('i',fx),a=Math.random()*6.28,d=120+Math.random()*200;p.className='cf';p.style.cssText=`--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d-90}px;--c:${['var(--lamp)','#fff','#ff8f6b','#8cc657'][i%4]}`;setTimeout(()=>p.remove(),1400)}}
+after('chime',()=>{if(!brk)burst()});
+setInterval(()=>document.body.classList.toggle('running',run&&!brk),500);
+/* flip clock */
+let pm='',ps='';const tm=$('#time');
+function flip(){if(document.body.dataset.clock!='flip')return;const t=tm.textContent.trim();if(!/^\d\d:\d\d$/.test(t))return;const[m,s]=t.split(':');tm.textContent='';
+ const mk=(v,p)=>{el('span',tm,v).className='flip-card'+(v!=p?' flap':'')};mk(m,pm);el('span',tm,':').className='flip-colon';mk(s,ps);pm=m;ps=s}
+new MutationObserver(()=>{if(!tm.querySelector('.flip-card'))flip()}).observe(tm,{childList:true});
+/* settings: look and study buddy */
+const row=(c,key,def,opts,after)=>{const r=el('div',c);r.className='opt-pills';const sync=()=>r.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(S[key]??def)==b.dataset.v));
+ opts.forEach(([v,l])=>{const b=el('button',r,l);b.dataset.v=v;b.onclick=()=>{S[key]=typeof def=='number'?+v:v;save();sync();after&&after()}});sync()};
+const chk=(c,t,key,after)=>{const l=el('label',c);l.append(Object.assign(el('input'),{type:'checkbox',checked:S[key]!==false,onchange:e=>{S[key]=e.target.checked;save();after&&after()}}),' '+t)};
+const look=()=>{const mode=S.clock||'ring';document.body.dataset.font=S.font||'Outfit';document.body.dataset.clock=mode;document.body.classList.toggle('nofx',S.fx===false);pm=ps='';if(typeof draw=='function')draw();if(mode=='flip')flip()};
+const c1=card('Look and feel');el('p',c1,'Font');row(c1,'font','Outfit',[['Outfit','Outfit'],['Cairo','Cairo'],['Mono','Mono'],['Serif','Serif']],look);
+el('p',c1,'Clock');row(c1,'clock','ring',[['ring','Ring'],['flip','Flip'],['minimal','Minimal']],look);chk(c1,'Ambient animations','fx',look);look();
+const c2=card('Study buddy');
+const bchk=el('label',c2);bchk.append(Object.assign(el('input'),{type:'checkbox',checked:S.buddy===true,onchange:e=>{S.buddy=e.target.checked;save()}}),' Check in on me while I focus');el('p',c2,'Every (minutes)');row(c2,'bi',20,[[10,'10'],[15,'15'],[20,'20'],[30,'30']],()=>nm=null);
+chk(c2,'Nudge me if I leave this tab','nudgeTab');
+el('p',c2,'Language');row(c2,'lang','ar',[['ar','العربي'],['en','English']]);
+[...st.querySelectorAll('.card')].filter(c=>/Backup|Shortcuts/.test(c.textContent.slice(0,9))).forEach(c=>st.append(c));
+/* the buddy: talks like someone studying next to you, and keeps your time honest */
+const BT={ar:{chk:[m=>`لسه معايا؟ عدّى ${m} دقيقة.`,()=>S.cur&&S.cur!='General'?`لسه في ${S.cur}؟ كمّل، أنا جنبك.`:'لسه ماسك في اللي بتعمله؟ أنا جنبك.','خد نفس، اشرب مية لو عطشان، وكمّل.','مش لازم تفهم كل حاجة دلوقتي. كمّل بس.','الجزء الصعب عدّى. شوية كمان.','أنا بذاكر معاك هنا. إنت كمان، صح؟'],away:['فين رحت؟ الوقت ماشي وإنت بره.','الجلسة لسه شغالة. ارجع لما تخلص اللي بتعمله.'],back:'حمدلله على السلامة. كمّل من حيث وقفت.',pause:'شكلك مشيت من قدام الشاشة، فوقفت العداد عشان وقتك يفضل صادق.',here:'معاك',rest:'هستريح شوية',go:'كمّل'},
+ en:{chk:[m=>`Still with me? ${m} minutes in.`,()=>S.cur&&S.cur!='General'?`Still on ${S.cur}? Keep going, I'm right here.`:'Still on it? I’m right here with you.','Deep breath, sip of water, keep going.','You don’t have to get it all today. Just keep going.','The hard part is behind you. A bit more.','I’m studying here too. You are, right?'],away:['Where did you go? The clock is still running.','Your session is still going. Come back when you’re done.'],back:'Welcome back. Pick up where you left off.',pause:'Looks like you stepped away, so I paused the timer to keep your time honest.',here:'I’m here',rest:'Need a break',go:'Resume'}};
+const L=()=>BT[S.lang||'ar'],pick=a=>{let x;do x=a[Math.random()*a.length|0];while(x===pick.l&&a.length>1);return pick.l=x};
+const bd=$('#buddy');let bt,ct,nm=null,away,awayFlag=false;
+const hide=()=>{clearTimeout(bt);clearTimeout(ct);bd.classList.remove('show')};
+function say(msg,btns=[],ms=7000){clearTimeout(bt);bd.textContent='';el('span',bd,msg);const r=el('div',bd);r.className='row';btns.forEach(([l,f])=>el('button',r,l).onclick=()=>{hide();f&&f()});bd.classList.add('show');if(ms)bt=setTimeout(hide,ms);
+ try{if(document.hidden&&S.notif&&Notification.permission=='granted')new Notification('Study Room',{body:msg})}catch(e){}}
+function ask(m){const t=L(),f=pick(t.chk);say(typeof f=='function'?f(m):f,[[t.here],[t.rest,()=>{if(run)toggle()}]],0)}
+setInterval(()=>{if(!run||brk||S.buddy!==true)return;const e=elapsed()/60,bi=S.bi||20;if(nm==null)nm=Math.floor(e/bi+1)*bi;if(e>=nm){nm=Math.floor(e/bi+1)*bi;ask(Math.floor(e))}},1000);
+before('setup',()=>{nm=null;hide()});
+document.addEventListener('visibilitychange',()=>{if(S.nudgeTab===false)return;
+ if(document.hidden&&run&&!brk)away=setTimeout(()=>{awayFlag=true;const m=pick(L().away);document.title=m;try{if(S.notif&&Notification.permission=='granted')new Notification('Study Room',{body:m})}catch(e){}},20000);
+ else{clearTimeout(away);if(awayFlag){awayFlag=false;draw();if(run&&!brk)say(L().back,[],4000)}}});
+/* a plain-language Review page */
+const rp=document.querySelector('section[data-n="Review"] > p');if(rp){const h=el('div');h.className='rev-help';h.dir='rtl';h.innerHTML='<b>إيه هي صفحة Review؟</b> دي طريقة <b>التكرار المتباعد</b> عشان المعلومة تثبت وما تتنسيش. اكتب أي حاجة ذاكرتها، والتطبيق يفكّرك تراجعها بعد <b>1 ← 3 ← 7 ← 14 ← 30 يوم</b>. لما يجي الميعاد افتكرها من دماغك الأول من غير ما تفتح الورق، وبعدين اضغط <b>Recalled</b> لو افتكرتها أو <b>Forgot</b> لو نسيتها.';rp.replaceWith(h)}

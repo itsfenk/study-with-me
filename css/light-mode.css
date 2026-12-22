@@ -1,0 +1,70 @@
+/* Unmistakable Light Mode (bright frosted atmosphere over any scene) */
+html[data-mode="light"] body{color:#0f172a!important}
+html[data-mode="light"] body:not(.has-wall){background:#eef2f6!important}
+html[data-mode="light"] body:not(.has-wall)::before{background:radial-gradient(ellipse at center,#ffffffb8,#e2e8f0d8)!important}
+html[data-mode="light"] body.has-wall::before,html:not([data-mode="light"]) body.has-wall::before{background:none!important}
+html[data-mode="light"] body:not(.has-wall) #bg{filter:brightness(1.22) saturate(.72)}
+html[data-mode="light"] body.has-wall #bgv{filter:none!important}
+html[data-mode="light"] .card,
+html[data-mode="light"] #clock,
+html[data-mode="light"] .v3-card,
+html[data-mode="light"] #intent,
+html[data-mode="light"] #side{box-shadow:0 10px 30px #0f172a12}
+html[data-mode="light"] .card{background:#fffffff2;border-color:#cbd5e1}
+html[data-mode="light"] #side{background:#f8fafcf5!important;border-color:#cbd5e1!important}
+html[data-mode="light"] body[data-ui="v1"] #side{background:#f8fafcfa!important;border-left:1px solid #cbd5e1!important}
+html[data-mode="light"] input,
+html[data-mode="light"] select,
+html[data-mode="light"] button{border-color:#cbd5e1}
+html[data-mode="light"] input::placeholder{color:#47556999}
+html[data-mode="light"] #phase,
+html[data-mode="light"] #tip,
+html[data-mode="light"] #hello,
+html[data-mode="light"] .card p,
+html[data-mode="light"] small{color:#475569}
+html[data-mode="light"] #dial svg circle:first-of-type{stroke:#0f172a26}
+html[data-mode="light"] #dial svg circle:nth-of-type(2){stroke:#0f172a1a}
+html[data-mode="light"] .sw-tgl span{background:#cbd5e1;border-color:#94a3b8}
+html[data-mode="light"] #tasks li,
+html[data-mode="light"] #park li,
+html[data-mode="light"] #revs li,
+html[data-mode="light"] #walls li,
+html[data-mode="light"] #sounds .row,
+html[data-mode="light"] .lb-row,
+html[data-mode="light"] .lb-pod,
+html[data-mode="light"] .g-stats,
+html[data-mode="light"] .v3-kpi,
+html[data-mode="light"] .v3-tasks li,
+html[data-mode="light"] .slog-row,
+html[data-mode="light"] .sg-item{background:#ffffff;border-color:#e2e8f0}
+html[data-mode="light"] #v3rail{background:#fffffff2!important;border-color:#cbd5e1!important;box-shadow:0 16px 40px #0f172a18!important}
+html[data-mode="light"] #v3rail button{color:#334155}
+html[data-mode="light"] #v3rail button:hover{background:#e2e8f0;color:#0f172a}
+
+/* Quick floating Dark/Light pill toggle next to Menu (all layouts) */
+#modeBtn{position:fixed;top:18px;left:118px;z-index:4;background:var(--glass);border:1px solid var(--line);border-radius:99px;padding:8px 12px;font-size:15px;line-height:1;display:inline-flex;align-items:center;gap:6px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+html[dir="rtl"] #modeBtn{left:auto;right:126px}
+body[data-ui="v1"] #modeBtn{border-radius:12px;left:102px;backdrop-filter:none;-webkit-backdrop-filter:none}
+html[dir="rtl"] body[data-ui="v1"] #modeBtn{left:auto;right:112px}
+body[data-ui="v3"] #modeBtn{left:auto;right:20px}
+html[dir="rtl"] body[data-ui="v3"] #modeBtn{right:auto;left:20px}
+body.focus #modeBtn,body.zen #modeBtn{display:none!important}
+body.menu #modeBtn{display:none}
+body[data-ui="v1"].menu #modeBtn{display:inline-flex}
+#modeBtn small{display:inline;font-size:12px;color:var(--ink);font-weight:500}
+@media(max-width:520px){#modeBtn small{display:none}}
+
+/* Pure RTL alignment fixes */
+html[dir="rtl"] #clock,
+html[dir="rtl"] .card,
+html[dir="rtl"] #side,
+html[dir="rtl"] #pop{text-align:right}
+html[dir="rtl"] #clock{text-align:center}
+html[dir="rtl"] #pop button,
+html[dir="rtl"] #v3rail button{text-align:right}
+html[dir="rtl"] #pop{transform-origin:top right}
+html[dir="rtl"] #ph{flex-direction:row}
+html[dir="rtl"] #ph button{margin-inline-start:auto}
+html[dir="rtl"] #tabs button.dot::after{margin-left:0;margin-right:5px}
+html[dir="rtl"] .sw-tgl span::before{left:auto;right:2px}
+html[dir="rtl"] .sw-tgl input:checked + span::before{transform:translateX(-20px)}

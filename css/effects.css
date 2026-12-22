@@ -1,0 +1,5 @@
+.sw{animation:none}
+.isl{animation:bob 4.2s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-8px)}}
+.shd{transform-box:fill-box;transform-origin:center;animation:shd 4.2s ease-in-out infinite}@keyframes shd{50%{transform:scale(.92);opacity:.65}}
+#side{padding:0 20px 48px}
+#ph{max-width:none;margin:0 -20px 16px;padding:66px max(20px,calc(50% - 410px)) 12px;background:var(--glass);backdrop-filter:blur(20px) saturate(1.2);-webkit-backdrop-filter:blur(20px) saturate(1.2);border-bottom:1px solid var(--line);z-index:5}
