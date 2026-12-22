@@ -75,7 +75,7 @@ SC.forEach((s,i)=>el('button',$('#scenes'),s[0]).onclick=()=>{S.scene=i;S.wall=n
 let db,url,mediaUrls=[];
 const store=()=>db.transaction('f','readwrite').objectStore('f');
 const all=()=>new Promise(r=>{if(!db)return r([]);const out=[],q=store().openCursor();q.onsuccess=()=>{const c=q.result;if(!c)return r(out);out.push({id:c.key,f:c.value});c.continue()}});
-async function show(){const f=(await all()).find(o=>o.id==S.wall),v=$('#bgv'),c=$('#bg');if(url)URL.revokeObjectURL(url);url=null;v.hidden=true;v.pause();v.removeAttribute('src');v.load();paint();document.body.classList.remove('has-wall');document.body.style.background='var(--bg)';c.hidden=false;
+async function show(){const f=(await all()).find(o=>o.id==S.wall),v=$('#bgv'),c=$('#bg');if(url)URL.revokeObjectURL(url);url=null;v.hidden=true;v.pause();v.removeAttribute('src');v.load();paint();document.body.classList.remove('has-wall');document.body.style.background='transparent';document.body.style.backgroundImage='';c.hidden=false;
  if(!f)return;url=URL.createObjectURL(f.f);c.hidden=true;document.body.classList.add('has-wall');
  if(f.f.type.startsWith('video')){v.src=url;v.hidden=false}else document.body.style.background=`url(${url}) center/cover fixed`}
 async function media(){mediaUrls.forEach(u=>URL.revokeObjectURL(u));mediaUrls=[];const files=await all();$('#walls').textContent='';

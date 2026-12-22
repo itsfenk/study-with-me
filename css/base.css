@@ -1,5 +1,6 @@
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:15px/1.6 Outfit,Tajawal,system-ui,sans-serif}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;background:transparent;color:var(--ink);font:15px/1.6 Outfit,Tajawal,system-ui,sans-serif}
 #bg,#bgv{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:none}
 main{min-height:100vh;display:grid;place-items:center;padding:84px 16px 24px}

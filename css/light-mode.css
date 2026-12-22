@@ -1,6 +1,7 @@
 /* Unmistakable Light Mode (bright frosted atmosphere over any scene) */
 html[data-mode="light"] body{color:#0f172a!important}
-html[data-mode="light"] body:not(.has-wall){background:#eef2f6!important}
+html[data-mode="light"]{background:#eef2f6!important}
+html[data-mode="light"] body:not(.has-wall){background:transparent!important}
 html[data-mode="light"] body:not(.has-wall)::before{background:radial-gradient(ellipse at center,#ffffffb8,#e2e8f0d8)!important}
 html[data-mode="light"] body.has-wall::before,html:not([data-mode="light"]) body.has-wall::before{background:none!important}
 html[data-mode="light"] body:not(.has-wall) #bg{filter:brightness(1.22) saturate(.72)}
