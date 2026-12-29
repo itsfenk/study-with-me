@@ -650,3 +650,21 @@ body[data-font] button,body[data-font] input,body[data-font] select,body[data-fo
     gap: 8px !important;
   }
 }
+
+/* v12.0: Private Group Leaderboard Switcher */
+.sr-grp-card{
+ padding:14px;border-radius:16px;margin-bottom:14px;
+ background:linear-gradient(135deg,color-mix(in srgb,var(--lamp) 10%,var(--soft)),var(--soft));
+ border:1px solid color-mix(in srgb,var(--lamp) 35%,var(--line));
+}
+.sr-grp-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.sr-grp-head b{font-size:14px;color:var(--ink)}
+.sr-grp-code{font-family:'JetBrains Mono',monospace!important;font-size:12px!important;font-weight:700!important;padding:4px 10px!important;border-radius:99px!important;border-color:var(--lamp)!important;color:var(--lamp)!important}
+.sr-grp-lv{padding:4px 10px!important;font-size:11.5px!important;border-radius:99px!important;color:#ef4444!important;border-color:#ef444444!important}
+.sr-grp-pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.sr-grp-pills button{padding:5px 12px!important;border-radius:99px!important;font-size:12px!important;font-weight:600;background:var(--panel);border:1px solid var(--line);color:var(--mute)}
+.sr-grp-pills button.on{background:var(--lamp)!important;border-color:var(--lamp)!important;color:#1d1408!important}
+.sr-grp-form{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sr-grp-form input{flex:1 1 200px;min-height:38px;border-radius:12px;padding:7px 12px}
+.sr-grp-form button{min-height:38px;padding:0 14px;border-radius:12px;font-weight:600;font-size:12.5px}
+.sr-grp-new{background:var(--lamp)!important;border-color:var(--lamp)!important;color:#1d1408!important}

@@ -397,11 +397,95 @@
   if(rg==='month'){const p=day().slice(0,7);return Object.entries(l).reduce((a,[k,v])=>a+(k.startsWith(p)?(+v||0):0),0)}
   return Object.values(l).reduce((a,v)=>a+(+v||0),0);
  };
+ const grpReq=async(payload)=>{
+  const r=await fetch('/api/board',{
+   method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({
+    action:'group',
+    name:S.online?.name||S.name||'Guest',
+    token:(payload&&payload.code&&(S.groupTokens||{})[payload.code])||S.online?.token||'',
+    log:S.log,
+    ...payload
+   })
+  });
+  const j=await r.json().catch(()=>({error:S.uiLang==='ar'?'السيرفر غير متاح حاليًا.':'Server unavailable right now.'}));
+  if(!r.ok||j.error)throw new Error(j.error||'Error');
+  if(j.memberToken&&j.group&&j.group.code){
+   S.groupTokens=S.groupTokens||{};
+   S.groupTokens[j.group.code]=j.memberToken;
+  }
+  return j.group;
+ };
  rankImpl=async function(){
-  const L=tr();
-  if(typeof lastSync!=='undefined')lastSync=0; // always sync fresh when opening Leaderboard
-  try{await sync();rows=(await api()).users;note=''}catch(e){note='Offline or not connected. '+e.message}
+  const L=tr(),ar=S.uiLang==='ar';
+  S.groups=Array.isArray(S.groups)?S.groups:[];
+  if(typeof lastSync!=='undefined')lastSync=0;
+  let activeGrp=null;
+  let grpErr='';
+  try{await sync();note=''}catch(e){note='Offline or not connected. '+e.message}
+  if(S.groupCode){
+   try{
+    const r=await fetch('/api/board?group='+encodeURIComponent(S.groupCode));
+    const j=await r.json().catch(()=>({}));
+    if(r.ok&&j.group){activeGrp=j.group;rows=activeGrp.members||[]}
+    else{grpErr=j.error||(ar?'الجروب غير موجود.':'Group not found.');rows=[]}
+   }catch(e){rows=[];grpErr=ar?'تعذّر تحميل الجروب حاليًا.':'Could not load group.'}
+  }else{
+   rows=[{name:S.online?.name||S.name||'Me',log:S.log||{},live:Date.now()}];
+  }
   board.textContent='';
+
+  /* Private Group Leaderboard Switcher (Private by default — no global user leak!) */
+  const gCard=el('div',board);gCard.className='sr-grp-card';
+  const gHead=el('div',gCard);gHead.className='sr-grp-head';
+  el('b',gHead,ar?'🔒 ليدر بورد خاص':'🔒 Private Leaderboard');
+  if(activeGrp){
+   const gMeta=el('div',gHead);gMeta.className='row';gMeta.style.gap='6px';
+   const cp=el('button',gMeta,`🔑 ${activeGrp.code}`);cp.type='button';cp.className='sr-grp-code';
+   cp.title=ar?'اضغط لنسخ كود الجروب':'Click to copy group code';
+   cp.onclick=()=>{navigator.clipboard?.writeText(activeGrp.code).catch(()=>{});cp.textContent=ar?'✓ اتنسخ':'✓ Copied';setTimeout(()=>cp.textContent=`🔑 ${activeGrp.code}`,1200)};
+   const lv=el('button',gMeta,ar?'خروج':'Leave');lv.type='button';lv.className='sr-grp-lv';
+   lv.onclick=async()=>{
+    try{await grpReq({op:'leave',code:activeGrp.code})}catch(e){}
+    S.groups=S.groups.filter(x=>x.code!==activeGrp.code);
+    S.groupCode=S.groups[0]?.code||'';save();rank();
+   };
+  }
+  if(S.groups.length){
+   const pills=el('div',gCard);pills.className='sr-grp-pills';
+   const solo=el('button',pills,ar?'أنا فقط':'Only me');solo.type='button';
+   solo.className=!S.groupCode?'on':'';
+   solo.onclick=()=>{S.groupCode='';save();rank()};
+   S.groups.forEach(g=>{
+    const b=el('button',pills,g.name||g.code);b.type='button';
+    b.className=S.groupCode===g.code?'on':'';
+    b.onclick=()=>{S.groupCode=g.code;save();rank()};
+   });
+  }
+  const gForm=el('div',gCard);gForm.className='sr-grp-form';
+  const gIn=el('input',gForm);gIn.type='text';gIn.maxLength=20;
+  gIn.placeholder=ar?'كود الجروب (للدخول) أو اسم جروب جديد':'Group code (join) or new group name';
+  const jBtn=el('button',gForm,ar?'دخول بكود':'Join');jBtn.type='button';
+  jBtn.onclick=async()=>{
+   const code=gIn.value.trim().toUpperCase();if(code.length<2)return;
+   try{
+    const g=await grpReq({op:'join',code});
+    if(!S.groups.some(x=>x.code===g.code))S.groups.push({code:g.code,name:g.name});
+    S.groupCode=g.code;save();rank();
+   }catch(e){if(typeof srToast==='function')srToast(e.message);else alert(e.message)}
+  };
+  const cBtn=el('button',gForm,ar?'+ إنشاء جروب':'+ Create');cBtn.type='button';cBtn.className='sr-grp-new';
+  cBtn.onclick=async()=>{
+   const title=gIn.value.trim()||(ar?'مجموعتي الخاصة':'My Private Group');
+   try{
+    const g=await grpReq({op:'create',title});
+    S.groups.push({code:g.code,name:g.name});
+    S.groupCode=g.code;save();rank();
+    if(typeof srToast==='function')srToast(ar?`✅ اتعمل الجروب! الكود: ${g.code}`:`✅ Group created! Code: ${g.code}`);
+   }catch(e){if(typeof srToast==='function')srToast(e.message);else alert(e.message)}
+  };
+  if(grpErr)el('small',gCard,grpErr).className='tour-err';
+
   if(featOn('featLbFilters')){
    const fb=el('div',board);fb.className='lb-filters';
    [['today',L.lbToday],['week',L.lb7],['month',L.lbMonth],['all',L.lbAll]].forEach(([k,lbl])=>{
@@ -411,7 +495,8 @@
   }else{
    lbRange='week';
   }
-  el('p',board,note||(S.online?(S.uiLang==='ar'?'مسجّل باسم ':'Signed in as ')+S.online.name:(S.uiLang==='ar'?'انضم عشان تظهر هنا.':'Join to appear here.'))).className='lb-note';
+  const statusMsg=note||(activeGrp?(ar?`عرض أعضاء «${activeGrp.name}» فقط (${(activeGrp.members||[]).length})`:`Showing “${activeGrp.name}” only (${(activeGrp.members||[]).length})`):(ar?'الوضع الخاص: أنت فقط ظاهر هنا. ادخل بكود جروب أو أنشئ جروب لصحابك.':'Private mode: only you are visible. Join or create a group above.'));
+  el('p',board,statusMsg).className='lb-note';
   const metric=p=>sumByRange(p.log,lbRange);
   const so=[...rows,...J('sr_friends',[])].sort((a,b)=>metric(b)-metric(a));
   const mx=Math.max(...so.map(metric),1),lv=p=>Date.now()-(p.live||0)<150000;

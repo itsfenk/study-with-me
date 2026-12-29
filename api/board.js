@@ -6,7 +6,7 @@ const URL_ = find(/(KV_REST_API_URL|UPSTASH_REDIS_REST_URL)$/);
 const KEY = find(/(KV_REST_API_TOKEN|UPSTASH_REDIS_REST_TOKEN)$/);
 
 const MAX_BODY = 220000, MAX_STATE = 150000, MAX_USERS = 500, MAX_MEMBERS = 30;
-const STATE_KEYS = ['tasks', 'park', 'revs', 'sub', 'subGoals', 'plan', 'plans', 'exam', 'exams', 'calTiers', 'goal', 'tech', 'cf', 'cb', 'cl', 'cn', 'theme', 'treeStyle', 'mode', 'ui', 'uiLang', 'keys', 'sessions', 'resources', 'breakLinks', 'rewards', 'wirdUrl', 'wirdDoneDay', 'breakLog', 'trophies', 'tourCode', 'tourUnit', 'tourTokens', 'cur', 'scene', 'intent', 'auto', 'away', 'bi', 'buddy', 'calcDays', 'calcHrs', 'clock', 'featCheckin', 'followRoom', 'font', 'fx', 'lang', 'lastEnergy', 'lbRange', 'notif', 'nudgeTab', 'revMastered', 'room', 'trees', 'calMode'];
+const STATE_KEYS = ['tasks', 'park', 'revs', 'sub', 'subGoals', 'plan', 'plans', 'exam', 'exams', 'calTiers', 'goal', 'tech', 'cf', 'cb', 'cl', 'cn', 'theme', 'treeStyle', 'mode', 'ui', 'uiLang', 'keys', 'sessions', 'resources', 'breakLinks', 'rewards', 'wirdUrl', 'wirdDoneDay', 'breakLog', 'trophies', 'tourCode', 'tourUnit', 'tourTokens', 'cur', 'scene', 'intent', 'auto', 'away', 'bi', 'buddy', 'calcDays', 'calcHrs', 'clock', 'featCheckin', 'followRoom', 'font', 'fx', 'lang', 'lastEnergy', 'lbRange', 'notif', 'nudgeTab', 'revMastered', 'room', 'trees', 'calMode', 'groupCode', 'groups', 'groupTokens'];
 
 async function call(path, body) {
   const r = await fetch(URL_ + path, { method: 'POST', headers: { Authorization: `Bearer ${KEY}` }, body: JSON.stringify(body) });
@@ -36,7 +36,9 @@ const cleanName = s => String(s || '').normalize('NFKC').replace(/[\p{Cc}\p{Cf}]
 const cleanCode = s => String(s || '').toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 12);
 const cleanState = s => {
   if (!s || typeof s !== 'object' || Array.isArray(s)) return null;
-  const json = JSON.stringify(Object.fromEntries(STATE_KEYS.filter(k => k in s).map(k => [k, s[k]])));
+  const picked = {};
+  for (const k of STATE_KEYS) if (Object.prototype.hasOwnProperty.call(s, k) && s[k] !== undefined) picked[k] = s[k];
+  const json = JSON.stringify(picked);
   return json.length <= MAX_STATE ? json : false;
 };
 const hash = t => crypto.createHash('sha256').update(String(t)).digest('hex');
@@ -383,30 +385,60 @@ async function groupBoard(body, ip, res) {
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   try {
     if (!URL_ || !KEY) return res.status(503).json({ error: 'قاعدة البيانات مش متوصلة. وصّل Upstash Redis من Storage واعمل Redeploy.' });
     if (req.method !== 'GET' && req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
     // Vercel sets these headers itself, so clients cannot spoof them there
     const ip = String(req.headers['x-real-ip'] || req.headers['x-forwarded-for'] || 'x').split(',')[0].trim();
-    if (await limited(ip, 240, 60)) return res.status(429).json({ error: 'طلبات كتير. استنى دقيقة وجرّب تاني.' });
+    if (await limited(ip, 120, 60)) return res.status(429).json({ error: 'طلبات كتير. استنى دقيقة وجرّب تاني.' });
 
     if (req.method === 'GET') {
       const gcode = cleanCode(req.query && req.query.group);
-      if (gcode) { const g = await readGroup(gcode); return g ? res.json({ group: g }) : res.status(404).json({ error: 'مفيش جروب بالكود ده.' }); }
+      if (gcode) {
+        const g = await readGroup(gcode);
+        if (!g) {
+          if (await limited('miss:' + ip, 30, 600)) return res.status(429).json({ error: 'محاولات كتير غلط. استنى شوية.' });
+          return res.status(404).json({ error: 'مفيش جروب بالكود ده.' });
+        }
+        return res.json({ group: g });
+      }
       const tcode = cleanCode(req.query && req.query.tour);
-      if (tcode) { const t = await readTour(tcode); return t ? res.json({ tournament: t }) : res.status(404).json({ error: 'مفيش مسابقة بالكود ده.' }); }
+      if (tcode) {
+        const t = await readTour(tcode);
+        if (!t) {
+          if (await limited('miss:' + ip, 30, 600)) return res.status(429).json({ error: 'محاولات كتير غلط. استنى شوية.' });
+          return res.status(404).json({ error: 'مفيش مسابقة بالكود ده.' });
+        }
+        return res.json({ tournament: t });
+      }
       const code = cleanCode(req.query && req.query.room);
       if (code) return res.json({ room: publicRoom(await readRoom(code)) });
-      const users = (await redis('HVALS', 'sr:users')).map(v => { const { name, log, live } = JSON.parse(v); return { name, log, live }; });
-      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=10');
-      return res.json({ users });
+      // v12.0 Privacy-first: NO public global user list dump! Users join Private Groups by code.
+      return res.json({ users: [], private: true });
+    }
+
+    // Same-origin CSRF check for browser POST requests
+    const origin = req.headers['origin'];
+    const host = req.headers['x-forwarded-host'] || req.headers['host'];
+    if (origin && host) {
+      try {
+        if (new URL(origin).host !== String(host).split(',')[0].trim()) {
+          return res.status(403).json({ error: 'طلب غير مصرح به.' });
+        }
+      } catch {
+        return res.status(403).json({ error: 'طلب غير مصرح به.' });
+      }
     }
 
     if (+req.headers['content-length'] > MAX_BODY) return res.status(413).json({ error: 'البيانات كبيرة أوي.' });
     let body;
     try { body = req.body || {}; } catch { return res.status(400).json({ error: 'طلب غير صالح.' }); }
-    if (typeof body !== 'object' || JSON.stringify(body).length > MAX_BODY) return res.status(413).json({ error: 'البيانات كبيرة أوي.' });
+    if (!body || typeof body !== 'object' || Array.isArray(body) || JSON.stringify(body).length > MAX_BODY) return res.status(413).json({ error: 'البيانات كبيرة أوي.' });
 
     if (body.action === 'room') return await room(body, ip, res);
     if (body.action === 'group') return await groupBoard(body, ip, res);
@@ -433,7 +465,7 @@ module.exports = async (req, res) => {
     } else {
       // accounts created by the old version kept the raw token; upgrade them to a hash
       const stored = user.th || (user.token && hash(user.token));
-      if (!token || !stored || !same(stored, hash(token))) return taken();
+      if (!token || !stored || !same(stored, hash(token))) { if (await limited('authfail:' + ip, 20, 900)) return res.status(429).json({ error: 'محاولات دخول غلط كتير. استنى 15 دقيقة.' }); return taken(); }
       user.th = stored;
       delete user.token;
       // freeze any tournament that already ended before taking in newer minutes
