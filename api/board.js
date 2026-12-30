@@ -121,6 +121,22 @@ async function verifyAccountToken(uid, token) {
   return !!(stored && same(stored, hash(token)));
 }
 const verifyHash = (storedHash, token) => !!(storedHash && token && same(storedHash, hash(token)));
+const parseEndDate = (str) => {
+  if (typeof str !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(str)) return 0;
+  const ms = Date.parse(str + 'T23:59:59.999Z');
+  return Number.isFinite(ms) ? ms : 0;
+};
+const cleanGoalMin = (val, fallback = 2000, allowZero = false) => {
+  if (allowZero && (val === 0 || val === '0')) return 0;
+  const n = Math.round(+val);
+  if (!Number.isFinite(n) || n <= 0) return allowZero ? 0 : fallback;
+  return Math.max(10, Math.min(525600, n));
+};
+const cleanEndsAt = (val, now = Date.now()) => {
+  const ms = Math.round(+val || 0);
+  if (!ms || ms < now + 60000 || ms > now + 367 * 86400000) return 0;
+  return ms;
+};
 
 async function readTour(code) {
   const [raw, flat] = await pipeline([['GET', 'sr:tour:' + code], ['HGETALL', 'sr:tourm:' + code]]);
@@ -148,7 +164,7 @@ async function readTour(code) {
       name: (u && u.name) || info.name,
       mins,
       pct,
-      done: status !== 'waiting' && mins >= meta.goalMin,
+      done: status !== 'waiting' && meta.goalMin > 0 && mins >= meta.goalMin,
       live: !!(u && u.live && now - u.live < 90000),
     };
   }).sort((a, b) => b.mins - a.mins || a.name.localeCompare(b.name));
@@ -172,8 +188,14 @@ async function tournament(body, ip, res) {
   if (op === 'create') {
     if (await limited('newtour:' + ip, 15, 3600)) return res.status(429).json({ error: 'أنشأت مسابقات كتير. استنى شوية.' });
     const tname = cleanName(body.title || body.tname) || 'مسابقة المذاكرة';
-    const goalMin = Math.max(10, Math.min(525600, Math.round(+body.goalMin || 2000)));
-    const durationDays = Math.max(0, Math.min(365, Math.round(+body.durationDays || 0)));
+    const nowCreate = Date.now();
+    const isOpenGoal = !!body.openGoal || body.goalMin === 0 || body.goalMin === '0';
+    const goalMin = isOpenGoal ? 0 : cleanGoalMin(body.goalMin, 2000, false);
+    const endDate = typeof body.endDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(body.endDate) ? body.endDate : '';
+    const targetEndsAt = cleanEndsAt(body.endsAt, nowCreate) || (endDate ? parseEndDate(endDate) : 0);
+    const durationDays = targetEndsAt > nowCreate
+      ? Math.max(1, Math.min(365, Math.ceil((targetEndsAt - nowCreate) / 86400000)))
+      : Math.max(0, Math.min(365, Math.round(+body.durationDays || 0)));
     let code = '';
     for (let i = 0; i < 6; i++) {
       const tryCode = genTourCode();
@@ -183,13 +205,15 @@ async function tournament(body, ip, res) {
         name: tname,
         goalMin,
         durationDays,
+        endDate: endDate || undefined,
+        targetEndsAt: targetEndsAt > nowCreate ? targetEndsAt : 0,
         status: 'waiting',
         startedAt: 0,
         endsAt: 0,
         host: rawName,
         hostId: uid,
         hostTokenHash: hash(hostToken),
-        createdAt: Date.now()
+        createdAt: nowCreate
       };
       var createdHostToken = hostToken;
       const ok = await redis('SET', 'sr:tour:' + tryCode, JSON.stringify(meta), 'EX', TOUR_TTL, 'NX');
@@ -241,7 +265,15 @@ async function tournament(body, ip, res) {
     const now = Date.now();
     meta.status = 'active';
     meta.startedAt = now;
-    meta.endsAt = meta.durationDays > 0 ? now + meta.durationDays * 86400000 : 0;
+    const presetEnd = (meta.targetEndsAt && meta.targetEndsAt > now)
+      ? meta.targetEndsAt
+      : (meta.endDate && parseEndDate(meta.endDate) > now ? parseEndDate(meta.endDate) : 0);
+    if (presetEnd) {
+      meta.endsAt = presetEnd;
+      meta.durationDays = Math.max(1, Math.min(365, Math.ceil((presetEnd - now) / 86400000)));
+    } else {
+      meta.endsAt = meta.durationDays > 0 ? now + meta.durationDays * 86400000 : 0;
+    }
     await pipeline([
       ['SET', 'sr:tour:' + code, JSON.stringify(meta), 'EX', TOUR_TTL],
       ...hsets,
@@ -266,14 +298,35 @@ async function tournament(body, ip, res) {
   if (op === 'edit') {
     const { meta, err } = await requireHost(code);
     if (err) return res.status(err[0]).json({ error: err[1] });
+    const now = Date.now();
     if (body.title !== undefined) meta.name = cleanName(body.title) || meta.name;
-    if (body.goalMin !== undefined) meta.goalMin = Math.max(10, Math.min(525600, Math.round(+body.goalMin || meta.goalMin)));
-    if (body.durationDays !== undefined) {
+    if (body.openGoal === true || body.goalMin === 0 || body.goalMin === '0') {
+      meta.goalMin = 0;
+    } else if (body.goalMin !== undefined) {
+      meta.goalMin = cleanGoalMin(body.goalMin, meta.goalMin || 2000, false);
+    }
+    const newEndTs = body.endsAt ? cleanEndsAt(body.endsAt, now) : (body.endDate ? parseEndDate(body.endDate) : 0);
+    if (body.endDate === '') {
+      delete meta.endDate;
+      meta.targetEndsAt = 0;
+    }
+    if (newEndTs > now) {
+      meta.endDate = typeof body.endDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(body.endDate) ? body.endDate : meta.endDate;
+      meta.targetEndsAt = newEndTs;
+      const baseStart = meta.startedAt > 0 ? meta.startedAt : now;
+      meta.durationDays = Math.max(1, Math.min(365, Math.ceil((newEndTs - baseStart) / 86400000)));
+      if (meta.startedAt > 0) {
+        meta.endsAt = newEndTs;
+        meta.status = 'active';
+        delete meta.final;
+      }
+    } else if (body.durationDays !== undefined) {
       const dd = Math.max(0, Math.min(365, Math.round(+body.durationDays || 0)));
       meta.durationDays = dd;
+      if (dd === 0) { delete meta.endDate; meta.targetEndsAt = 0; }
       if (meta.startedAt > 0) {
         meta.endsAt = dd > 0 ? meta.startedAt + dd * 86400000 : 0;
-        if (!meta.endsAt || meta.endsAt > Date.now()) { meta.status = 'active'; delete meta.final; }
+        if (!meta.endsAt || meta.endsAt > now) { meta.status = 'active'; delete meta.final; }
       }
     }
     await redis('SET', 'sr:tour:' + code, JSON.stringify(meta), 'EX', TOUR_TTL);
@@ -285,17 +338,24 @@ async function tournament(body, ip, res) {
     if (err) return res.status(err[0]).json({ error: err[1] });
     const addGoal = Math.max(0, Math.min(525600, Math.round(+body.addGoalMin || 0)));
     const addDays = Math.max(0, Math.min(365, Math.round(+body.addDays || 0)));
-    if (body.goalMin !== undefined) meta.goalMin = Math.max(10, Math.min(525600, Math.round(+body.goalMin || meta.goalMin)));
+    if (body.openGoal === true || body.goalMin === 0 || body.goalMin === '0') meta.goalMin = 0;
+    else if (body.goalMin !== undefined) meta.goalMin = cleanGoalMin(body.goalMin, meta.goalMin || 2000, true);
     else if (addGoal > 0) meta.goalMin = Math.min(525600, (meta.goalMin || 0) + addGoal);
     const now = Date.now();
     if (!meta.startedAt) meta.startedAt = now;
-    if (addDays > 0) {
+    const extEndTs = body.endsAt ? cleanEndsAt(body.endsAt, now) : (body.endDate ? parseEndDate(body.endDate) : 0);
+    if (extEndTs > now) {
+      meta.endsAt = extEndTs;
+      if (typeof body.endDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(body.endDate)) meta.endDate = body.endDate;
+      meta.durationDays = Math.max(1, Math.min(365, Math.ceil((meta.endsAt - meta.startedAt) / 86400000)));
+    } else if (addDays > 0) {
       const baseEnd = meta.endsAt && meta.endsAt > now ? meta.endsAt : now;
       meta.endsAt = baseEnd + addDays * 86400000;
       meta.durationDays = Math.max(meta.durationDays || 0, Math.ceil((meta.endsAt - meta.startedAt) / 86400000));
     } else if (body.openEnded) {
       meta.endsAt = 0;
       meta.durationDays = 0;
+      delete meta.endDate;
     }
     meta.status = 'active';
     delete meta.final;
@@ -312,7 +372,8 @@ async function tournament(body, ip, res) {
     for (let i = 0; i < (flat || []).length; i += 2) entries.push([flat[i], JSON.parse(flat[i + 1])]);
     const userRaws = entries.length ? await pipeline(entries.map(([k]) => ['HGET', 'sr:users', k])) : [];
     const newTitle = cleanName(body.title) || (meta.name + ' #2').slice(0, 20);
-    const newGoal = Math.max(10, Math.min(525600, Math.round(+body.goalMin || meta.goalMin || 2000)));
+    const newOpenGoal = body.openGoal === true || body.goalMin === 0 || body.goalMin === '0' || (body.goalMin === undefined && meta.goalMin === 0);
+    const newGoal = newOpenGoal ? 0 : cleanGoalMin(body.goalMin !== undefined ? body.goalMin : meta.goalMin, 2000, false);
     const newDays = Math.max(0, Math.min(365, Math.round(body.durationDays !== undefined ? +body.durationDays : (meta.durationDays || 7))));
     const startNow = body.startNow !== false;
     const startDay = /^\d{4}-\d\d-\d\d$/.test(body.today) && body.today >= dayStr(-1) && body.today <= dayStr(1) ? body.today : dayStr(0);

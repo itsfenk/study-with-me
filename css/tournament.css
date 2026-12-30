@@ -133,3 +133,11 @@ html[data-mode="light"] .tour-status.finished{background:#fef9c3;border-color:#e
 .tour-arch-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--lamp);font-weight:600}
 .tour-arch-mems{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .tour-arch-mems span{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--panel);border:1px solid var(--line);color:var(--mute)}
+
+/* v12.2: Open camp (no goal) toggle & end-date picker */
+.tour-goal-toggle{display:flex;gap:6px;margin-bottom:8px}
+.tour-goal-toggle button{flex:1;padding:7px 10px;border-radius:12px;font-size:12.5px;background:var(--panel);border:1px solid var(--line);color:var(--mute);font-weight:600}
+.tour-goal-toggle button.on{background:color-mix(in srgb,var(--lamp) 18%,var(--panel));border-color:var(--lamp);color:var(--lamp)}
+.tour-date-in{min-width:148px}
+.tour-camp-note{font-size:12px;color:var(--mute);padding:8px 10px;border-radius:10px;background:var(--panel);border:1px dashed var(--line);margin-bottom:8px;line-height:1.5}
+.tour-item.lead{border-color:color-mix(in srgb,var(--lamp) 65%,var(--line))}

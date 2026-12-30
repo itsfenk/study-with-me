@@ -68,6 +68,22 @@
   try{return new Date(ts).toLocaleDateString(isAr()?'ar-EG':'en-US',{day:'numeric',month:'short',year:'numeric'})}
   catch{return ''}
  };
+ const endOfDayMs=dateStr=>{
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(dateStr||''))return 0;
+  const d=new Date(dateStr+'T23:59:59.999');
+  return Number.isFinite(d.getTime())?d.getTime():0;
+ };
+ const toDateInputVal=ts=>{
+  if(!ts)return '';
+  const d=new Date(ts);
+  const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),dd=String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${dd}`;
+ };
+ const daysUntil=dateStr=>{
+  const ms=endOfDayMs(dateStr);
+  if(!ms)return 0;
+  return Math.max(1,Math.ceil((ms-Date.now())/86400000));
+ };
 
  async function tourReq(payload){
   const r=await fetch('/api/board',{
@@ -116,7 +132,9 @@
     ?(isAr()?`🏆 البطل: ${a.winner.name} (${toUnit(a.winner.mins)} ${unitLabel()})`:`🏆 Winner: ${a.winner.name} (${toUnit(a.winner.mins)} ${unitLabel()})`)
     :(isAr()?'بدون نقاط مسجلة':'No points recorded');
    el('span',sub,winTxt);
-   const gTxt=isAr()?`الهدف: ${toUnit(a.goalMin)} ${unitLabel()}`:`Goal: ${toUnit(a.goalMin)} ${unitLabel()}`;
+   const gTxt=a.goalMin>0
+    ?(isAr()?`الهدف: ${toUnit(a.goalMin)} ${unitLabel()}`:`Goal: ${toUnit(a.goalMin)} ${unitLabel()}`)
+    :(isAr()?'🏕️ معسكر مفتوح (بدون هدف)':'🏕️ Open camp (no goal)');
    el('span',sub,gTxt);
    if((a.members||[]).length>1){
     const row=el('div',c);row.className='tour-arch-mems';
@@ -149,20 +167,38 @@
   if(!panel||!tourData)return;
   const card=el('div',box);card.className='tour-panel';
   if(panel==='edit'){
+   const curOpen=!(tourData.goalMin>0);
    el('b',card,isAr()?'✏️ تعديل بيانات المسابقة':'✏️ Edit Tournament');
    const r1=el('div',card);r1.className='tour-row';
    const nin=el('input',r1);nin.className='grow';nin.maxLength=20;nin.value=tourData.name||'';
    nin.placeholder=isAr()?'اسم المسابقة':'Tournament name';
+   const ogLbl=el('label',card);ogLbl.className='tour-chk';
+   const ogChk=el('input',ogLbl);ogChk.type='checkbox';ogChk.checked=curOpen;
+   ogLbl.append(isAr()?'🏕️ معسكر مفتوح (بدون هدف دقائق محدد)':'🏕️ Open camp (no fixed goal)');
    const r2=el('div',card);r2.className='tour-row';
-   const gin=el('input',r2);gin.type='number';gin.min='10';gin.value=String(tourData.goalMin||2000);gin.style.width='110px';
-   el('small',r2,isAr()?'دقيقة':'min').style.color='var(--mute)';
-   const din=el('input',r2);din.type='number';din.min='0';din.max='365';din.value=String(tourData.durationDays||0);din.style.width='82px';
-   el('small',r2,isAr()?'يوم (0 = مفتوحة)':'days (0 = open)').style.color='var(--mute)';
+   const gin=el('input',r2);gin.type='number';gin.min='10';gin.value=String(tourData.goalMin>0?tourData.goalMin:2000);gin.style.width='110px';
+   const gUnit=el('small',r2,isAr()?'دقيقة':'min');gUnit.style.color='var(--mute)';
+   const syncOg=()=>{gin.style.display=ogChk.checked?'none':'inline-block';gUnit.style.display=ogChk.checked?'none':'inline'};
+   ogChk.onchange=syncOg;syncOg();
+   const r3=el('div',card);r3.className='tour-row';
+   el('small',r3,isAr()?'تاريخ الانتهاء:':'End date:').style.color='var(--mute)';
+   const edIn=el('input',r3);edIn.type='date';edIn.className='tour-date-in';edIn.min=day(0);
+   edIn.value=tourData.endDate||toDateInputVal(tourData.endsAt||tourData.targetEndsAt)||'';
+   const din=el('input',r3);din.type='number';din.min='0';din.max='365';din.value=String(tourData.durationDays||0);din.style.width='76px';
+   el('small',r3,isAr()?'يوم (لو مفيش تاريخ)':'days (if no date)').style.color='var(--mute)';
    const acts=el('div',card);acts.className='tour-row';
    const sv=el('button',acts,tourBusy?'...':(isAr()?'حفظ التعديل':'Save'));sv.type='button';sv.className='tour-btn-pri';sv.disabled=tourBusy;
    sv.onclick=async()=>{
     tourBusy=true;tourErr='';renderTour();
-    try{tourData=await tourReq({op:'edit',code:activeCode,title:nin.value.trim(),goalMin:+gin.value,durationDays:+din.value});panel=''}
+    const payload={
+     op:'edit',code:activeCode,title:nin.value.trim(),
+     openGoal:ogChk.checked,
+     goalMin:ogChk.checked?0:Math.max(10,+gin.value||2000),
+     durationDays:+din.value||0
+    };
+    if(edIn.value){payload.endDate=edIn.value;payload.endsAt=endOfDayMs(edIn.value)}
+    else{payload.endDate=''}
+    try{tourData=await tourReq(payload);panel=''}
     catch(e){tourErr=e.message}
     tourBusy=false;renderTour();
    };
@@ -171,7 +207,8 @@
    el('b',card,isAr()?'⏩ استكمال المسابقة بزيادة (بنفس الأشخاص والنقاط)':'⏩ Extend Tournament (keep scores & members)');
    const r1=el('div',card);r1.className='tour-row';
    el('small',r1,isAr()?'+ زيادة الهدف:':'+ Add goal:').style.color='var(--mute)';
-   const ag=el('input',r1);ag.type='number';ag.min='0';ag.value='1000';ag.style.width='100px';
+   const isOpenCur=!(tourData.goalMin>0);
+   const ag=el('input',r1);ag.type='number';ag.min='0';ag.value=isOpenCur?'0':'1000';ag.style.width='100px';
    const au=el('select',r1);
    [['min',isAr()?'دقيقة':'min'],['hr',isAr()?'ساعة':'hr'],['day',isAr()?'يوم':'day']].forEach(([v,l])=>{const o=el('option',au,l);o.value=v});
    const r2=el('div',card);r2.className='tour-row';
@@ -194,7 +231,8 @@
    const nin=el('input',r1);nin.className='grow';nin.maxLength=20;nin.value=((tourData.name||'').replace(/\s*#\d+$/,'')+' #2').slice(0,20);
    const r2=el('div',card);r2.className='tour-row';
    el('small',r2,isAr()?'الهدف:':'Goal:').style.color='var(--mute)';
-   const gin=el('input',r2);gin.type='number';gin.min='10';gin.value=String(tourData.goalMin||2000);gin.style.width='100px';
+   const isOpenCur=!(tourData.goalMin>0);
+   const gin=el('input',r2);gin.type='number';gin.min='0';gin.value=String(isOpenCur?0:(tourData.goalMin||2000));gin.style.width='100px';
    el('small',r2,isAr()?'دقيقة · المدة:':'min · Days:').style.color='var(--mute)';
    const din=el('input',r2);din.type='number';din.min='0';din.max='365';din.value=String(tourData.durationDays||7);din.style.width='74px';
    const acts=el('div',card);acts.className='tour-row';
@@ -203,7 +241,7 @@
     archiveFinished(tourData);
     tourBusy=true;tourErr='';renderTour();
     try{
-     const next=await tourReq({op:'rematch',code:activeCode,title:nin.value.trim(),goalMin:+gin.value,durationDays:+din.value,startNow:true});
+     const gVal=Math.max(0,+gin.value||0);const next=await tourReq({op:'rematch',code:activeCode,title:nin.value.trim(),openGoal:gVal===0,goalMin:gVal,durationDays:+din.value,startNow:true});
      tourData=next;activeCode=next.code;S.tourCode=activeCode;panel='';save();
      if(typeof srToast==='function')srToast(isAr()?`🎉 بدأت المسابقة الجديدة! الكود: ${next.code}`:`🎉 Rematch started! Code: ${next.code}`);
     }catch(e){tourErr=e.message}
@@ -245,12 +283,13 @@
 
    renderPills(box);
 
+   const isOpenGoal=!(tourData.goalMin>0);
    const status=tourData.status||'active';
    const banner=el('div',box);banner.className=`tour-status ${status}`;
    if(status==='waiting'){
     banner.textContent=isAr()
-     ?'⏳ في انتظار البداية — ابعت الكود لإخواتك/صحابك، ولما الكل يدخل اضغط «ابدأ المسابقة» وهيبدأ العد من الصفر!'
-     :'⏳ Lobby open — share the code, then press "Start Tournament" when everyone joins. Everyone starts at 0!';
+     ?(isOpenGoal?'⏳ معسكر مفتوح في انتظار البداية — ابعت الكود، ولما الكل يدخل اضغط «ابدأ» وهيبدأ العد من الصفر!':'⏳ في انتظار البداية — ابعت الكود لإخواتك/صحابك، ولما الكل يدخل اضغط «ابدأ المسابقة» وهيبدأ العد من الصفر!')
+     :(isOpenGoal?'⏳ Open camp lobby — share the code and press "Start" when everyone joins!':'⏳ Lobby open — share the code, then press "Start Tournament" when everyone joins. Everyone starts at 0!');
    }else if(status==='finished'){
     archiveFinished(tourData);
     const top=tourData.members?.[0];
@@ -259,8 +298,8 @@
      :`🏁 Tournament finished!${top&&top.mins>0?` Winner: ${top.name} 🏆 (${toUnit(top.mins)} ${unitLabel()})`:''}`;
    }else{
     banner.textContent=tourData.endsAt
-     ?(isAr()?`🟢 شغّالة الآن · ${fmtLeft(tourData.endsAt)}`:`🟢 Live · ${fmtLeft(tourData.endsAt)}`)
-     :(isAr()?'🟢 شغّالة الآن · سباق مفتوح لحد ما حد يوصل للهدف':'🟢 Live · Open race until someone hits the goal');
+     ?(isAr()?`🟢 ${isOpenGoal?'معسكر مفتوح شغّال':'شغّالة الآن'} · ${fmtLeft(tourData.endsAt)}`:`🟢 ${isOpenGoal?'Open camp live':'Live'} · ${fmtLeft(tourData.endsAt)}`)
+     :(isAr()?(isOpenGoal?'🟢 معسكر مفتوح شغّال الآن · بدون هدف محدد':'🟢 شغّالة الآن · سباق مفتوح لحد ما حد يوصل للهدف'):(isOpenGoal?'🟢 Open camp live · no fixed goal':'🟢 Live · Open race until someone hits the goal'));
    }
 
    // Action bar: Edit / Extend / Rematch (host-authenticated on server)
@@ -285,12 +324,19 @@
    }
 
    const info=el('div',box);info.className='tour-conv';
-   const durTxt=tourData.durationDays>0
-    ?(isAr()?`المدة: ${tourData.durationDays} يوم`:`Duration: ${tourData.durationDays} days`)
-    :(isAr()?'بدون حد زمني':'No time limit');
+   const endLabel=tourData.endsAt||tourData.targetEndsAt
+    ?fmtDate(tourData.endsAt||tourData.targetEndsAt)
+    :(tourData.endDate?fmtDate(endOfDayMs(tourData.endDate)):'');
+   const durTxt=endLabel
+    ?(isAr()?`حتى ${endLabel}`:`Until ${endLabel}`)
+    :(tourData.durationDays>0?(isAr()?`المدة: ${tourData.durationDays} يوم`:`Duration: ${tourData.durationDays} days`):(isAr()?'بدون حد زمني':'No time limit'));
    el('b',info,tourData.name);
-   info.append(' · '+(isAr()?'الهدف':'Goal')+': ');
-   info.insertAdjacentHTML('beforeend',convText(tourData.goalMin));
+   if(isOpenGoal){
+    info.append(' · '+(isAr()?'🏕️ معسكر مفتوح (بدون هدف)':'🏕️ Open camp (no goal)'));
+   }else{
+    info.append(' · '+(isAr()?'الهدف':'Goal')+': ');
+    info.insertAdjacentHTML('beforeend',convText(tourData.goalMin));
+   }
    info.append(' · '+durTxt);
 
    const uRow=el('div',box);uRow.className='tour-units';
@@ -305,26 +351,43 @@
    if(!mems.length){
     el('small',list,isAr()?'لسه مفيش مشاركين.':'No participants yet.');
    }else{
+    const topMins=Math.max(0,...mems.map(x=>+x.mins||0));
     mems.forEach((m,i)=>{
      const isWin=m.done||m.winner;
-     const item=el('div',list);item.className='tour-item'+(isWin?' win':'');
+     const isLead=!isOpenGoal?false:(status==='active'&&i===0&&m.mins>0);
+     const item=el('div',list);item.className='tour-item'+(isWin?' win':isLead?' lead':'');
      const top=el('div',item);top.className='tour-item-top';
      const medal=status==='waiting'?'👤':i===0?'🥇':i===1?'🥈':i===2?'🥉':`#${i+1}`;
      const nm=el('span',top,`${medal} ${m.name}${m.live?' 🟢':''}${isWin?' 🏆':''}`);
      nm.className='tour-name';
-     el('span',top,`${toUnit(m.mins)} / ${toUnit(tourData.goalMin)} ${unitLabel()}`);
+     el('span',top,isOpenGoal?`${toUnit(m.mins)} ${unitLabel()}`:`${toUnit(m.mins)} / ${toUnit(tourData.goalMin)} ${unitLabel()}`);
      const bar=el('div',item);bar.className='tour-bar';
-     const fill=el('i',bar);fill.style.width=`${Math.min(100,m.pct||0)}%`;
+     const relPct=isOpenGoal?(topMins>0?Math.round((+m.mins||0)/topMins*100):0):Math.min(100,m.pct||0);
+     const fill=el('i',bar);fill.style.width=`${relPct}%`;
      const meta=el('div',item);meta.className='tour-meta';
-     const rem=Math.max(0,tourData.goalMin-m.mins);
-     el('span',meta,
-      status==='waiting'
-       ?(isAr()?'جاهز · هيبدأ من 0':'Ready · starts at 0')
-       :isWin
-        ?(isAr()?(m.winner&&!m.done?'أعلى نتيجة 🏆':'وصل للهدف 🏆'):(m.winner&&!m.done?'Highest score 🏆':'Goal reached 🏆'))
-        :(isAr()?`باقي ${toUnit(rem)} ${unitLabel()}`:`${toUnit(rem)} ${unitLabel()} left`)
-     );
-     el('span',meta,`${m.pct||0}%`);
+     if(isOpenGoal){
+      const gap=Math.max(0,topMins-(+m.mins||0));
+      el('span',meta,
+       status==='waiting'
+        ?(isAr()?'جاهز · هيبدأ من 0':'Ready · starts at 0')
+        :isWin
+         ?(isAr()?'بطل المعسكر 🏆':'Camp champion 🏆')
+         :(i===0&&m.mins>0
+          ?(isAr()?'المتصدر حاليًا 🔥':'Leading 🔥')
+          :(topMins>0?(isAr()?`فرق ${toUnit(gap)} ${unitLabel()} عن الأول`:`${toUnit(gap)} ${unitLabel()} behind #1`):(isAr()?'لسه محدش بدأ':'No time yet')))
+      );
+      el('span',meta,status==='waiting'?'—':(isAr()?`المركز #${i+1}`:`Rank #${i+1}`));
+     }else{
+      const rem=Math.max(0,tourData.goalMin-m.mins);
+      el('span',meta,
+       status==='waiting'
+        ?(isAr()?'جاهز · هيبدأ من 0':'Ready · starts at 0')
+        :isWin
+         ?(isAr()?(m.winner&&!m.done?'أعلى نتيجة 🏆':'وصل للهدف 🏆'):(m.winner&&!m.done?'Highest score 🏆':'Goal reached 🏆'))
+         :(isAr()?`باقي ${toUnit(rem)} ${unitLabel()}`:`${toUnit(rem)} ${unitLabel()} left`)
+      );
+      el('span',meta,`${m.pct||0}%`);
+     }
     });
    }
    el('small',box,isAr()?'وقتك في الليدر بورد الخاص محسوب عادي من غير أي تغيير.':'Your leaderboard time stays counted normally.');
@@ -369,30 +432,75 @@
    nin.placeholder=isAr()?'اسم المسابقة (مثال: تحدي الإخوة)':'Tournament name (e.g. Sibling Race)';
    nin.maxLength=20;
 
+   let isOpenGoal=false;
+   const gTog=el('div',box);gTog.className='tour-goal-toggle';
+   const bGoal=el('button',gTog,isAr()?'🎯 بهدف محدد':'🎯 With goal');bGoal.type='button';bGoal.className='on';
+   const bOpen=el('button',gTog,isAr()?'🏕️ معسكر مفتوح (بدون هدف)':'🏕️ Open camp (no goal)');bOpen.type='button';
+
    const r2=el('div',box);r2.className='tour-row';
    const gin=el('input',r2);gin.type='number';gin.min='1';gin.value='2000';gin.style.width='110px';
    const usel=el('select',r2);
    [['min',isAr()?'دقيقة':'Minutes'],['hr',isAr()?'ساعة':'Hours'],['day',isAr()?'يوم':'Days']].forEach(([v,lbl])=>{const o=el('option',usel,lbl);o.value=v});
    const conv=el('div',box);conv.className='tour-conv';
+   const campNote=el('div',box,isAr()?'هيتحسب مجموع مذاكرة الكل طول الفترة من غير سقف محدد — مثالي لمعسكر الامتحانات جنب المسابقات القصيرة.':'Tracks everyone’s total study time with no cap — great for exam camps alongside short races.');
+   campNote.className='tour-camp-note';campNote.style.display='none';
+
    const getGoalMin=()=>{const val=Math.max(0.1,+gin.value||0);return Math.round(usel.value==='hr'?val*60:usel.value==='day'?val*1440:val)};
    const updConv=()=>{conv.innerHTML=convText(getGoalMin())};
    gin.oninput=updConv;usel.onchange=updConv;updConv();
 
+   const setGoalMode=(open)=>{
+    isOpenGoal=open;
+    bGoal.className=open?'':'on';
+    bOpen.className=open?'on':'';
+    r2.style.display=open?'none':'flex';
+    conv.style.display=open?'none':'block';
+    campNote.style.display=open?'block':'none';
+   };
+   bGoal.onclick=()=>setGoalMode(false);
+   bOpen.onclick=()=>setGoalMode(true);
+
    const r3=el('div',box);r3.className='tour-row';
-   el('small',r3,isAr()?'مدة المسابقة:':'Duration:').style.color='var(--mute)';
+   el('small',r3,isAr()?'المدة / الانتهاء:':'Duration / End:').style.color='var(--mute)';
    const dsel=el('select',r3);
-   [['0',isAr()?'مفتوحة لحد ما حد يوصل للهدف':'Open until goal is hit'],['3',isAr()?'3 أيام':'3 days'],['7',isAr()?'7 أيام (أسبوع)':'7 days (1 week)'],['14',isAr()?'14 يوم (أسبوعين)':'14 days (2 weeks)'],['30',isAr()?'30 يوم (شهر)':'30 days (1 month)'],['custom',isAr()?'مخصّص (حدد الأيام)':'Custom (days)']].forEach(([v,lbl])=>{const o=el('option',dsel,lbl);o.value=v});
+   [['date',isAr()?'📅 تاريخ انتهاء محدد':'📅 Specific end date'],['0',isAr()?'مفتوحة بدون تاريخ انتهاء':'Open (no end date)'],['3',isAr()?'3 أيام':'3 days'],['7',isAr()?'7 أيام (أسبوع)':'7 days (1 week)'],['14',isAr()?'14 يوم (أسبوعين)':'14 days (2 weeks)'],['30',isAr()?'30 يوم (شهر)':'30 days (1 month)'],['custom',isAr()?'مخصّص (حدد الأيام)':'Custom (days)']].forEach(([v,lbl])=>{const o=el('option',dsel,lbl);o.value=v});
    dsel.value='7';
    const dCustom=el('input',r3);dCustom.type='number';dCustom.min='1';dCustom.max='365';dCustom.value='8';dCustom.style.cssText='width:78px;display:none';
    const dUnit=el('small',r3,isAr()?'يوم':'days');dUnit.style.cssText='color:var(--mute);display:none';
-   dsel.onchange=()=>{const show=dsel.value==='custom';dCustom.style.display=show?'inline-block':'none';dUnit.style.display=show?'inline':'none'};
+   const dDate=el('input',r3);dDate.type='date';dDate.className='tour-date-in';dDate.min=day(0);dDate.value=day(22);dDate.style.display='none';
+   const dInfo=el('small',r3,'');dInfo.style.cssText='color:var(--lamp);font-weight:600;display:none';
+   const syncDateInfo=()=>{
+    if(dsel.value!=='date'){dInfo.style.display='none';return}
+    const dd=daysUntil(dDate.value);
+    dInfo.textContent=dd>0?(isAr()?`(${dd} يوم من النهارده)`:`(${dd} days from today)`):'';
+    dInfo.style.display=dd>0?'inline':'none';
+   };
+   dDate.oninput=syncDateInfo;dDate.onchange=syncDateInfo;
+   dsel.onchange=()=>{
+    const showC=dsel.value==='custom',showD=dsel.value==='date';
+    dCustom.style.display=showC?'inline-block':'none';
+    dUnit.style.display=showC?'inline':'none';
+    dDate.style.display=showD?'inline-block':'none';
+    syncDateInfo();
+   };
+
    const cBtn=el('button',box,tourBusy?(isAr()?'جاري الإنشاء...':'Creating...'):(isAr()?'إنشاء المسابقة وتوليد الكود':'Create tournament & get code'));
    cBtn.type='button';cBtn.disabled=tourBusy;cBtn.style.width='100%';
    cBtn.onclick=async()=>{
-    const goalMin=Math.max(10,getGoalMin());
+    const payload={
+     op:'create',
+     title:nin.value.trim()||(isOpenGoal?(isAr()?'معسكر المذاكرة':'Study Camp'):(isAr()?'مسابقة المذاكرة':'Study Tournament')),
+     openGoal:isOpenGoal,
+     goalMin:isOpenGoal?0:Math.max(10,getGoalMin()),
+     durationDays:dsel.value==='custom'?Math.max(1,Math.min(365,Math.round(+dCustom.value||1))):(dsel.value==='date'?0:(+dsel.value||0))
+    };
+    if(dsel.value==='date'&&dDate.value){
+     payload.endDate=dDate.value;
+     payload.endsAt=endOfDayMs(dDate.value);
+    }
     tourBusy=true;tourErr='';renderTour();
     try{
-     tourData=await tourReq({op:'create',title:nin.value.trim()||(isAr()?'مسابقة المذاكرة':'Study Tournament'),goalMin,durationDays:dsel.value==='custom'?Math.max(1,Math.min(365,Math.round(+dCustom.value||1))):(+dsel.value||0)});
+     tourData=await tourReq(payload);
      activeCode=tourData.code;S.tourCode=activeCode;save();
     }catch(e){tourErr=e.message}
     tourBusy=false;renderTour();
