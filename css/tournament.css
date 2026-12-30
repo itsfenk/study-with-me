@@ -112,3 +112,24 @@ html[data-mode="light"] .tour-err{color:#dc2626}
 html[data-mode="light"] .tour-status.waiting{background:#fef3c7;border-color:#f59e0b;color:#78350f}
 html[data-mode="light"] .tour-status.active{background:#dcfce7;border-color:#22c55e;color:#14532d}
 html[data-mode="light"] .tour-status.finished{background:#fef9c3;border-color:#eab308;color:#713f12}
+
+/* v12.1: Multi-tournament pills, Edit/Extend/Rematch panels & Archive */
+.tour-pills{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tour-pills button{padding:5px 12px;border-radius:99px;font-size:12px;font-weight:600;background:var(--panel);border:1px solid var(--line);color:var(--mute)}
+.tour-pills button.on{background:var(--lamp);border-color:var(--lamp);color:#1d1408}
+.tour-pill-new{border-style:dashed!important;color:var(--lamp)!important}
+.tour-actions{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.tour-actions button{padding:6px 12px;border-radius:10px;font-size:12px;font-weight:600;background:var(--panel);border:1px solid var(--line);color:var(--ink)}
+.tour-actions button.on{border-color:var(--lamp);color:var(--lamp);background:color-mix(in srgb,var(--lamp) 14%,var(--panel))}
+.tour-panel{padding:12px;border-radius:14px;margin:8px 0 12px;background:var(--panel);border:1px solid color-mix(in srgb,var(--lamp) 45%,var(--line));display:flex;flex-direction:column;gap:8px}
+.tour-panel b{font-size:13px;color:var(--lamp)}
+.tour-btn-pri{background:var(--lamp)!important;border-color:var(--lamp)!important;color:#1d1408!important;font-weight:700!important}
+.tour-archive{margin-top:12px;padding:10px 12px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.tour-archive summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--ink);user-select:none}
+.tour-arch-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.tour-arch-item{padding:10px 12px;border-radius:12px;background:var(--soft);border:1px solid var(--line)}
+.tour-arch-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.tour-arch-top small{color:var(--mute);font-size:11px}
+.tour-arch-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--lamp);font-weight:600}
+.tour-arch-mems{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tour-arch-mems span{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--panel);border:1px solid var(--line);color:var(--mute)}

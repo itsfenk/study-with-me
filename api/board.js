@@ -6,7 +6,7 @@ const URL_ = find(/(KV_REST_API_URL|UPSTASH_REDIS_REST_URL)$/);
 const KEY = find(/(KV_REST_API_TOKEN|UPSTASH_REDIS_REST_TOKEN)$/);
 
 const MAX_BODY = 220000, MAX_STATE = 150000, MAX_USERS = 500, MAX_MEMBERS = 30;
-const STATE_KEYS = ['tasks', 'park', 'revs', 'sub', 'subGoals', 'plan', 'plans', 'exam', 'exams', 'calTiers', 'goal', 'tech', 'cf', 'cb', 'cl', 'cn', 'theme', 'treeStyle', 'mode', 'ui', 'uiLang', 'keys', 'sessions', 'resources', 'breakLinks', 'rewards', 'wirdUrl', 'wirdDoneDay', 'breakLog', 'trophies', 'tourCode', 'tourUnit', 'tourTokens', 'cur', 'scene', 'intent', 'auto', 'away', 'bi', 'buddy', 'calcDays', 'calcHrs', 'clock', 'featCheckin', 'followRoom', 'font', 'fx', 'lang', 'lastEnergy', 'lbRange', 'notif', 'nudgeTab', 'revMastered', 'room', 'trees', 'calMode', 'groupCode', 'groups', 'groupTokens'];
+const STATE_KEYS = ['tasks', 'park', 'revs', 'sub', 'subGoals', 'plan', 'plans', 'exam', 'exams', 'calTiers', 'goal', 'tech', 'cf', 'cb', 'cl', 'cn', 'theme', 'treeStyle', 'mode', 'ui', 'uiLang', 'keys', 'sessions', 'resources', 'breakLinks', 'rewards', 'wirdUrl', 'wirdDoneDay', 'breakLog', 'trophies', 'tourCode', 'tourUnit', 'tourTokens', 'cur', 'scene', 'intent', 'auto', 'away', 'bi', 'buddy', 'calcDays', 'calcHrs', 'clock', 'featCheckin', 'followRoom', 'font', 'fx', 'lang', 'lastEnergy', 'lbRange', 'notif', 'nudgeTab', 'revMastered', 'room', 'trees', 'calMode', 'groupCode', 'groups', 'groupTokens', 'tours', 'tourArchive'];
 
 async function call(path, body) {
   const r = await fetch(URL_ + path, { method: 'POST', headers: { Authorization: `Bearer ${KEY}` }, body: JSON.stringify(body) });
@@ -248,6 +248,116 @@ async function tournament(body, ip, res) {
       ['EXPIRE', 'sr:tourm:' + code, TOUR_TTL],
     ]);
     return res.json({ tournament: await readTour(code) });
+  }
+
+  // Host-only helper
+  const requireHost = async (tCode) => {
+    const raw = await redis('GET', 'sr:tour:' + tCode);
+    if (!raw) return { err: [404, 'مفيش مسابقة بالكود ده.'] };
+    const meta = JSON.parse(raw);
+    if (meta.hostId) {
+      const isHostId = uid === meta.hostId;
+      const okTok = verifyHash(meta.hostTokenHash, body.token) || await verifyAccountToken(meta.hostId, body.token);
+      if (!isHostId || !okTok) return { err: [403, 'المضيف بس يقدر يعدّل المسابقة.'] };
+    }
+    return { meta };
+  };
+
+  if (op === 'edit') {
+    const { meta, err } = await requireHost(code);
+    if (err) return res.status(err[0]).json({ error: err[1] });
+    if (body.title !== undefined) meta.name = cleanName(body.title) || meta.name;
+    if (body.goalMin !== undefined) meta.goalMin = Math.max(10, Math.min(525600, Math.round(+body.goalMin || meta.goalMin)));
+    if (body.durationDays !== undefined) {
+      const dd = Math.max(0, Math.min(365, Math.round(+body.durationDays || 0)));
+      meta.durationDays = dd;
+      if (meta.startedAt > 0) {
+        meta.endsAt = dd > 0 ? meta.startedAt + dd * 86400000 : 0;
+        if (!meta.endsAt || meta.endsAt > Date.now()) { meta.status = 'active'; delete meta.final; }
+      }
+    }
+    await redis('SET', 'sr:tour:' + code, JSON.stringify(meta), 'EX', TOUR_TTL);
+    return res.json({ tournament: await readTour(code) });
+  }
+
+  if (op === 'extend') {
+    const { meta, err } = await requireHost(code);
+    if (err) return res.status(err[0]).json({ error: err[1] });
+    const addGoal = Math.max(0, Math.min(525600, Math.round(+body.addGoalMin || 0)));
+    const addDays = Math.max(0, Math.min(365, Math.round(+body.addDays || 0)));
+    if (body.goalMin !== undefined) meta.goalMin = Math.max(10, Math.min(525600, Math.round(+body.goalMin || meta.goalMin)));
+    else if (addGoal > 0) meta.goalMin = Math.min(525600, (meta.goalMin || 0) + addGoal);
+    const now = Date.now();
+    if (!meta.startedAt) meta.startedAt = now;
+    if (addDays > 0) {
+      const baseEnd = meta.endsAt && meta.endsAt > now ? meta.endsAt : now;
+      meta.endsAt = baseEnd + addDays * 86400000;
+      meta.durationDays = Math.max(meta.durationDays || 0, Math.ceil((meta.endsAt - meta.startedAt) / 86400000));
+    } else if (body.openEnded) {
+      meta.endsAt = 0;
+      meta.durationDays = 0;
+    }
+    meta.status = 'active';
+    delete meta.final;
+    await redis('SET', 'sr:tour:' + code, JSON.stringify(meta), 'EX', TOUR_TTL);
+    return res.json({ tournament: await readTour(code) });
+  }
+
+  if (op === 'rematch') {
+    const { meta, err } = await requireHost(code);
+    if (err) return res.status(err[0]).json({ error: err[1] });
+    if (await limited('newtour:' + ip, 15, 3600)) return res.status(429).json({ error: 'أنشأت مسابقات كتير. استنى شوية.' });
+    const flat = await redis('HGETALL', 'sr:tourm:' + code);
+    const entries = [];
+    for (let i = 0; i < (flat || []).length; i += 2) entries.push([flat[i], JSON.parse(flat[i + 1])]);
+    const userRaws = entries.length ? await pipeline(entries.map(([k]) => ['HGET', 'sr:users', k])) : [];
+    const newTitle = cleanName(body.title) || (meta.name + ' #2').slice(0, 20);
+    const newGoal = Math.max(10, Math.min(525600, Math.round(+body.goalMin || meta.goalMin || 2000)));
+    const newDays = Math.max(0, Math.min(365, Math.round(body.durationDays !== undefined ? +body.durationDays : (meta.durationDays || 7))));
+    const startNow = body.startNow !== false;
+    const startDay = /^\d{4}-\d\d-\d\d$/.test(body.today) && body.today >= dayStr(-1) && body.today <= dayStr(1) ? body.today : dayStr(0);
+    const now = Date.now();
+    let newCode = '';
+    const newHostToken = crypto.randomUUID();
+    for (let i = 0; i < 6; i++) {
+      const tryCode = genTourCode();
+      const newMeta = {
+        code: tryCode,
+        name: newTitle,
+        goalMin: newGoal,
+        durationDays: newDays,
+        status: startNow ? 'active' : 'waiting',
+        startDay: startNow ? startDay : undefined,
+        startedAt: startNow ? now : 0,
+        endsAt: startNow && newDays > 0 ? now + newDays * 86400000 : 0,
+        host: meta.host || rawName,
+        hostId: meta.hostId || uid,
+        hostTokenHash: hash(newHostToken),
+        prevCode: code,
+        createdAt: now
+      };
+      const ok = await redis('SET', 'sr:tour:' + tryCode, JSON.stringify(newMeta), 'EX', TOUR_TTL, 'NX');
+      if (ok) { newCode = tryCode; break; }
+    }
+    if (!newCode) return res.status(500).json({ error: 'تعذّر توليد كود المسابقة الجديدة.' });
+    const cmds = [];
+    entries.forEach(([k, info], idx) => {
+      const u = userRaws[idx] ? JSON.parse(userRaws[idx]) : null;
+      const log = u && u.log ? u.log : (info.log || {});
+      const base = startNow ? Math.round(+log[startDay] || 0) : Math.round(sumAll(log));
+      cmds.push(['HSET', 'sr:tourm:' + newCode, k, JSON.stringify({
+        name: (u && u.name) || info.name,
+        authHash: k === (meta.hostId || uid) ? hash(newHostToken) : info.authHash,
+        log,
+        baseline: base,
+        joinedAt: now
+      })]);
+      cmds.push(['HSET', 'sr:utour:' + k, newCode, '1']);
+      cmds.push(['EXPIRE', 'sr:utour:' + k, TOUR_TTL]);
+    });
+    cmds.push(['EXPIRE', 'sr:tourm:' + newCode, TOUR_TTL]);
+    if (cmds.length) await pipeline(cmds);
+    return res.json({ tournament: await readTour(newCode), hostToken: newHostToken, memberToken: newHostToken });
   }
 
   if (op === 'leave') {
