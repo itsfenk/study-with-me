@@ -1,6 +1,6 @@
 /* Study Room service worker: precached app shell for offline use,
    network-first everywhere else so deploys go live immediately, fonts cache-first. */
-const VER = 'qabas-v130';
+const VER = 'qabas-v131';
 const SHELL = ['/', '/js/layout-loader.js', '/js/next-up.js', '/js/mistakes.js', '/css/next-up.css', '/css/contrast.css', '/js/contrast.js', '/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/icon-512.png', '/css/deck.css', '/css/modes-hub.css', '/js/modes-hub.js', '/assets/avatars/is_m1.webp', '/assets/avatars/is_m2.webp', '/assets/avatars/is_m3.webp', '/assets/avatars/is_m4.webp', '/assets/avatars/is_f1.webp', '/assets/avatars/is_f2.webp', '/assets/avatars/is_f3.webp', '/assets/avatars/is_f4.webp',  '/js/deck-layout.js', '/js/hooks.js',
   '/js/core.js',
   '/js/smart-study.js', '/js/polish-ux.js', '/js/subjects-timeline.js', '/css/subjects-timeline.css', '/css/scene-hub.css', '/js/scene-hub.js', '/css/cozy-layout.css', '/js/cozy-layout.js', '/css/luxe-layout.css', '/js/luxe-layout.js', '/css/home-extras.css', '/js/home-extras.js', '/css/glass-layout.css', '/js/glass-layout.js', '/css/hud-layout.css', '/js/hud-layout.js', '/assets/avatars/s1.webp', '/assets/avatars/s2.webp', '/assets/avatars/s3.webp', '/assets/avatars/s4.webp', '/assets/avatars/m1.webp', '/assets/avatars/m2.webp', '/assets/avatars/f1.webp', '/assets/avatars/f2.webp', '/assets/avatars/m3.webp', '/assets/avatars/m4.webp', '/assets/avatars/f3.webp', '/assets/avatars/f4.webp', '/css/avatars.css', '/js/avatars.js', '/css/smart-study.css', '/css/polish-ux.css',

@@ -773,3 +773,52 @@ body[data-ui="luxe"] .lx-add-sub-btn {
 body[data-ui="luxe"] .lx-add-sub-btn:hover {
   filter: brightness(1.12);
 }
+
+/* ---- v13.0.1: Never crush .lx-stage shorter than buttons / .sr-pick ---- */
+body[data-ui="luxe"] #luxe-shell {
+  height: auto !important;
+  min-height: 100dvh !important;
+  overflow-y: auto !important;
+}
+body[data-ui="luxe"] .lx-main {
+  overflow: visible !important;
+  height: auto !important;
+}
+body[data-ui="luxe"] .lx-stage {
+  flex: 0 0 auto !important;
+  height: auto !important;
+  min-height: 256px !important;
+  overflow: visible !important;
+  padding: 24px 30px 26px !important;
+  align-items: center !important;
+}
+body[data-ui="luxe"] .lx-stage-left {
+  padding-bottom: 4px !important;
+  gap: 10px !important;
+}
+body[data-ui="luxe"] .lx-portrait {
+  max-height: 228px !important;
+  height: auto !important;
+  align-self: flex-end !important;
+  overflow: hidden !important;
+}
+body[data-ui="luxe"] .lx-portrait img {
+  max-height: 224px !important;
+  width: auto !important;
+  height: auto !important;
+  object-fit: contain !important;
+}
+body[data-ui="luxe"] .lx-kicker-sub {
+  border-bottom: none !important;
+  background: var(--lx-accent-soft) !important;
+  color: var(--lx-accent) !important;
+  padding: 2px 9px !important;
+  border-radius: 999px !important;
+  font-weight: 700 !important;
+  line-height: 1.4 !important;
+}
+body[data-ui="luxe"] .lx-kicker {
+  gap: 8px !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+}
