@@ -1,6 +1,6 @@
 {
- "name": "Study Room",
- "short_name": "Study Room",
+ "name": "Qabas — قَبَس",
+ "short_name": "Qabas",
  "description": "Pomodoro and deep-work timer with sounds, streaks and a friendly leaderboard.",
  "start_url": "/",
  "scope": "/",

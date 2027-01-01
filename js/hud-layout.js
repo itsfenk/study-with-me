@@ -31,7 +31,7 @@
  // Top command bar
  const bar=el('header',shell);bar.className='hd-bar';
  const brand=el('button',bar);brand.type='button';brand.className='hd-brand';
- brand.innerHTML='<img src="icon.svg" alt="SR"><span>STUDY_HUD</span>';
+ brand.innerHTML='<img src="icon.svg" alt="SR"><span>QABAS_HUD</span>';
  brand.onclick=()=>hdNav('Timer');
 
  const nav=el('nav',bar);nav.className='hd-nav';

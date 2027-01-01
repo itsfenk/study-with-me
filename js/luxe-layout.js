@@ -59,7 +59,7 @@
  // Top editorial nav bar
  const bar=el('header',shell);bar.className='lx-bar';
  const brand=el('button',bar);brand.type='button';brand.className='lx-brand';
- brand.innerHTML='<img src="icon.svg" alt="Study Room"><span>Study Room</span>';
+ brand.innerHTML='<img src="icon.svg" alt="Qabas"><span>Study Room</span>';
  brand.onclick=()=>luxeNav('Timer');
 
  const nav=el('nav',bar);nav.className='lx-nav';
@@ -137,7 +137,11 @@
  // Box 2: Subjects Portfolio
  const b2=el('div',strip);b2.className='lx-box';
  const b2h=el('div',b2);b2h.className='lx-box-head';
- const b2lbl=el('small',b2h,'');const b2lnk=el('button',b2h,'');b2lnk.type='button';b2lnk.onclick=()=>luxeNav('Progress');
+ const b2lbl=el('small',b2h,'');
+ const b2acts=el('div',b2h);b2acts.style.cssText='display:inline-flex;align-items:center;gap:8px;';
+ const b2add=el('button',b2acts,'+');b2add.type='button';b2add.className='lx-add-sub-btn';
+ b2add.onclick=()=>{if(typeof window.srOpenSubjectPicker==='function')window.srOpenSubjectPicker();else luxeNav('Progress')};
+ const b2lnk=el('button',b2acts,'');b2lnk.type='button';b2lnk.onclick=()=>luxeNav('Progress');
  const subList=el('div',b2);subList.className='lx-sub-pills';
 
  // Box 3: Camps & Total Hours
@@ -186,7 +190,7 @@
   const stk=typeof streak==='function'?streak(S.log):0;
   b1lbl.textContent=L('هدف اليوم','DAILY GOAL');
   b1lnk.textContent=L('التقدم','Progress');
-  b1val.textContent=`${todayMin} / ${goal}m`;
+  b1val.innerHTML=`<span dir="ltr" style="unicode-bidi:isolate">${todayMin} / ${goal}</span> <small style="font-size:.55em;opacity:.72">${isAr()?'د':'m'}</small>`;
   b1fill.style.width=pct+'%';
   b1note.textContent=L(`🔥 استمرارية ${stk} يوم · ${pct}% من الهدف`,`🔥 ${stk}-day streak · ${pct}% achieved`);
 
@@ -197,7 +201,7 @@
   const allSubs=known.concat(extra.map(k=>({name:k,icon:'📘'})));
   if(!allSubs.length)allSubs.push({name:'General',icon:'📘'});
   b2lbl.textContent=L('المواد','SUBJECTS');
-  b2lnk.textContent=L('إدارة','Manage');
+  b2add.textContent=L('+ إضافة','+ Add');b2lnk.textContent=L('إدارة','Manage');
   subList.textContent='';
   allSubs.slice(0,3).forEach(sub=>{
    const row=el('button',subList);row.type='button';row.className='lx-sub-row';
@@ -226,7 +230,8 @@
   const phTxt=onBrk?L('استراحة','Break'):(running?L('جاري التركيز','Focusing'):L('جاهز','Ready'));
   const subTxt=getCurSub();
   const stk=typeof streak==='function'?streak(S.log):0;
-  kicker.innerHTML=`<span>${phTxt}</span><span class="sep">·</span><span class="mut">${escHtml(subTxt)}</span><span class="sep">·</span><span class="mut">🔥 ${stk}${isAr()?'ي':'d'}</span>`;
+  kicker.innerHTML=`<span>${phTxt}</span><span class="sep">·</span><span class="lx-kicker-sub" title="${L('تغيير أو إضافة مادة','Switch or add subject')}">${escHtml(subTxt)} ▾</span><span class="sep">·</span><span class="mut">🔥 ${stk}${isAr()?'ي':'d'}</span>`;
+  const kSub=kicker.querySelector('.lx-kicker-sub');if(kSub)kSub.onclick=()=>{if(typeof window.srOpenSubjectPicker==='function')window.srOpenSubjectPicker()};
   bGo.textContent=gEl?.textContent?.trim()||(running?L('إيقاف','Pause'):L('ابدأ','Start'));
   bSkip.textContent=L('إنهاء المرحلة','End phase');
   bRst.textContent=L('إعادة','Reset');
@@ -256,7 +261,7 @@
  };
 
  const renderAll=()=>{
-  try{brand.querySelector('span').textContent=isAr()?'غرفة المذاكرة':'Study Room'}catch(e){}
+  try{brand.querySelector('span').textContent=isAr()?'قَبَس':'Qabas'}catch(e){}
   try{syncModeIco()}catch(e){}
   try{syncAvatar()}catch(e){}
   try{renderStrip()}catch(e){}

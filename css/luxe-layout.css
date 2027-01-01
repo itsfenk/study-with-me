@@ -672,3 +672,104 @@ html[data-mode="light"][data-theme="Ocean"] body[data-ui="luxe"]    { --lx-accen
 html[data-mode="light"][data-theme="Matcha"] body[data-ui="luxe"]   { --lx-accent: #3f6212; --lx-accent-soft: rgba(63, 98, 18, 0.14); }
 html[data-mode="light"][data-theme="Midnight"] body[data-ui="luxe"] { --lx-accent: #3730a3; --lx-accent-soft: rgba(55, 48, 163, 0.14); }
 html[data-mode="light"] body[data-ui="luxe"] .lx-btn-gold { color: #ffffff !important; }
+
+/* ---- v12.31: Fix portrait & technique picker overflow inside Luxe stage ---- */
+body[data-ui="luxe"] #luxe-home {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 16px !important;
+  overflow: visible !important;
+}
+body[data-ui="luxe"] .lx-stage {
+  overflow: hidden !important;
+  height: auto !important;
+  min-height: 256px !important;
+  align-items: center !important;
+  padding: 22px 28px !important;
+  position: relative !important;
+  z-index: 1 !important;
+}
+body[data-ui="luxe"] .lx-strip {
+  position: relative !important;
+  z-index: 2 !important;
+  flex-shrink: 0 !important;
+}
+body[data-ui="luxe"] .lx-portrait {
+  display: flex !important;
+  align-items: flex-end !important;
+  justify-content: center !important;
+  height: 100% !important;
+  max-height: 260px !important;
+  overflow: hidden !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  position: relative !important;
+  align-self: stretch !important;
+}
+body[data-ui="luxe"] .lx-portrait img {
+  position: static !important;
+  width: auto !important;
+  max-width: 100% !important;
+  height: auto !important;
+  max-height: 240px !important;
+  object-fit: contain !important;
+  object-position: bottom center !important;
+  margin: 0 !important;
+  transform: none !important;
+}
+body[data-ui="luxe"] .lx-stage-left .sr-pick {
+  justify-content: flex-start !important;
+  margin-top: 6px !important;
+  gap: 8px !important;
+  font-size: 12px !important;
+  color: var(--lx-mute) !important;
+  max-width: 100% !important;
+}
+body[data-ui="luxe"] .lx-stage-left .sr-pick select,
+body[data-ui="luxe"] .lx-stage-left .sr-pick input {
+  padding: 5px 10px !important;
+  border-radius: 10px !important;
+  border: 1px solid var(--lx-line) !important;
+  background: rgba(127, 127, 127, 0.10) !important;
+  color: var(--lx-ink) !important;
+  font-size: 12px !important;
+  outline: none !important;
+}
+body[data-ui="luxe"] .lx-stage-left .sr-pick select:focus,
+body[data-ui="luxe"] .lx-stage-left .sr-pick input:focus {
+  border-color: var(--lx-accent) !important;
+}
+body[data-ui="luxe"] .lx-stage-left .sr-pick-row {
+  display: inline-flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+body[data-ui="luxe"] .lx-stage-left .sr-pick-row label {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  white-space: nowrap !important;
+}
+body[data-ui="luxe"] .lx-kicker-sub {
+  cursor: pointer !important;
+  border-bottom: 1px dashed var(--lx-accent) !important;
+  padding-bottom: 1px !important;
+  color: var(--lx-ink) !important;
+}
+body[data-ui="luxe"] .lx-kicker-sub:hover {
+  color: var(--lx-accent) !important;
+}
+body[data-ui="luxe"] .lx-add-sub-btn {
+  padding: 2px 9px !important;
+  border-radius: 999px !important;
+  border: 1px solid var(--lx-accent) !important;
+  background: var(--lx-accent-soft) !important;
+  color: var(--lx-accent) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+}
+body[data-ui="luxe"] .lx-add-sub-btn:hover {
+  filter: brightness(1.12);
+}

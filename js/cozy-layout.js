@@ -45,7 +45,7 @@
 
  // 1. Left Icon Rail
  const rail=el('aside',shell);rail.className='cz-rail';
- const brand=el('button',rail);brand.className='cz-brand';brand.type='button';brand.title='Study Room';brand.innerHTML='<img src="icon.svg" alt="Study Room">';
+ const brand=el('button',rail);brand.className='cz-brand';brand.type='button';brand.title='Qabas';brand.innerHTML='<img src="icon.svg" alt="Qabas">';
  brand.onclick=()=>cozyNav('Timer');
 
  const navList=el('nav',rail);navList.className='cz-nav-list';

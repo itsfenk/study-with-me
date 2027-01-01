@@ -11,7 +11,7 @@
    done:()=>{r.k=(r.k||0)+1;if(r.k>4){S.revs.splice(S.revs.indexOf(r),1);S.revMastered=(S.revMastered||0)+1}else r.due=day([1,3,7,14,30][r.k])}}));
   const plan=[];(S.plans||[]).forEach(p=>(p.items||[]).forEach(i=>{if(i&&!i.done&&i.d&&i.d<=today)plan.push({p,i})}));
   plan.sort((a,b)=>a.i.d.localeCompare(b.i.d)).forEach(({p,i})=>out.push({
-   why:(i.d<today?L('متأخر من خطة ','Overdue in '):L('النهارده في خطة ','Today in '))+p.name,title:i.n,doneText:L('خلصته','Done'),
+   why:(i.d<today?L('متأخر من خطة ','Overdue in '):L('النهارده في خطة ','Today in '))+p.name,title:i.n,subject:p.name,doneText:L('خلصته','Done'),
    done:()=>{i.done=true;S.exams=S.plans.map(x=>({name:x.name,date:x.date,items:x.items||[]}));const f=S.plans.find(x=>(x.items||[]).some(y=>!y.done))||S.plans[0];S.plan={name:f.name,date:f.date,items:f.items}}}));
   const week=new Set([0,1,2,3,4,5,6].map(n=>day(-n)));
   Object.entries(S.subGoals||{}).map(([name,h])=>{
@@ -25,7 +25,7 @@
  }
  function start(x){
   if(run&&!brk)return;
-  if(x.subject){const n=res(x.subject);window.srSelectSubject&&window.srSelectSubject(n)}
+  if(x.subject){const n=res(x.subject);S.cur=n;const ri=document.querySelector('input[list="subs"]');if(ri)ri.value=n;window.srSelectSubject&&window.srSelectSubject(n);window.dispatchEvent(new CustomEvent('sr-subject-change',{detail:n}))}
   if(brk)setup(false);
   const i=$('#intent');i.value=x.title;i.dispatchEvent(new Event('input',{bubbles:true}));S.intent=x.title;
   if(document.body.classList.contains('menu'))closePage();
@@ -40,7 +40,7 @@
    c.hidden=busy;c.dir=S.uiLang==='ar'?'rtl':'ltr';c.textContent='';
    el('div',c,L('هتذاكر إيه دلوقتي؟','What should you study now?')).className='nu-head';
    if(!x){el('p',c,L('مفيش حاجة مستحقة. ضيف مهمة، أو هدف أسبوعي لمادة، وأنا أقترحلك.','Nothing is due. Add a task or a weekly goal and a suggestion will show here.')).className='nu-why';return}
-   el('b',c,x.title).className='nu-title';
+   const bt=el('b',c,'');bt.className='nu-title';const bdi=el('bdi',bt,x.title);bdi.dir='auto';
    el('p',c,[x.why,x.note,x.subject&&x.subject!==x.title?x.subject:''].filter(Boolean).join('، ')).className='nu-why';
    const row=el('div',c);row.className='nu-acts';
    const go=el('button',row,L('ابدأ','Start'));go.type='button';go.className='nu-go';go.onclick=()=>start(x);
