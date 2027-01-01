@@ -53,8 +53,9 @@ body[data-ui="deck"] button:hover:not(.on):not(.cur):not([aria-pressed="true"]){
 /* secondary accent names follow the theme too (they were stuck on amber in dark mode) */
 body{--accent:var(--lamp);--acc:var(--lamp)}
 /* keep the home side cards readable over bright wallpapers */
-body[data-ui="deck"] #deckInfo .sr-home-hm,body[data-ui="deck"] #deckInfo>input{background:color-mix(in srgb,var(--panel) 88%,transparent)}
-body[data-ui="v3"] .sr-home-hm{background:color-mix(in srgb,var(--panel) 90%,transparent)}
+body[data-ui="deck"] #deckInfo>input{background:color-mix(in srgb,var(--panel) 88%,transparent)}
+.sr-home-hm{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* v14.3: removed opaque .sr-home-hm backdrop so wallpaper shines through .sr-hm-card like v12.23 */
 .sr-av-tab.on:not(#_){color:var(--on-lamp)!important}
 .sr-mode-pill button.on:not(#_){color:var(--on-lamp)!important}
 .sr-hm-seg button.on:not(#_){color:var(--on-lamp)!important}

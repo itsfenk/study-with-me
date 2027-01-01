@@ -31,12 +31,12 @@
  // Top command bar
  const bar=el('header',shell);bar.className='hd-bar';
  const brand=el('button',bar);brand.type='button';brand.className='hd-brand';
- brand.innerHTML='<img src="icon.svg" alt="SR"><span>QABAS_HUD</span>';
+ brand.innerHTML='<img src="icon.svg" alt="SR"><span>STUDY_HUD</span>';
  brand.onclick=()=>hdNav('Timer');
 
  const nav=el('nav',bar);nav.className='hd-nav';
  const available=['Timer',...[...document.querySelectorAll('#side section')].map(s=>s.dataset.n).filter(Boolean)];
- const order=['Timer','Tasks','Review','Rest','Scenes','Progress','Leaderboard','Trophies','Settings'].filter(n=>available.includes(n));
+ const order=['Timer','Tasks','Rest','Scenes','Progress','Leaderboard','Trophies','Settings'].filter(n=>available.includes(n)); /* Review archived */
  const navBtns={};
  order.forEach((n,i)=>{
   const b=el('button',nav,`0${i+1} ${n}`);b.type='button';

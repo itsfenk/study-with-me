@@ -45,12 +45,12 @@
 
  // 1. Left Icon Rail
  const rail=el('aside',shell);rail.className='cz-rail';
- const brand=el('button',rail);brand.className='cz-brand';brand.type='button';brand.title='Qabas';brand.innerHTML='<img src="icon.svg" alt="Qabas">';
+ const brand=el('button',rail);brand.className='cz-brand';brand.type='button';brand.title='Study Room';brand.innerHTML='<img src="icon.svg" alt="Study Room">';
  brand.onclick=()=>cozyNav('Timer');
 
  const navList=el('nav',rail);navList.className='cz-nav-list';
  const available=['Timer',...[...document.querySelectorAll('#side section')].map(s=>s.dataset.n).filter(Boolean)];
- const navOrder=['Timer','Tasks','Review','Sounds','Rest','Scenes','Progress','Leaderboard','Trophies','Settings']
+ const navOrder=['Timer','Tasks','Sounds','Rest','Scenes','Progress','Leaderboard','Trophies','Settings']
   .filter(n=>available.includes(n));
  const navBtns={};
  navOrder.forEach(n=>{
@@ -107,7 +107,7 @@
  const heroL=el('div',hero);heroL.className='cz-hero-left';
  const badges=el('div',heroL);badges.className='cz-hero-badges';
  const bPhase=el('span',badges,'');bPhase.className='cz-badge';
- const bSub=el('span',badges,'');bSub.className='cz-badge mute';
+ const bSub=el('span',badges,'');bSub.className='cz-badge mute';bSub.style.cursor='pointer';bSub.title=isAr()?'اضغط لتغيير المادة':'Click to change subject';bSub.onclick=e=>{e.stopPropagation();if(typeof window.srOpenSubjectPicker==='function')window.srOpenSubjectPicker();};
  const bStreak=el('span',badges,'');bStreak.className='cz-badge mute';
  const heroClk=el('div',heroL,'25:00');heroClk.className='cz-hero-clock';
  const heroIntent=el('input',heroL);heroIntent.type='text';heroIntent.className='cz-hero-intent';
@@ -256,16 +256,35 @@
   const h=m/60;
   return h>=10?Math.round(h)+'h':h.toFixed(1)+'h';
  };
- const syncAvatars=()=>{
-  const cur=curAvatar();
-  heroImg.src=cur.src;
-  heroImg.title=L('اضغط لتغيير الشخصية','Click to switch avatar');
-  Object.entries(avBtns).forEach(([id,b])=>{
-   b.classList.toggle('active',id===cur.id);
-   const av=AVATARS.find(x=>x.id===id);
-   if(av)b.title=isAr()?av.arLabel:av.label;
+ const renderFriendRail=()=>{
+  const members=(window.srGetBoardMembers?window.srGetBoardMembers():[]);
+  const myName=(S.online&&S.online.name?S.online.name:L('أنت','You')).trim();
+  const list=[{name:myName,avatar:S.avatar,live:typeof run!=='undefined'&&run,isMe:true}];
+  members.forEach(m=>{
+   if(!m||!m.name)return;
+   if(m.name.trim().toLowerCase()===myName.toLowerCase())return;
+   if(list.length<5)list.push(m);
+  });
+  avRail.querySelectorAll('.cz-av-btn').forEach(b=>b.remove());
+  const divEl=avRail.querySelector('.cz-av-divider');
+  list.forEach(m=>{
+   const b=document.createElement('button');b.type='button';b.className='cz-av-btn'+(m.isMe?' active':'');
+   b.title=m.isMe?`${m.name} — ${L('اضغط لتغيير الشخصية','Click to switch avatar')}`:`${m.name}`;
+   const node=window.srMakeAvatarNode?window.srMakeAvatarNode(m.isMe?S.avatar:m.avatar,m.name,'cz-av-face'):document.createElement('span');
+   if(node.tagName==='SPAN')node.style.cssText+='width:100%;height:100%;font-size:15px;';
+   else node.style.cssText='width:100%;height:100%;object-fit:cover;object-position:top center;display:block;';
+   b.appendChild(node);
+   if(m.live||m.isMe){const dot=document.createElement('span');dot.className='cz-av-dot';b.appendChild(dot)}
+   b.onclick=()=>{if(m.isMe&&window.srOpenAvatarPicker)window.srOpenAvatarPicker();else cozyNav('Leaderboard')};
+   if(divEl)avRail.insertBefore(b,divEl);else avRail.appendChild(b);
   });
  };
+ const syncAvatars=()=>{
+  heroImg.src=window.srAvatarSrc?window.srAvatarSrc(S.avatar):'assets/avatars/is_m1.webp';
+  heroImg.title=L('اضغط لتغيير الشخصية','Click to switch avatar');
+  renderFriendRail();
+ };
+ window.addEventListener('sr-board-update',()=>{if(active)renderFriendRail()});
 
  const renderSubjects=()=>{
   const minsMap=getSubjectMins();

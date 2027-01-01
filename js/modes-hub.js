@@ -23,7 +23,7 @@
   if(!S.playCfg.heatV2){S.playCfg.heatColors='theme';S.playCfg.heatV2=1}
   if(S.featHeatmap===undefined)S.featHeatmap=true;
  };
- ensure();
+ ensure();document.body.dataset.modeCat=S.activeMode||'study';
 
  const DIFF_MULT={easy:0.75,normal:1.0,hard:1.25};
  const fmtHrs=m=>{const h=(+m||0)/60;return h>=10?Math.round(h)+'h':h.toFixed(1)+'h'};
@@ -69,7 +69,7 @@
  const setMode=m=>{
   ensure();
   if(!MODES.some(x=>x.k===m))return;
-  S.activeMode=m;
+  S.activeMode=m;document.body.dataset.modeCat=m;
   save();
   window.dispatchEvent(new CustomEvent('sr-mode-change',{detail:m}));
   syncModePills();

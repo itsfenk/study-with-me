@@ -187,3 +187,6 @@ body.menu #qbs-pill { opacity: 0.72; }
   #qbs-pill { bottom: 8px; inset-inline-start: 8px; padding: 4px 9px; font-size: 10.5px; }
   #qbs-pill kbd { display: none; }
 }
+
+/* Hidden from all screens per user request; launched from Settings or Ctrl+K */
+#qbs-pill, #qbs-rank-card { display: none !important; }

@@ -1243,3 +1243,33 @@ body[data-ui="cozy"] #cozy-shell {
 html[data-mode="light"] body[data-ui="cozy"] #cozy-shell {
   background: #f7f1ea !important;
 }
+
+/* ---- v12.32: Breathing room inside Cozy hero & donut cards ---- */
+body[data-ui="cozy"] .cz-hero {
+  padding: 24px 26px 26px !important;
+  gap: 14px !important;
+  min-height: 240px !important;
+}
+body[data-ui="cozy"] .cz-hero-actions {
+  margin-top: 6px !important;
+  padding-bottom: 4px !important;
+}
+body[data-ui="cozy"] .cz-donut-card {
+  padding-bottom: 18px !important;
+  overflow: visible !important;
+}
+body[data-ui="cozy"] .cz-av-btn .sr-av-mono {
+  width: 100% !important;
+  height: 100% !important;
+  font-size: 16px !important;
+}
+.sr-lb-av.sr-av-mono {
+  width: 44px;
+  height: 44px;
+  font-size: 18px;
+}
+.sr-lb-av.sm.sr-av-mono {
+  width: 26px;
+  height: 26px;
+  font-size: 12px;
+}

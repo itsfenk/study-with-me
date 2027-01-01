@@ -614,7 +614,7 @@
   // Nav buttons (pop, v3rail, classic tabs)
   pop.querySelectorAll('button').forEach(b=>{const n=b.dataset.n;if(n&&L.nav[n])b.lastChild.textContent=L.nav[n]});
   Object.entries(v3Btns).forEach(([n,b])=>{if(L.nav[n])b.lastChild.textContent=L.nav[n]});
-  const tabMap=['Tasks','Review','Rest','Scenes','Progress','Leaderboard','Settings'];
+  const tabMap=['Tasks','Rest','Scenes','Progress','Leaderboard','Settings'];
   document.querySelectorAll('#tabs button').forEach((b,i)=>{const k=tabMap[i];if(k&&L.nav[k])b.textContent=L.nav[k]});
   // Home inputs/buttons
   $('#intent').placeholder=L.intentPh;

@@ -56,3 +56,7 @@ html, body {
   object-fit: cover !important;
   pointer-events: none !important;
 }
+
+/* v13.1: fixed bg lock */
+html, body { background-attachment: fixed !important; }
+#bg, #bgv { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100dvh !important; }

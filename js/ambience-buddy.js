@@ -29,7 +29,7 @@ function mkFlap(cur,prev){
  return card;
 }
 function flip(){
- if(document.body.dataset.clock!='flip')return;
+ if(document.body.dataset.clock!='flip'){if(tm&&tm.querySelector('.sf-card')){const mm=(tm.textContent||'').match(/(\d\d):(\d\d)/);tm.textContent=mm?`${mm[1]}:${mm[2]}`:(typeof fmt==='function'?fmt(left):'25:00');}return;}
  const t=tm.textContent.trim();
  if(!/^\d\d:\d\d$/.test(t))return;
  const[m,s]=t.split(':');
@@ -52,7 +52,7 @@ new MutationObserver(()=>{if(!tm.querySelector('.sf-card'))flip()}).observe(tm,{
 const row=(c,key,def,opts,after)=>{const r=el('div',c);r.className='opt-pills';const sync=()=>r.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(S[key]??def)==b.dataset.v));
  opts.forEach(([v,l])=>{const b=el('button',r,l);b.dataset.v=v;b.onclick=()=>{S[key]=typeof def=='number'?+v:v;save();sync();after&&after()}});sync()};
 const chk=(c,t,key,after)=>{const l=el('label',c);l.append(Object.assign(el('input'),{type:'checkbox',checked:S[key]!==false,onchange:e=>{S[key]=e.target.checked;save();after&&after()}}),' '+t)};
-const look=()=>{const mode=S.clock||'ring';document.body.dataset.font=S.font||'Outfit';document.body.dataset.clock=mode;document.body.classList.toggle('nofx',S.fx===false);pm=ps='';if(typeof draw=='function')draw();if(mode=='flip')flip()};
+const look=()=>{const mode=S.clock||'ring';document.body.dataset.font=S.font||'Outfit';document.body.dataset.clock=mode;document.body.classList.toggle('nofx',S.fx===false);pm=ps='';if(mode!=='flip'&&tm){const raw=tm.textContent||'';const mm=raw.match(/(\d\d):(\d\d)/);tm.innerHTML='';tm.textContent=mm?`${mm[1]}:${mm[2]}`:(typeof fmt==='function'?fmt(left):'25:00');}if(typeof draw=='function')draw();if(mode=='flip')flip()};
 const c1=card('Look and feel');el('p',c1,'Font');row(c1,'font','Outfit',[['Outfit','Outfit'],['Cairo','Cairo'],['Mono','Mono'],['Serif','Serif'],['Thmanyah','ثمانية']],look);
 el('p',c1,'Clock');row(c1,'clock','ring',[['ring','Ring'],['flip','Flip'],['minimal','Minimal']],look);chk(c1,'Ambient animations','fx',look);look();
 const c2=card('Study buddy');

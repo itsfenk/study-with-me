@@ -1,5 +1,5 @@
 /* ============================================================
-   Qabas · قَبَس v13.0 — Integrated XP/Ranks Engine & Command Palette
+   Study Room · Study Room v13.0 — Integrated XP/Ranks Engine & Command Palette
    Connects Study, Deen, Hobby, Tasks & Streak into a live
    7-rank mastery system with instant Ctrl+K / ⌘K launcher.
    ============================================================ */
@@ -15,7 +15,7 @@
   {lv:4,xp:8000,ar:'مُتقِن',en:'Adept'},
   {lv:5,xp:16000,ar:'مُلهِم',en:'Sage'},
   {lv:6,xp:30000,ar:'حكيم',en:'Luminary'},
-  {lv:7,xp:55000,ar:'قَبَس',en:'Qabas Master'}
+  {lv:7,xp:55000,ar:'Study Room',en:'Study Room Master'}
  ];
 
  const calcXP=()=>{
@@ -45,10 +45,10 @@
  // Floating status pill (bottom-start)
  const pill=el('button',document.body);
  pill.id='qbs-pill';pill.type='button';
- pill.title=L('افتح لوحة أوامر قَبَس (Ctrl+K)','Open Qabas Command Palette (Ctrl+K)');
+ pill.title=L('افتح لوحة أوامر Study Room (Ctrl+K)','Open Study Room Command Palette (Ctrl+K)');
  const renderPill=()=>{
   const d=calcXP();
-  pill.innerHTML=`<img src="icon.svg" alt="Qabas"><span>${L(d.cur.ar,d.cur.en)}</span><span class="qbs-lv">Lv.${d.cur.lv}</span><kbd>Ctrl+K</kbd>`;
+  pill.innerHTML=`<img src="icon.svg" alt="Study Room"><span>${L(d.cur.ar,d.cur.en)}</span><span class="qbs-lv">Lv.${d.cur.lv}</span><kbd>Ctrl+K</kbd>`;
  };
 
  // Progress Rank Card
@@ -61,10 +61,10 @@
   rankCard.textContent='';
   const top=el('div',rankCard);top.className='qbs-rk-top';
   const ti=el('div',top);ti.className='qbs-rk-title';
-  const im=el('img',ti);im.src='icon.svg';im.alt='Qabas';
+  const im=el('img',ti);im.src='icon.svg';im.alt='Study Room';
   const tx=el('div',ti);
-  el('b',tx,L(`قَبَس · المستوى ${d.cur.lv} — ${d.cur.ar}`,`Qabas · Level ${d.cur.lv} — ${d.cur.en}`));
-  el('small',tx,d.next?L(`باقي ${d.next.xp-d.total} XP لـ «${d.next.ar}»`,`${d.next.xp-d.total} XP to ${d.next.en}`):L('وصلت لأعلى رتبة في قَبَس!','Max Qabas rank achieved!'));
+  el('b',tx,L(`Study Room · المستوى ${d.cur.lv} — ${d.cur.ar}`,`Study Room · Level ${d.cur.lv} — ${d.cur.en}`));
+  el('small',tx,d.next?L(`باقي ${d.next.xp-d.total} XP لـ «${d.next.ar}»`,`${d.next.xp-d.total} XP to ${d.next.en}`):L('وصلت لأعلى رتبة في Study Room!','Max Study Room rank achieved!'));
   el('div',top,`${d.total.toLocaleString()} XP`).className='qbs-rk-xp';
 
   const bar=el('div',rankCard);bar.className='qbs-rk-bar';
@@ -99,8 +99,7 @@
    {ico:'✨',ar:'وضع الهواية والقراءة',en:'Mode: Hobby / Reading',hint:'',run:()=>window.srModes&&window.srModes.setMode('hobby')},
    {ico:'🏠',ar:'الانتقال: الرئيسية',en:'Go to: Timer / Home',hint:'',run:()=>go('Timer')},
    {ico:'✅',ar:'الانتقال: المهام',en:'Go to: Tasks',hint:'',run:()=>go('Tasks')},
-   {ico:'🧠',ar:'الانتقال: المراجعة',en:'Go to: Review',hint:'',run:()=>go('Review')},
-   {ico:'☕',ar:'الانتقال: الراحة وبنك اللعب',en:'Go to: Rest & Play Bank',hint:'',run:()=>go('Rest')},
+      {ico:'☕',ar:'الانتقال: الراحة وبنك اللعب',en:'Go to: Rest & Play Bank',hint:'',run:()=>go('Rest')},
    {ico:'🎨',ar:'الانتقال: الثيمات والخلفيات',en:'Go to: Scenes & Layouts',hint:'',run:()=>go('Scenes')},
    {ico:'📊',ar:'الانتقال: التقدم والمستويات',en:'Go to: Progress & Ranks',hint:'',run:()=>go('Progress')},
    {ico:'🏆',ar:'الانتقال: الترتيب (الليدر بورد)',en:'Go to: Leaderboard',hint:'',run:()=>go('Leaderboard')},
@@ -132,7 +131,7 @@
   if(!dlg){
    dlg=document.createElement('dialog');dlg.id='qbs-cmd';
    const top=el('div',dlg);top.className='qbs-cmd-top';
-   const im=el('img',top);im.src='icon.svg';im.alt='Qabas';
+   const im=el('img',top);im.src='icon.svg';im.alt='Study Room';
    inp=el('input',top);inp.type='text';
    const esc=el('kbd',top,'ESC');esc.onclick=()=>dlg.close();
    listEl=el('div',dlg);listEl.className='qbs-cmd-list';
@@ -167,6 +166,18 @@
    S.mode=nxt;save();document.documentElement.dataset.mode=nxt;
   }
  });
+
+ 
+ // Add clean Command Palette row inside Settings (no floating corner pill)
+ (()=>{
+  const stSec=document.querySelector('section[data-n="Settings"]');
+  if(!stSec||document.getElementById('sr-cmd-settings-card'))return;
+  const c=el('div',stSec);c.className='card';c.id='sr-cmd-settings-card';
+  el('h3',c,L('لوحة الأوامر السريعة','Command Palette'));
+  el('p',c,L('ابحث وانتقل لأي صفحة أو غيّر المادة أو التصميم فورًا باستخدام الاختصار Ctrl+K.','Jump to any page, switch subjects, or change layouts fast with Ctrl+K.'));
+  const btn=el('button',c,L('فتح لوحة الأوامر (Ctrl+K)','Open Command Palette (Ctrl+K)'));btn.type='button';
+  btn.onclick=openPalette;
+ })();
 
  renderPill();renderRankCard();
  after('stats',()=>{renderPill();renderRankCard()});

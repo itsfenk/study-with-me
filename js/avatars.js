@@ -1,10 +1,9 @@
-/* Study Room v12.19 — 20 Faceless Avatars (incl. 8 Islamic Historical) + Picker + Leaderboard Sync */
+/* Study Room v12.32 — Unified 20 Faceless Avatars + Real Leaderboard Member Sync + Monogram Fallback */
 (()=>{
  const isAr=()=>S.uiLang==='ar';
  const L=(ar,en)=>isAr()?ar:en;
 
  const AVATARS=[
-  // Islamic Historical (Sahaba / Golden Age inspired — completely faceless, 4 styles × guys & girls)
   {id:'is_m1',g:'m',src:'assets/avatars/is_m1.webp',en:'Emerald Scholar',ar:'طالب العلم (زمردي)'},
   {id:'is_m2',g:'m',src:'assets/avatars/is_m2.webp',en:'Quill & Scroll',ar:'الكاتب والمخطوطة'},
   {id:'is_m3',g:'m',src:'assets/avatars/is_m3.webp',en:'Astrolabe Sage',ar:'عالم الفلك والإسطرلاب'},
@@ -13,7 +12,6 @@
   {id:'is_f2',g:'f',src:'assets/avatars/is_f2.webp',en:'Pastel Scribe',ar:'القلم والمخطوطة'},
   {id:'is_f3',g:'f',src:'assets/avatars/is_f3.webp',en:'Brass Lantern',ar:'حاملة الفانوس'},
   {id:'is_f4',g:'f',src:'assets/avatars/is_f4.webp',en:'Emerald Reader',ar:'قارئة الزمرد'},
-  // Classic Scholarly
   {id:'m1',g:'m',src:'assets/avatars/m1.webp',en:'Amber Hood',ar:'العباءة الكهرمانية'},
   {id:'m2',g:'m',src:'assets/avatars/m2.webp',en:'Copper Glasses',ar:'النظارة النحاسية'},
   {id:'m3',g:'m',src:'assets/avatars/m3.webp',en:'Emerald Cloak',ar:'العباءة الزمردية'},
@@ -22,23 +20,46 @@
   {id:'f2',g:'f',src:'assets/avatars/f2.webp',en:'Espresso Cape',ar:'الوشاح الداكن'},
   {id:'f3',g:'f',src:'assets/avatars/f3.webp',en:'Sakura Rose',ar:'ساكورا الوردية'},
   {id:'f4',g:'f',src:'assets/avatars/f4.webp',en:'Ocean Teal',ar:'أوشِن التركواز'},
-  // Modern Graphic Styles (merged into Guys / Girls per user preference)
   {id:'s1',g:'m',src:'assets/avatars/s1.webp',en:'Lofi Vector',ar:'لوفي فيكتور'},
   {id:'s2',g:'m',src:'assets/avatars/s2.webp',en:'Cyber Visor',ar:'سايبر فايزر'},
   {id:'s3',g:'f',src:'assets/avatars/s3.webp',en:'Botanical Riso',ar:'نباتي بسيط'},
   {id:'s4',g:'f',src:'assets/avatars/s4.webp',en:'Crescent Ink',ar:'حبر الهلال'}
  ];
 
+ const PAL=['#d98a55','#52c7be','#8cc657','#e89cb0','#9fa8ff','#38bdf8','#f59e0b','#c084fc'];
+ const hashCol=s=>{let h=0;const str=String(s||'?');for(let i=0;i<str.length;i++)h=(h*31+str.charCodeAt(i))>>>0;return PAL[h%PAL.length]};
+ const initialOf=s=>{const t=String(s||'?').trim();return t?t[0].toUpperCase():'?'};
+
  window.SR_AVATARS=AVATARS;
  window.srAvatarSrc=id=>{
   const f=AVATARS.find(a=>a.id===id)||AVATARS[0];
   return f.src;
  };
- window.srCurAvatar=()=>{
-  return AVATARS.find(a=>a.id===S.avatar)||AVATARS[0];
+ window.srCurAvatar=()=>AVATARS.find(a=>a.id===S.avatar)||AVATARS[0];
+ window.srMakeAvatarNode=(avId,name,cls)=>{
+  if(avId&&AVATARS.some(a=>a.id===avId)){
+   const im=document.createElement('img');
+   im.className=cls||'sr-lb-av';
+   im.src=window.srAvatarSrc(avId);
+   im.alt=name||'';
+   return im;
+  }
+  const sp=document.createElement('span');
+  sp.className=(cls||'sr-lb-av')+' sr-av-mono';
+  sp.textContent=initialOf(name);
+  sp.style.cssText='display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-weight:700;color:#0d1117;background:'+hashCol(name)+';flex-shrink:0;';
+  return sp;
  };
 
- // Build Picker Dialog once — clean All / Guys / Girls tabs only
+ // Persisted cache of real Leaderboard members
+ const LS_KEY='sr_board_members_v1';
+ let cachedMembers=[];
+ try{cachedMembers=JSON.parse(localStorage.getItem(LS_KEY)||'[]')||[]}catch{cachedMembers=[]}
+ const avatarCache=new Map();
+ cachedMembers.forEach(m=>{if(m&&m.name&&m.avatar)avatarCache.set(String(m.name).trim().toLowerCase(),m.avatar)});
+ window.srGetBoardMembers=()=>Array.isArray(cachedMembers)?cachedMembers.slice():[];
+
+ // Build Picker Dialog once
  let dlg=null,grid=null,titleEl=null,tabsWrap=null,filter='all';
  const renderGrid=()=>{
   if(!grid)return;
@@ -52,7 +73,7 @@
   const curId=window.srCurAvatar().id;
   AVATARS.filter(a=>filter==='all'||a.g===filter).forEach(a=>{
    const card=el('button',grid);card.type='button';card.className='sr-av-card'+(a.id===curId?' on':'');
-   const im=el('img',card);im.src=a.src;im.alt=a.en;
+   const im=el('img',card);im.src=a.src;im.alt=a.en;im.loading='lazy';
    el('span',card,isAr()?a.ar:a.en);
    card.onclick=()=>{
     S.avatar=a.id;
@@ -84,23 +105,36 @@
   if(!dlg.open)dlg.showModal();
  };
 
- // Cache friend avatars seen from /api/board responses
- const avatarCache=new Map();
+ // Intercept /api/board responses to update friend avatars & Cozy rail
  const origFetch=window.fetch;
  window.fetch=async function(...args){
   const res=await origFetch.apply(this,args);
   try{
    const url=typeof args[0]==='string'?args[0]:(args[0]&&args[0].url||'');
-   if(url.includes('/api/board')||url.includes('board')){
+   if(url.includes('/api/board')||url.includes('/board')){
     res.clone().json().then(data=>{
+     if(!data||typeof data!=='object')return;
+     const collected=[];
      const grab=arr=>{
       if(!Array.isArray(arr))return;
       arr.forEach(m=>{
-       if(m&&m.name&&m.avatar)avatarCache.set(String(m.name).trim().toLowerCase(),m.avatar);
+       if(!m||!m.name)return;
+       const nm=String(m.name).trim();
+       if(m.avatar)avatarCache.set(nm.toLowerCase(),m.avatar);
+       collected.push({name:nm,avatar:m.avatar||avatarCache.get(nm.toLowerCase())||null,live:!!m.live,mins:+m.mins||0});
       });
      };
-     if(data){grab(data.members);grab(data.list);grab(data.rows)}
-     setTimeout(decorateLeaderboard,40);
+     grab(data.members);grab(data.list);grab(data.rows);grab(data.board);
+     if(data.group)grab(data.group.members);
+     if(data.tour)grab(data.tour.members);
+     if(collected.length){
+      const uniq=new Map();
+      collected.forEach(m=>{const k=m.name.toLowerCase();if(!uniq.has(k)||(!uniq.get(k).avatar&&m.avatar))uniq.set(k,m)});
+      cachedMembers=[...uniq.values()].slice(0,12);
+      try{localStorage.setItem(LS_KEY,JSON.stringify(cachedMembers))}catch{}
+      window.dispatchEvent(new CustomEvent('sr-board-update',{detail:cachedMembers}));
+     }
+     setTimeout(decorateLeaderboard,50);
     }).catch(()=>{});
    }
   }catch(e){}
@@ -117,31 +151,22 @@
    return avatarCache.get(clean)||null;
   };
   boardEl.querySelectorAll('.lb-pod').forEach(pod=>{
-   if(pod.querySelector('.sr-lb-av'))pod.querySelector('.sr-lb-av').remove();
+   pod.querySelectorAll('.sr-lb-av').forEach(n=>n.remove());
    const nmEl=pod.querySelector('b, .lb-name, div:nth-child(2)');
    if(!nmEl)return;
-   const avId=findAv(nmEl.textContent);
-   if(!avId)return;
-   const im=document.createElement('img');
-   im.className='sr-lb-av';
-   im.src=window.srAvatarSrc(avId);
-   im.alt='';
+   const nmTxt=nmEl.textContent.trim();
+   const node=window.srMakeAvatarNode(findAv(nmTxt),nmTxt,'sr-lb-av');
    const medal=pod.querySelector('.lb-medal, span:first-child');
-   if(medal&&medal.nextSibling)pod.insertBefore(im,medal.nextSibling);
-   else pod.prepend(im);
+   if(medal&&medal.nextSibling)pod.insertBefore(node,medal.nextSibling);
+   else pod.prepend(node);
   });
   boardEl.querySelectorAll('#board li, .lb-row, .grp-row').forEach(row=>{
-   if(row.querySelector('.sr-lb-av'))row.querySelector('.sr-lb-av').remove();
-   const txt=row.textContent||'';
+   row.querySelectorAll('.sr-lb-av').forEach(n=>n.remove());
    const nameNode=row.querySelector('.nm, b, span');
    if(!nameNode)return;
-   const avId=findAv(nameNode.textContent||txt.split(/\s+/)[0]);
-   if(!avId)return;
-   const im=document.createElement('img');
-   im.className='sr-lb-av sm';
-   im.src=window.srAvatarSrc(avId);
-   im.alt='';
-   nameNode.prepend(im);
+   const nmTxt=(nameNode.textContent||'').trim();
+   const node=window.srMakeAvatarNode(findAv(nmTxt),nmTxt,'sr-lb-av sm');
+   nameNode.prepend(node);
   });
  };
 
@@ -150,7 +175,7 @@
  window.addEventListener('sr-avatar-change',decorateLeaderboard);
 })();
 
-/* ---- Reusable Quick Subject Picker Modal (switch OR add a subject from ANY layout) ---- */
+/* ---- Reusable Quick Subject Picker Modal ---- */
 let subDlg=null;
 window.srOpenSubjectPicker=()=>{
  if(subDlg)subDlg.remove();

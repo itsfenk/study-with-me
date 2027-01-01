@@ -234,3 +234,120 @@ body[data-ui="v3"].focus #v3side,body[data-ui="v3"].zen #v3side{display:none!imp
 body[data-ui="v3"].zen main{margin-inline-start:0;grid-template-columns:1fr;max-width:560px;margin-inline:auto}
 
 body[data-ui="v3"] #v3rail .v3-mini:hover{border-color:var(--lamp);filter:brightness(1.06)}
+
+/* ---- v13.1: Fixed background, fit-to-viewport Studio & clean Heatmap card radius ---- */
+@media (min-width: 901px) {
+  body[data-ui="v3"]:not(.menu) {
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+  }
+  body[data-ui="v3"]:not(.menu) main {
+    height: 100dvh !important;
+    overflow: hidden !important;
+    align-items: center !important;
+  }
+  body[data-ui="v3"] #v3side {
+    max-height: calc(100dvh - 36px) !important;
+    overflow-y: auto !important;
+    scrollbar-width: thin;
+  }
+}
+body[data-ui="v3"] #bg,
+body[data-ui="v3"] #bgv {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  pointer-events: none !important;
+}
+body[data-ui="v3"] #v3side .sr-hm-card,
+.sr-home-hm .sr-hm-card {
+  border-radius: 16px !important;
+  overflow: hidden !important;
+  border: 1px solid var(--line, rgba(255,255,255,0.14)) !important;
+  background: rgba(127, 127, 127, var(--sr-hm-alpha, 0.05)) !important;
+  box-sizing: border-box !important;
+}
+body[data-ui="v3"] #clock .sr-mode-pill {
+  margin-bottom: 6px !important;
+}
+
+/* v13.2 v3 side padding fix */
+@media (min-width: 901px) {
+  body[data-ui="v3"] #v3side {
+    padding-inline-end: 8px !important;
+    padding-bottom: 14px !important;
+    box-sizing: border-box !important;
+  }
+  body[data-ui="v3"] #v3side .sr-hm-card {
+    width: 100% !important;
+    border-radius: 16px !important;
+    overflow: hidden !important;
+  }
+  body[data-ui="v3"] #clock {
+    padding: 24px 22px !important;
+  }
+}
+
+/* ---- v13.7: Studio (v3) Minimal Edge-Aligned Layout (matches user reference) ---- */
+body[data-ui="v3"] #intent,
+body[data-ui="v3"] input[list="subs"] {
+  display: none !important;
+}
+@media (min-width: 901px) {
+  body[data-ui="v3"]:not(.menu) main {
+    height: 100dvh !important;
+    padding: 16px 20px !important;
+    gap: 16px !important;
+    align-items: stretch !important;
+    align-content: stretch !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+  body[data-ui="v3"] #clock {
+    height: 100% !important;
+    max-height: calc(100dvh - 32px) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 12px !important;
+    padding: 20px 24px !important;
+    box-sizing: border-box !important;
+    border-radius: 24px !important;
+  }
+  body[data-ui="v3"] #v3side {
+    height: 100% !important;
+    max-height: calc(100dvh - 32px) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+    padding: 0 4px 0 0 !important;
+    overflow-y: auto !important;
+    box-sizing: border-box !important;
+  }
+  body[data-ui="v3"] #v3side .sr-home-hm {
+    margin-top: 0 !important;
+  }
+}
+/* ---- v14.3: Exact v12.23 crystal-clear glass Heatmap (zero opaque wrapper, zero muddy blur) ---- */
+body[data-ui="v3"] #v3side .sr-hm-card,
+body[data-ui="deck"] #deckInfo .sr-hm-card,
+.sr-home-hm .sr-hm-card {
+  background: rgba(127, 127, 127, var(--sr-hm-alpha, 0.05)) !important;
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.14)) !important;
+  border-radius: 16px !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+html[data-mode="light"] body[data-ui="v3"] #v3side .sr-hm-card,
+html[data-mode="light"] body[data-ui="deck"] #deckInfo .sr-hm-card {
+  background: rgba(255, 255, 255, var(--sr-hm-alpha, 0.22)) !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+}
+body[data-ui="v3"] #v3side {
+  gap: 14px !important;
+  justify-content: flex-start !important;
+}

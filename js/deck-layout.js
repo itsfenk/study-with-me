@@ -12,7 +12,7 @@
  const bar=el('div',body);bar.id='deckBar';
  const brand=el('b',bar,isAr()?'غرفة الدراسة':'Study Room');brand.id='deckBrand';
  const nav=el('nav',bar);nav.id='deckNav';
- const pages=['Timer',...[...document.querySelectorAll('#side section')].map(s=>s.dataset.n)];
+ const pages=['Timer',...[...document.querySelectorAll('#side section')].map(s=>s.dataset.n).filter(n=>n&&n!=='Review')];
  const navBtns={};
  pages.forEach(n=>{const b=el('button',nav,L(n));b.dataset.deck=n;navBtns[n]=b;b.onclick=()=>openPage(n)});
 

@@ -59,12 +59,12 @@
  // Top editorial nav bar
  const bar=el('header',shell);bar.className='lx-bar';
  const brand=el('button',bar);brand.type='button';brand.className='lx-brand';
- brand.innerHTML='<img src="icon.svg" alt="Qabas"><span>Study Room</span>';
+ brand.innerHTML='<img src="icon.svg" alt="Study Room"><span>Study Room</span>';
  brand.onclick=()=>luxeNav('Timer');
 
  const nav=el('nav',bar);nav.className='lx-nav';
  const available=['Timer',...[...document.querySelectorAll('#side section')].map(s=>s.dataset.n).filter(Boolean)];
- const navOrder=['Timer','Tasks','Review','Rest','Scenes','Progress','Leaderboard','Trophies','Settings']
+ const navOrder=['Timer','Tasks','Rest','Scenes','Progress','Leaderboard','Trophies','Settings']
   .filter(n=>available.includes(n));
  const navBtns={};
  navOrder.forEach(n=>{
@@ -261,7 +261,7 @@
  };
 
  const renderAll=()=>{
-  try{brand.querySelector('span').textContent=isAr()?'قَبَس':'Qabas'}catch(e){}
+  try{brand.querySelector('span').textContent=isAr()?'غرفة المذاكرة':'Study Room'}catch(e){}
   try{syncModeIco()}catch(e){}
   try{syncAvatar()}catch(e){}
   try{renderStrip()}catch(e){}

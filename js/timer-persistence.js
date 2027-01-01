@@ -61,20 +61,32 @@ setInterval(()=>{
  checkSleepGap(prev);
  tickTimer();
 },1000);
-addEventListener('pagehide',()=>{
- snap();
+function srFlushState(){
+ try{if(run)creditElapsed();}catch(e){}
+ try{snap();}catch(e){}
+ try{if(typeof save==='function')save();}catch(e){}
  try{
-  if(S.online)navigator.sendBeacon('/api/board',new Blob([JSON.stringify({...S.online,log:S.log})],{type:'application/json'}));
+  if(S.online&&navigator.sendBeacon){
+   navigator.sendBeacon('/api/board',new Blob([JSON.stringify({...S.online,log:S.log})],{type:'application/json'}));
+  }
  }catch(e){}
-});
+}
+addEventListener('pagehide',srFlushState);
+addEventListener('beforeunload',srFlushState);
+document.addEventListener('freeze',srFlushState);
 document.addEventListener('visibilitychange',()=>{
  if(!document.hidden){
   const st=J('sr_timer',null);
   checkSleepGap(st?.seen||last);
   if(run)tickTimer();
  }else{
-  snap();
+  srFlushState();
  }
+});
+document.addEventListener('resume',()=>{
+ const st=J('sr_timer',null);
+ checkSleepGap(st?.seen||last);
+ if(run)tickTimer();
 });
 (()=>{
  const st=J('sr_timer',null);

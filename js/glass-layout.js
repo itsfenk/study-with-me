@@ -40,7 +40,7 @@
  // Top status pill
  const top=el('div',shell);top.className='gl-top gl-glass';
  const brand=el('button',top);brand.type='button';brand.className='gl-brand';
- brand.innerHTML='<img src="icon.svg" alt="Qabas"><span>Study Room</span>';
+ brand.innerHTML='<img src="icon.svg" alt="Study Room"><span>Study Room</span>';
  brand.onclick=()=>glNav('Timer');
  el('span',top).className='gl-sep';
  const subChip=el('button',top,'');subChip.type='button';subChip.className='gl-chip';subChip.style.cssText='border:none;background:transparent;padding:0;cursor:pointer;';subChip.onclick=()=>{if(typeof window.srOpenSubjectPicker==='function')window.srOpenSubjectPicker()};
@@ -74,7 +74,7 @@
  // Floating bottom dock
  const dock=el('nav',shell);dock.className='gl-dock gl-glass';
  const available=['Timer',...[...document.querySelectorAll('#side section')].map(s=>s.dataset.n).filter(Boolean)];
- const order=['Timer','Tasks','Review','Rest','Scenes','Progress','Leaderboard','Trophies','Settings'].filter(n=>available.includes(n));
+ const order=['Timer','Tasks','Rest','Scenes','Progress','Leaderboard','Trophies','Settings'].filter(n=>available.includes(n));
  const navBtns={};
  order.forEach(n=>{
   const b=el('button',dock);b.type='button';b.className='gl-dock-btn';
@@ -144,7 +144,7 @@
  };
 
  const renderAll=()=>{
-  try{brand.querySelector('span').textContent=isAr()?'قَبَس':'Qabas'}catch(e){}
+  try{brand.querySelector('span').textContent=isAr()?'غرفة المذاكرة':'Study Room'}catch(e){}
   try{syncMode()}catch(e){}
   try{avImg.src=avSrc()}catch(e){}
   try{syncLive()}catch(e){}

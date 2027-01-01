@@ -385,3 +385,19 @@ html[data-mode="light"][data-theme="Midnight"] body[data-ui="glass"] { --gl-acce
 html[data-mode="light"] body[data-ui="glass"] .gl-btn-main,
 html[data-mode="light"] body[data-ui="glass"] .gl-dock-btn.cur { color: #ffffff !important; }
 html[data-mode="light"] body[data-ui="glass"] .gl-chip b { color: var(--gl-accent) !important; }
+
+/* v13.2 glass clean header */
+body[data-ui="glass"] #glass-page-host #ph {
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--gl-line, rgba(255,255,255,0.12)) !important;
+  padding: 6px 4px 12px !important;
+  margin: 0 0 16px !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+body[data-ui="glass"] #glass-page-host #ph h2,
+body[data-ui="glass"] #glass-page-host #ph .ph-t {
+  font-size: 22px !important;
+  font-weight: 700 !important;
+}

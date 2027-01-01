@@ -331,3 +331,20 @@ html[data-mode="light"] .sr-hm-cell[data-lv="4"] { background: var(--hm-4, #216e
   color: var(--ink);
 }
 .sr-hud-mini-row small { color: var(--mute); }
+
+/* ---- v13.2: Subtle mode accent only (NO boxy borders around #clock) ---- */
+body[data-mode-cat="play"] { --mode-aura: #38bdf8; }
+body[data-mode-cat="deen"] { --mode-aura: #34d399; }
+body[data-mode-cat="hobby"] { --mode-aura: #c084fc; }
+body[data-mode-cat="play"] .sr-mode-pill button.on,
+body[data-mode-cat="play"] .sr-mode-pill [aria-pressed="true"] {
+  background: #38bdf8 !important; color: #07131d !important; border-color: #38bdf8 !important;
+}
+body[data-mode-cat="deen"] .sr-mode-pill button.on,
+body[data-mode-cat="deen"] .sr-mode-pill [aria-pressed="true"] {
+  background: #34d399 !important; color: #061812 !important; border-color: #34d399 !important;
+}
+body[data-mode-cat="hobby"] .sr-mode-pill button.on,
+body[data-mode-cat="hobby"] .sr-mode-pill [aria-pressed="true"] {
+  background: #c084fc !important; color: #160922 !important; border-color: #c084fc !important;
+}

@@ -6,7 +6,7 @@ html[data-mode="light"] body.has-wall::before,html:not([data-mode="light"]) body
 html[data-mode="light"] body:not(.has-wall) #bg{filter:none!important}
 html[data-mode="light"] body.has-wall #bgv{filter:none!important}
 html[data-mode="light"] .card,
-html[data-mode="light"] #clock,
+html[data-mode="light"] body[data-ui="v3"] #clock, html[data-mode="light"] body[data-ui="deck"] #clock,
 html[data-mode="light"] .v3-card,
 html[data-mode="light"] #intent,
 html[data-mode="light"] #side{box-shadow:0 10px 30px #0f172a12}

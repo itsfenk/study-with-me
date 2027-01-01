@@ -132,3 +132,19 @@ body[data-ui="deck"] #side{padding-bottom:68px!important}
 body[data-ui="deck"] #side section.on{padding-bottom:36px!important}
 
 #deckStage .sr-subj-chips{justify-content:center;margin-top:10px}
+
+/* v13.2 deck top fix */
+body[data-ui="deck"] main {
+  padding-top: 84px !important;
+  padding-bottom: 36px !important;
+}
+body[data-ui="deck"] #deckInfo .sr-hm-card {
+  border-radius: 16px !important;
+  overflow: hidden !important;
+}
+
+/* v13.8: Hide duplicate wide General subject box in Deck left column (capsule pill is already in center) */
+body[data-ui="deck"] #deckInfo input[list="subs"],
+body[data-ui="deck"] #deckInfo #deckSub {
+  display: none !important;
+}
