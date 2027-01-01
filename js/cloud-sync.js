@@ -134,7 +134,13 @@
    ['featTaskEst',isAr()?'تقدير وقت المهمة':'Task Session Estimates',isAr()?'يعرض عدد الجلسات الفعلية / المتوقعة لكل مهمة':'Track actual vs estimated sessions per task']
   ];
   extras.forEach(([key,title,desc])=>{
-   if(body.querySelector(`[data-fkey="${key}"]`))return;
+   const existing=body.querySelector(`[data-fkey="${key}"]`);
+   if(existing){
+    const b=existing.querySelector('.sw-meta b'),sm=existing.querySelector('.sw-meta small');
+    if(b)b.textContent=title;if(sm)sm.textContent=desc;
+    const chk=existing.querySelector('input');if(chk)chk.checked=fOn(key);
+    return;
+   }
    const r=el('div',body);r.className='sw-row';r.dataset.fkey=key;
    const meta=el('div',r);meta.className='sw-meta';el('b',meta,title);el('small',meta,desc);
    const lbl=el('label',r);lbl.className='sw-tgl';
@@ -166,12 +172,12 @@
 
  /* 5. Polish Streak card inside Settings */
  const streakCard=[...st.querySelectorAll('.card')].find(c=>c.dataset.key==='Streak'||/Streak|الاستمرارية/.test(c.querySelector('h3')?.textContent||''));
- let stkHeroVal=null;
+ let stkHeroVal=null,stkHeroSub=null;
  if(streakCard&&!streakCard.querySelector('.stk-hero')){
   const hero=el('div');hero.className='stk-hero';
   const lf=el('div',hero);
   stkHeroVal=el('b',lf,'🔥 0');
-  el('small',lf,isAr()?'أيام متتالية · درع حماية ليوم واحد كل 7 أيام':'day streak · 1-day shield every 7 days');
+  stkHeroSub=el('small',lf,isAr()?'أيام متتالية · درع حماية ليوم واحد كل 7 أيام':'day streak · 1-day shield every 7 days');
   const h3=streakCard.querySelector('h3');if(h3)h3.after(hero);
   const oldRow=streakCard.querySelector('.row');
   if(oldRow)oldRow.classList.add('stk-row');
@@ -180,22 +186,35 @@
   if(!stkHeroVal)return;
   const n=streak(S.log);
   stkHeroVal.textContent=isAr()?`🔥 ${n} ${n===1?'يوم':'أيام'}`:`🔥 ${n} day${n===1?'':'s'}`;
+  if(stkHeroSub)stkHeroSub.textContent=isAr()?'أيام متتالية · درع حماية ليوم واحد كل 7 أيام':'day streak · 1-day shield every 7 days';
  };
 
  /* 6. Debounced AUTO cloud sync (ALL 55 state keys + last 500 sessions) + auto-pull once on load */
- const SYNC_KEYS=['tasks', 'park', 'revs', 'sub', 'subGoals', 'plan', 'plans', 'exam', 'exams', 'calTiers', 'goal', 'tech', 'cf', 'cb', 'cl', 'cn', 'theme', 'treeStyle', 'mode', 'ui', 'uiLang', 'keys', 'resources', 'breakLinks', 'rewards', 'wirdUrl', 'wirdDoneDay', 'breakLog', 'trophies', 'tourCode', 'tourUnit', 'tourTokens', 'cur', 'scene', 'intent', 'auto', 'away', 'bi', 'buddy', 'calcDays', 'calcHrs', 'clock', 'featCheckin', 'followRoom', 'font', 'fx', 'lang', 'lastEnergy', 'lbRange', 'notif', 'nudgeTab', 'revMastered', 'room', 'trees', 'calMode', 'groupCode', 'groups', 'groupTokens', 'tours', 'tourArchive'].map(String);
+ const SYNC_KEYS=['tasks', 'park', 'revs', 'sub', 'subGoals', 'plan', 'plans', 'exam', 'exams', 'calTiers', 'goal', 'tech', 'cf', 'cb', 'cl', 'cn', 'theme', 'treeStyle', 'mode', 'ui', 'uiLang', 'keys', 'resources', 'breakLinks', 'rewards', 'wirdUrl', 'wirdDoneDay', 'breakLog', 'trophies', 'tourCode', 'tourUnit', 'tourTokens', 'cur', 'scene', 'intent', 'auto', 'away', 'bi', 'buddy', 'calcDays', 'calcHrs', 'clock', 'featCheckin', 'followRoom', 'font', 'fx', 'lang', 'lastEnergy', 'lbRange', 'notif', 'nudgeTab', 'revMastered', 'room', 'trees', 'calMode', 'groupCode', 'groups', 'groupTokens', 'tours', 'tourArchive', 'telemetry', 'subjects', 'awayUpdated', 'avatar', 'activeMode', 'activities', 'activeActs', 'actLog', 'playCfg', 'featHeatmap'].map(String);
  window.SR_SYNC_KEYS=SYNC_KEYS;
  let autoSyncT=null,pulled=false;
  const pullCloud=async()=>{
   const j=await api({...S.online,log:S.log,pull:true});
   if(j.state&&j.stateAt>(S._lastPull||0)){
+   const localAwayTs=+S.awayUpdated||0, cloudAwayTs=+j.state.awayUpdated||0;
    for(const k of SYNC_KEYS){
     if(!(k in j.state)||j.state[k]===undefined)continue;
     if(k==='tourTokens'&&j.state[k]&&typeof j.state[k]==='object'){
      S.tourTokens=Object.assign({},S.tourTokens||{},j.state[k]);
+    }else if(k==='away'){
+     if(localAwayTs>cloudAwayTs||(S.away&&!j.state.away&&!cloudAwayTs))continue;
+     S.away=j.state.away;
+    }else if(k==='awayUpdated'){
+     S.awayUpdated=Math.max(localAwayTs,cloudAwayTs);
+    }else if(k==='telemetry'){
+     continue;
     }else{
      S[k]=j.state[k];
     }
+   }
+   if(Array.isArray(j.state.telemetry)){
+    const seenT=new Set((S.telemetry||[]).map(x=>x&&x.t));
+    S.telemetry=(S.telemetry||[]).concat(j.state.telemetry.filter(x=>x&&typeof x==='object'&&!seenT.has(x.t))).sort((a,b)=>((a&&a.t)||0)-((b&&b.t)||0)).slice(-240);
    }
    if(Array.isArray(j.state.sessions)){
     /* v9.11: merge by timestamp instead of replace-by-length so history is never dropped */
@@ -211,7 +230,7 @@
   const out={};
   for(const k of SYNC_KEYS){
    if(S[k]===undefined)continue;
-   out[k]=k==='breakLog'?(S.breakLog||[]).slice(0,40):S[k];
+   out[k]=k==='breakLog'?(S.breakLog||[]).slice(0,40):k==='telemetry'?(S.telemetry||[]).slice(-240):S[k];
   }
   out.sessions=(S.sessions||[]).slice(-500);
   return out;

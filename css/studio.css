@@ -1,14 +1,6 @@
 /* =========================================================
    LIGHT MODE PALETTE (paired with all 6 accent themes)
    ========================================================= */
-html[data-mode="light"]{--ink:#1b1d24;--mute:#1b1d24a8;--glass:#ffffffd6;--soft:#14182410;--line:#14182422;--bg:#f1f3f7;--panel:#fffffff5;--sh1:#ffffff40;--sh2:#e8ecf2a8;color-scheme:light}
-html[data-mode="light"][data-theme="Amber"]{--lamp:#d97706;--glow:#f59e0b55;--bg:#faf6ef;--panel:#fffdf9f5}
-html[data-mode="light"][data-theme="Forest"]{--lamp:#4d7c0f;--glow:#65a30d55;--bg:#f1f6ee;--panel:#fafff8f5}
-html[data-mode="light"][data-theme="Sakura"]{--lamp:#be185d;--glow:#ec489948;--bg:#faf1f5;--panel:#fff9fcf5}
-html[data-mode="light"][data-theme="Ocean"]{--lamp:#0f766e;--glow:#14b8a64d;--bg:#eef7f7;--panel:#f7fdfdf5}
-html[data-mode="light"][data-theme="Matcha"]{--lamp:#4d7c2b;--glow:#84cc164d;--bg:#f3f6ee;--panel:#fbfdf8f5}
-html[data-mode="light"][data-theme="Midnight"]{--lamp:#4f46e5;--glow:#6366f14d;--bg:#f0f1fa;--panel:#f9fafff5}
-html[data-mode="light"] body:not(.has-wall)::before{background:radial-gradient(ellipse at center,var(--sh1),var(--sh2))}
 html[data-mode="light"] button:hover{background:#1418241c}
 html[data-mode="light"] button.on,
 html[data-mode="light"] #go,
@@ -20,7 +12,7 @@ html[data-mode="light"] body[data-ui="v1"] #side{background:var(--panel)}
 html[data-mode="light"] body[data-ui="v1"]:not([data-clock="flip"]):not([data-clock="minimal"]) #dial{background:#ffffffc4}
 html[data-mode="light"] .flip-card{color:var(--ink);box-shadow:0 12px 28px #0f172a1f,inset 0 1px 0 #ffffff}
 html[data-mode="light"] dialog{background:var(--panel);color:var(--ink)}
-html[data-mode="light"] #focus{background:#ffffffcc;color:var(--ink)}
+html[data-mode="light"] #focus{color:#f7f5f2}
 html[data-mode="light"] option{color:#111;background:#fff}
 html[data-mode="light"] #menu,
 html[data-mode="light"] #chip,

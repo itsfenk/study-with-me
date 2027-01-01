@@ -53,7 +53,7 @@ const row=(c,key,def,opts,after)=>{const r=el('div',c);r.className='opt-pills';c
  opts.forEach(([v,l])=>{const b=el('button',r,l);b.dataset.v=v;b.onclick=()=>{S[key]=typeof def=='number'?+v:v;save();sync();after&&after()}});sync()};
 const chk=(c,t,key,after)=>{const l=el('label',c);l.append(Object.assign(el('input'),{type:'checkbox',checked:S[key]!==false,onchange:e=>{S[key]=e.target.checked;save();after&&after()}}),' '+t)};
 const look=()=>{const mode=S.clock||'ring';document.body.dataset.font=S.font||'Outfit';document.body.dataset.clock=mode;document.body.classList.toggle('nofx',S.fx===false);pm=ps='';if(typeof draw=='function')draw();if(mode=='flip')flip()};
-const c1=card('Look and feel');el('p',c1,'Font');row(c1,'font','Outfit',[['Outfit','Outfit'],['Cairo','Cairo'],['Mono','Mono'],['Serif','Serif']],look);
+const c1=card('Look and feel');el('p',c1,'Font');row(c1,'font','Outfit',[['Outfit','Outfit'],['Cairo','Cairo'],['Mono','Mono'],['Serif','Serif'],['Thmanyah','ثمانية']],look);
 el('p',c1,'Clock');row(c1,'clock','ring',[['ring','Ring'],['flip','Flip'],['minimal','Minimal']],look);chk(c1,'Ambient animations','fx',look);look();
 const c2=card('Study buddy');
 const bchk=el('label',c2);bchk.append(Object.assign(el('input'),{type:'checkbox',checked:S.buddy===true,onchange:e=>{S.buddy=e.target.checked;save()}}),' Check in on me while I focus');el('p',c2,'Every (minutes)');row(c2,'bi',20,[[10,'10'],[15,'15'],[20,'20'],[30,'30']],()=>nm=null);

@@ -6,6 +6,7 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;400;500;600&family=Tajawal:wght@400;500;700&family=Cairo:wght@300;400;600&family=JetBrains+Mono&family=Playfair+Display:wght@500&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@dawod/thmanyah-font-web/index.css">
 <script src="js/boot.js"></script>
 <style>html.sr-booting body{opacity:0!important;visibility:hidden!important}html.sr-booting #bg{visibility:hidden!important}</style>
 <link rel="stylesheet" href="css/base.css">
@@ -25,7 +26,18 @@
 <link rel="stylesheet" href="css/trophies.css" id="v8-4-trophies-style">
 <link rel="stylesheet" href="css/smart-study.css" id="v9-smart-style">
 <link rel="stylesheet" href="css/polish-ux.css" id="v9-1-polish-style">
-<link rel="stylesheet" href="css/deck.css" id="deck-style">
+<link rel="stylesheet" data-lazy="deck" data-href="css/deck.css" id="deck-style">
+<link rel="stylesheet" href="css/subjects-timeline.css" id="sr-v123-style">
+<link rel="stylesheet" href="css/scene-hub.css" id="sr-v124-style">
+<link rel="stylesheet" data-lazy="cozy" data-href="css/cozy-layout.css" id="sr-v125-style">
+<link rel="stylesheet" data-lazy="luxe" data-href="css/luxe-layout.css" id="sr-v1212-style">
+<link rel="stylesheet" data-lazy="glass" data-href="css/glass-layout.css" id="sr-v1217-style">
+<link rel="stylesheet" data-lazy="hud" data-href="css/hud-layout.css" id="sr-v1218-style">
+<link rel="stylesheet" href="css/home-extras.css">
+<link rel="stylesheet" href="css/avatars.css" id="sr-v1215-av-style">
+<link rel="stylesheet" href="css/modes-hub.css" id="sr-v1219-modes-style">
+<link rel="stylesheet" href="css/contrast.css">
+<link rel="stylesheet" href="css/next-up.css">
 </head><body>
 <noscript><p style="position:fixed;left:0;right:0;bottom:0;margin:0;padding:14px;background:#ff9d8f;color:#1d1408;font-family:system-ui;text-align:center;z-index:99">Study Room needs JavaScript. Please enable it and reload.</p></noscript>
 <canvas id="bg" aria-hidden="true"></canvas><video id="bgv" aria-hidden="true" autoplay muted loop playsinline hidden></video>
@@ -97,7 +109,15 @@
 <script src="js/tournament.js"></script>
 <script src="js/trophies.js"></script>
 <script src="js/smart-study.js"></script>
+<script src="js/subjects-timeline.js"></script>
+<script src="js/scene-hub.js"></script>
 <script src="js/polish-ux.js"></script>
-<script src="js/deck-layout.js"></script>
+<script src="js/avatars.js"></script>
+<script src="js/modes-hub.js"></script>
+<script src="js/layout-loader.js"></script>
+<script src="js/home-extras.js"></script>
+<script src="js/contrast.js"></script>
+<script src="js/next-up.js"></script>
+<script src="js/mistakes.js"></script>
 <script src="js/reveal.js"></script>
 </body></html>

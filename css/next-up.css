@@ -1,0 +1,26 @@
+.next-up{grid-column:1/-1;width:100%;box-sizing:border-box;padding:14px 16px;margin:0 0 12px;text-align:start;background:color-mix(in srgb,var(--panel) 88%,transparent);border:1px solid var(--line);border-inline-start:3px solid var(--lamp);border-radius:14px;color:var(--ink)}
+.next-up[hidden]{display:none}
+#deckInfo .next-up{margin:0}
+.nu-head{font-size:12px;color:var(--mute)}
+.nu-title{display:block;font-size:18px;margin-top:2px;overflow-wrap:anywhere}
+.next-up .nu-why{margin:2px 0 0;font-size:12.5px;color:var(--mute)}
+.nu-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.next-up .nu-acts button{padding:6px 14px;font-size:13px;border-radius:10px}
+.next-up .nu-acts button.nu-go{background:var(--lamp);border-color:var(--lamp);color:var(--on-lamp);font-weight:600;padding-inline:26px}
+body.zen .nu-zen{display:none}
+/* wide homes: one compact strip, so the timer stays high on the screen */
+@media(min-width:900px){
+ :is(#cozy-home,#luxe-home,#hud-home) .next-up{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:10px 14px}
+ :is(#cozy-home,#luxe-home,#hud-home) .next-up[hidden]{display:none}
+ :is(#cozy-home,#luxe-home,#hud-home) .next-up .nu-why{margin:0}
+ :is(#cozy-home,#luxe-home,#hud-home) .nu-acts{margin:0 0 0 0;margin-inline-start:auto}
+}
+
+/* Page header blends with the theme: no box, no divider (all layouts, dark + light) */
+html body #ph#ph#ph{position:static!important;background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html body #ph#ph#ph::before,html body #ph#ph#ph::after{background:none!important;border:0!important;box-shadow:none!important}
+
+#mkCard form{display:grid;gap:8px;margin:10px 0}
+#mkCard textarea{width:100%;resize:vertical;font:inherit;color:inherit;background:transparent;border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+#mkCard .mk-row{border-top:1px solid var(--line);padding:10px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#mkCard .mk-row b,#mkCard .mk-row p{flex-basis:100%;margin:0;white-space:pre-wrap}

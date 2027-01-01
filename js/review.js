@@ -32,7 +32,7 @@
   e.preventDefault();
   const inp=revForm.querySelector('input');
   const name=inp.value.trim();if(!name)return;
-  S.revs.push({n:name,h:hintIn.value.trim(),k:0,due:day(1)});
+  S.revs.push({n:name,h:hintIn.value.trim(),k:0,due:day(1),s:S.cur||'General'});
   inp.value='';hintIn.value='';save();lists();
  };
 
@@ -81,6 +81,7 @@
    const li=el('li',revUl);li.className='rev-item';
    const top=el('div',li);top.className='rev-top';
    el('b',top,r.n);
+   if(r.s)el('span',top,r.s).className='rev-stage';
    const badges=el('span',top);badges.style.cssText='display:inline-flex;gap:5px;align-items:center';
    if(due)el('span',badges,ar?'مستحق الآن':'Due').className='rev-due-badge';
    el('span',badges,ar?`مرحلة ${stage}/5 (${nextDays}ي)`:`Stage ${stage}/5 (${nextDays}d)`).className='rev-stage';

@@ -1,3 +1,4 @@
+const ALLOWED_AVATARS = new Set(['m1','m2','m3','m4','f1','f2','f3','f4','s1','s2','s3','s4','is_m1','is_m2','is_m3','is_m4','is_f1','is_f2','is_f3','is_f4']);
 // Study Room API (Vercel serverless + Upstash Redis): leaderboard, cloud sync, live rooms.
 const crypto = require('crypto');
 
@@ -6,7 +7,7 @@ const URL_ = find(/(KV_REST_API_URL|UPSTASH_REDIS_REST_URL)$/);
 const KEY = find(/(KV_REST_API_TOKEN|UPSTASH_REDIS_REST_TOKEN)$/);
 
 const MAX_BODY = 220000, MAX_STATE = 150000, MAX_USERS = 500, MAX_MEMBERS = 30;
-const STATE_KEYS = ['tasks', 'park', 'revs', 'sub', 'subGoals', 'plan', 'plans', 'exam', 'exams', 'calTiers', 'goal', 'tech', 'cf', 'cb', 'cl', 'cn', 'theme', 'treeStyle', 'mode', 'ui', 'uiLang', 'keys', 'sessions', 'resources', 'breakLinks', 'rewards', 'wirdUrl', 'wirdDoneDay', 'breakLog', 'trophies', 'tourCode', 'tourUnit', 'tourTokens', 'cur', 'scene', 'intent', 'auto', 'away', 'bi', 'buddy', 'calcDays', 'calcHrs', 'clock', 'featCheckin', 'followRoom', 'font', 'fx', 'lang', 'lastEnergy', 'lbRange', 'notif', 'nudgeTab', 'revMastered', 'room', 'trees', 'calMode', 'groupCode', 'groups', 'groupTokens', 'tours', 'tourArchive'];
+const STATE_KEYS = ['tasks', 'park', 'revs', 'sub', 'subGoals', 'plan', 'plans', 'exam', 'exams', 'calTiers', 'goal', 'tech', 'cf', 'cb', 'cl', 'cn', 'theme', 'treeStyle', 'mode', 'ui', 'uiLang', 'keys', 'sessions', 'resources', 'breakLinks', 'rewards', 'wirdUrl', 'wirdDoneDay', 'breakLog', 'trophies', 'tourCode', 'tourUnit', 'tourTokens', 'cur', 'scene', 'intent', 'auto', 'away', 'bi', 'buddy', 'calcDays', 'calcHrs', 'clock', 'featCheckin', 'followRoom', 'font', 'fx', 'lang', 'lastEnergy', 'lbRange', 'notif', 'nudgeTab', 'revMastered', 'room', 'trees', 'calMode', 'groupCode', 'groups', 'groupTokens', 'tours', 'tourArchive', 'telemetry', 'subjects', 'awayUpdated', 'avatar', 'activeMode', 'activities', 'activeActs', 'actLog', 'playCfg', 'featHeatmap'];
 
 async function call(path, body) {
   const r = await fetch(URL_ + path, { method: 'POST', headers: { Authorization: `Bearer ${KEY}` }, body: JSON.stringify(body) });
@@ -43,6 +44,13 @@ const cleanState = s => {
 };
 const hash = t => crypto.createHash('sha256').update(String(t)).digest('hex');
 const same = (a, b) => a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
+
+// A registered name can only be used to create or newly join with that account's token.
+async function ownsName(uid, body) {
+  if (!await redis('HGET', 'sr:users', uid)) return true;
+  return verifyAccountToken(uid, body.accountToken || body.token);
+}
+const NAME_TAKEN = { error: 'الاسم ده مسجّل لحساب تاني. ادخل بكود الاسترجاع بتاعك أو اختار اسم غيره.' };
 
 async function readRoom(code) {
   const [raw, flat] = await pipeline([['GET', 'sr:room:' + code], ['HGETALL', 'sr:roomm:' + code]]);
@@ -166,6 +174,7 @@ async function readTour(code) {
       pct,
       done: status !== 'waiting' && meta.goalMin > 0 && mins >= meta.goalMin,
       live: !!(u && u.live && now - u.live < 90000),
+      avatar: (u && ALLOWED_AVATARS.has(u.avatar)) ? u.avatar : undefined,
     };
   }).sort((a, b) => b.mins - a.mins || a.name.localeCompare(b.name));
   // Mark champion when finished (highest score > 0) or first to hit goal
@@ -184,6 +193,8 @@ async function tournament(body, ip, res) {
   const rawName = cleanName(body.name) || 'Guest';
   const uid = rawName.toLowerCase();
   const userLog = clean(body.log);
+  // existing members are untouched, so nobody gets signed out by this check
+  if ((op === 'create' || (op === 'join' && !await redis('HGET', 'sr:tourm:' + cleanCode(body.code), uid))) && !await ownsName(uid, body)) return res.status(403).json(NAME_TAKEN);
 
   if (op === 'create') {
     if (await limited('newtour:' + ip, 15, 3600)) return res.status(429).json({ error: 'أنشأت مسابقات كتير. استنى شوية.' });
@@ -478,6 +489,7 @@ async function readGroup(code) {
       name: (u && u.name) || info.name,
       log: (u && u.log) || info.log || {},
       live: !!(u && u.live && now - u.live < 90000),
+      avatar: (u && ALLOWED_AVATARS.has(u.avatar)) ? u.avatar : undefined,
     };
   });
   const { hostTokenHash: _h, hostId: _hi, ...pub } = meta;
@@ -489,6 +501,8 @@ async function groupBoard(body, ip, res) {
   const rawName = cleanName(body.name) || 'Guest';
   const uid = rawName.toLowerCase();
   const userLog = clean(body.log);
+  // existing members are untouched, so nobody gets signed out by this check
+  if ((op === 'create' || (op === 'join' && !await redis('HGET', 'sr:grpm:' + cleanCode(body.code), uid))) && !await ownsName(uid, body)) return res.status(403).json(NAME_TAKEN);
 
   if (op === 'create') {
     if (await limited('newgrp:' + ip, 15, 3600)) return res.status(429).json({ error: 'أنشأت جروبات كتير. استنى شوية.' });
@@ -611,6 +625,17 @@ module.exports = async (req, res) => {
     try { body = req.body || {}; } catch { return res.status(400).json({ error: 'طلب غير صالح.' }); }
     if (!body || typeof body !== 'object' || Array.isArray(body) || JSON.stringify(body).length > MAX_BODY) return res.status(413).json({ error: 'البيانات كبيرة أوي.' });
 
+    if (body.action === 'reset-code') {
+      if (await limited('admin:' + ip, 5, 900)) return res.status(429).json({ error: 'استنى شوية.' });
+      const k = process.env.SR_ADMIN_KEY || '';
+      if (k.length < 16 || !same(hash(k), hash(body.adminKey || ''))) return res.status(403).json({ error: 'طلب غير مصرح به.' });
+      const id = cleanName(body.name).toLowerCase(), u = JSON.parse(await redis('HGET', 'sr:users', id) || 'null');
+      if (!u) return res.status(404).json({ error: 'مفيش حساب بالاسم ده.' });
+      const token = crypto.randomUUID();
+      u.th = hash(token); delete u.token;
+      await redis('HSET', 'sr:users', id, JSON.stringify(u));
+      return res.json({ code: u.name + '#' + token });
+    }
     if (body.action === 'room') return await room(body, ip, res);
     if (body.action === 'group') return await groupBoard(body, ip, res);
     if (body.action === 'tournament') return await tournament(body, ip, res);
@@ -646,6 +671,8 @@ module.exports = async (req, res) => {
       for (const d in next) user.log[d] = Math.max(user.log[d] || 0, next[d]);
       user.log = clean(user.log);
       if (body.live) user.live = Date.now();
+      const reqAv = (body.state && body.state.avatar) || body.avatar;
+      if (ALLOWED_AVATARS.has(reqAv)) user.avatar = reqAv;
       // state lives in its own key so the leaderboard never loads it
       if (user.state && !state) await redis('SET', skey, wrap(JSON.stringify(user.state), user.stateAt || 1), 'NX');
       delete user.state;

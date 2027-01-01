@@ -402,6 +402,7 @@
    method:'POST',headers:{'Content-Type':'application/json'},
    body:JSON.stringify({
     action:'group',
+    accountToken:S.online?.token,
     name:S.online?.name||S.name||'Guest',
     token:(payload&&payload.code&&(S.groupTokens||{})[payload.code])||S.online?.token||'',
     log:S.log,

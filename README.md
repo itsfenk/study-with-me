@@ -18,3 +18,10 @@ Adding a JS or CSS file: add its tag in `index.html`, add it to `SHELL` in `sw.j
 
 ## Tests
 `node tests/api.test.js` (uses an in-memory fake Redis)
+
+## Lost recovery code
+Set `SR_ADMIN_KEY` (16+ random characters) in Vercel > Environment Variables and redeploy. After you have checked who is asking:
+
+    curl -X POST https://YOUR-SITE/api/board -H "Content-Type: application/json" -d '{"action":"reset-code","name":"USER NAME","adminKey":"YOUR KEY"}'
+
+Send the returned code to that user only. Their old code stops working.

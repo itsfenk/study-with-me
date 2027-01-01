@@ -52,7 +52,13 @@
    ['featTaskEst',isAr()?'تقدير وقت المهمة':'Task Session Estimates',isAr()?'يعرض عدد الجلسات الفعلية / المتوقعة لكل مهمة':'Track actual vs estimated sessions per task']
   ];
   extras.forEach(([key,title,desc])=>{
-   if(body.querySelector(`[data-fkey="${key}"]`))return;
+   const existing=body.querySelector(`[data-fkey="${key}"]`);
+   if(existing){
+    const b=existing.querySelector('.sw-meta b'),sm=existing.querySelector('.sw-meta small');
+    if(b)b.textContent=title;if(sm)sm.textContent=desc;
+    const chk=existing.querySelector('input');if(chk)chk.checked=S[key]!==false;
+    return;
+   }
    const r=el('div',body);r.className='sw-row';r.dataset.fkey=key;
    const meta=el('div',r);meta.className='sw-meta';el('b',meta,title);el('small',meta,desc);
    const lbl=el('label',r);lbl.className='sw-tgl';

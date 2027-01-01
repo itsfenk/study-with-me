@@ -1,0 +1,387 @@
+/* ============================================================
+   Study Room v12.17 — Glass STANDALONE Layout (body[data-ui="glass"])
+   visionOS-inspired frosted floating glass layout with centered
+   bottom pill dock. Wallpapers & custom images/videos shine right through!
+   100% isolated from Modern, v1, v3, Deck, Cozy Hub, Luxe, and Academy.
+   ============================================================ */
+
+body[data-ui="glass"] {
+  --gl-surf: rgba(18, 22, 32, 0.44);
+  --gl-surf-hi: rgba(28, 34, 48, 0.62);
+  --gl-line: rgba(255, 255, 255, 0.20);
+  --gl-ink: #f8fafc;
+  --gl-mute: rgba(241, 245, 249, 0.72);
+  --gl-accent: #7dd3fc;
+  --gl-accent-soft: rgba(125, 211, 252, 0.22);
+  --bg: transparent;
+  --panel: rgba(18, 22, 32, 0.56);
+  --soft: rgba(255, 255, 255, 0.08);
+  --line: rgba(255, 255, 255, 0.18);
+  --ink: #f8fafc;
+  --mute: rgba(241, 245, 249, 0.72);
+  --lamp: var(--gl-accent);
+  --acc: var(--gl-accent);
+  --accent: var(--gl-accent);
+  background-color: #0f172a !important;
+  color: var(--gl-ink) !important;
+}
+
+html[data-mode="light"] body[data-ui="glass"] {
+  --gl-surf: rgba(255, 255, 255, 0.56);
+  --gl-surf-hi: rgba(255, 255, 255, 0.76);
+  --gl-line: rgba(255, 255, 255, 0.65);
+  --gl-ink: #0f172a;
+  --gl-mute: rgba(15, 23, 42, 0.68);
+  --panel: rgba(255, 255, 255, 0.72);
+  --soft: rgba(15, 23, 42, 0.06);
+  --line: rgba(15, 23, 42, 0.14);
+  --ink: #0f172a;
+  --mute: rgba(15, 23, 42, 0.68);
+  background-color: #e2e8f0 !important;
+}
+
+html[data-theme="Amber"] body[data-ui="glass"]    { --gl-accent: #f6b26b; --gl-accent-soft: rgba(246, 178, 107, 0.24); }
+html[data-theme="Forest"] body[data-ui="glass"]   { --gl-accent: #82d96c; --gl-accent-soft: rgba(130, 217, 108, 0.24); }
+html[data-theme="Sakura"] body[data-ui="glass"]   { --gl-accent: #f7b2c4; --gl-accent-soft: rgba(247, 178, 196, 0.24); }
+html[data-theme="Ocean"] body[data-ui="glass"]    { --gl-accent: #5eead4; --gl-accent-soft: rgba(94, 234, 212, 0.24); }
+html[data-theme="Matcha"] body[data-ui="glass"]   { --gl-accent: #c3e295; --gl-accent-soft: rgba(195, 226, 149, 0.24); }
+html[data-theme="Midnight"] body[data-ui="glass"] { --gl-accent: #a5b4fc; --gl-accent-soft: rgba(165, 180, 252, 0.24); }
+
+/* Keep live wallpapers bright & fixed behind the floating glass */
+body[data-ui="glass"] #bg,
+body[data-ui="glass"] #bgv {
+  display: block !important;
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  object-fit: cover !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+}
+body[data-ui="glass"] #bg[hidden],
+body[data-ui="glass"] #bgv[hidden] { display: none !important; }
+
+/* Hide ALL other layout chrome */
+body[data-ui="glass"] #v3rail,
+body[data-ui="glass"] #v3side,
+body[data-ui="glass"] #vgoal,
+body[data-ui="glass"] #flame,
+body[data-ui="glass"] #menu,
+body[data-ui="glass"] #deckBar,
+body[data-ui="glass"] #deckHome,
+body[data-ui="glass"] #cozy-shell,
+body[data-ui="glass"] #luxe-shell,
+body[data-ui="glass"] #academy-shell,
+body[data-ui="glass"] #chip,
+body[data-ui="glass"] #modeBtn,
+body[data-ui="glass"] #pop,
+body[data-ui="glass"] #clock,
+body[data-ui="glass"] main {
+  display: none !important;
+}
+
+#glass-shell { display: none; }
+
+body[data-ui="glass"] #glass-shell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 100dvh;
+  width: 100vw;
+  padding: 18px 20px calc(92px + env(safe-area-inset-bottom, 0px));
+  box-sizing: border-box;
+  position: relative;
+  z-index: 10;
+}
+
+/* Shared frosted glass surface */
+.gl-glass {
+  background: var(--gl-surf);
+  backdrop-filter: blur(26px) saturate(140%);
+  -webkit-backdrop-filter: blur(26px) saturate(140%);
+  border: 1px solid var(--gl-line);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+/* ---- TOP FLOATING STATUS PILL ---- */
+.gl-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  color: var(--gl-ink);
+  max-width: 100%;
+}
+.gl-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-weight: 700;
+  font-size: 13.5px;
+  cursor: pointer;
+  padding: 0;
+}
+.gl-brand img {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+.gl-sep { width: 1px; height: 18px; background: var(--gl-line); }
+.gl-chip {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--gl-mute);
+  white-space: nowrap;
+}
+.gl-chip b { color: var(--gl-accent); }
+
+/* ---- CENTER FLOATING FOCUS CARD ---- */
+#glass-home {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: min(560px, 100%);
+  margin: auto 0;
+}
+#glass-shell.gl-page-open #glass-home { display: none !important; }
+
+.gl-focus-card {
+  width: 100%;
+  border-radius: 30px;
+  padding: 28px 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}
+.gl-phase {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: var(--gl-accent-soft);
+  color: var(--gl-accent);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+.gl-clock {
+  font-size: clamp(64px, 10vw, 96px);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--gl-ink);
+  font-variant-numeric: tabular-nums;
+}
+.gl-intent {
+  width: 100%;
+  max-width: 380px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--gl-line);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--gl-ink);
+  font-size: 13.5px;
+  text-align: center;
+  outline: none;
+}
+.gl-intent::placeholder { color: var(--gl-mute); }
+.gl-intent:focus { border-color: var(--gl-accent); }
+
+.gl-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.gl-btn-main {
+  padding: 11px 28px;
+  border-radius: 999px;
+  border: none;
+  background: var(--gl-accent);
+  color: #0b1120;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 24px var(--gl-accent-soft);
+  transition: transform .12s ease, filter .15s ease;
+}
+.gl-btn-main:hover { transform: translateY(-1px); filter: brightness(1.06); }
+.gl-btn-sec {
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--gl-line);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--gl-ink);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.gl-btn-sec:hover { background: var(--gl-surf-hi); border-color: var(--gl-accent); }
+
+.gl-goal-pill {
+  width: 100%;
+  border-radius: 20px;
+  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.gl-goal-track {
+  flex: 1;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+.gl-goal-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: var(--gl-accent);
+  transition: width .3s ease;
+}
+.gl-goal-pill span {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--gl-ink);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- FLOATING SUB-PAGE HOST ---- */
+#glass-page-host {
+  display: none;
+  width: min(1080px, 100%);
+  margin: 14px auto 0;
+}
+#glass-shell.gl-page-open #glass-page-host { display: block; }
+
+body[data-ui="glass"] #glass-page-host #side {
+  display: block !important;
+  position: static !important;
+  width: 100% !important;
+  max-width: none !important;
+  height: auto !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 20px 24px !important;
+  border-radius: 26px !important;
+  background: var(--gl-surf-hi) !important;
+  backdrop-filter: blur(28px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(140%) !important;
+  border: 1px solid var(--gl-line) !important;
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.30) !important;
+  transform: none !important;
+  opacity: 1 !important;
+}
+body[data-ui="glass"] #glass-page-host #tabs { display: none !important; }
+body[data-ui="glass"] #glass-page-host #side section { display: none; }
+body[data-ui="glass"] #glass-page-host #side section.on { display: block !important; }
+body[data-ui="glass"] #glass-page-host #ph {
+  position: static !important;
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid var(--gl-line) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  margin: 0 0 18px !important;
+  padding: 4px 0 14px !important;
+}
+
+/* ---- CENTERED FLOATING BOTTOM DOCK ---- */
+.gl-dock {
+  position: fixed;
+  bottom: max(14px, env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 10px;
+  border-radius: 999px;
+  max-width: calc(100vw - 20px);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.gl-dock::-webkit-scrollbar { display: none; }
+.gl-dock-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--gl-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background .15s ease, transform .14s ease, color .15s ease;
+}
+.gl-dock-btn svg {
+  width: 19px;
+  height: 19px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.gl-dock-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  transform: translateY(-2px);
+}
+.gl-dock-btn.cur {
+  background: var(--gl-accent);
+  color: #0b1120;
+}
+.gl-dock-sep { width: 1px; height: 22px; background: var(--gl-line); flex-shrink: 0; margin: 0 2px; }
+.gl-dock-av {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid var(--gl-accent);
+  padding: 0;
+  background: transparent;
+  overflow: hidden;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.gl-dock-av img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+}
+
+@media (max-width: 680px) {
+  .gl-focus-card { padding: 22px 18px; border-radius: 24px; }
+  .gl-dock { gap: 3px; padding: 6px 8px; }
+  .gl-dock-btn { width: 36px; height: 36px; }
+}
+
+/* ---- v12.18: High-contrast WCAG-readable Light-Mode theme accents ---- */
+html[data-mode="light"][data-theme="Amber"] body[data-ui="glass"]    { --gl-accent: #b45309; --gl-accent-soft: rgba(180, 83, 9, 0.16); }
+html[data-mode="light"][data-theme="Forest"] body[data-ui="glass"]   { --gl-accent: #166534; --gl-accent-soft: rgba(22, 101, 52, 0.16); }
+html[data-mode="light"][data-theme="Sakura"] body[data-ui="glass"]   { --gl-accent: #be185d; --gl-accent-soft: rgba(190, 24, 93, 0.16); }
+html[data-mode="light"][data-theme="Ocean"] body[data-ui="glass"]    { --gl-accent: #0f766e; --gl-accent-soft: rgba(15, 118, 110, 0.16); }
+html[data-mode="light"][data-theme="Matcha"] body[data-ui="glass"]   { --gl-accent: #3f6212; --gl-accent-soft: rgba(63, 98, 18, 0.16); }
+html[data-mode="light"][data-theme="Midnight"] body[data-ui="glass"] { --gl-accent: #3730a3; --gl-accent-soft: rgba(55, 48, 163, 0.16); }
+html[data-mode="light"] body[data-ui="glass"] .gl-btn-main,
+html[data-mode="light"] body[data-ui="glass"] .gl-dock-btn.cur { color: #ffffff !important; }
+html[data-mode="light"] body[data-ui="glass"] .gl-chip b { color: var(--gl-accent) !important; }

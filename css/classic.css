@@ -59,3 +59,5 @@ html[dir="rtl"] body[data-ui="v1"] #side{
 }
 body[data-ui="v1"].menu #side,
 html[dir="rtl"] body[data-ui="v1"].menu #side{transform:none!important;visibility:visible!important}
+body[data-ui="v1"] #clock #custom{margin-left:auto!important;margin-right:auto!important;align-self:center}
+body[data-ui="v1"].focus main{display:none!important}

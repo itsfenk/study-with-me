@@ -333,6 +333,9 @@ html body[data-font="Mono"],
 html[dir="rtl"] body[data-font="Mono"]{font-family:'JetBrains Mono','Tajawal',monospace!important}
 html body[data-font="Serif"],
 html[dir="rtl"] body[data-font="Serif"]{font-family:'Playfair Display','Amiri',Georgia,serif!important}
+html body[data-font="Thmanyah"],
+html[dir="rtl"] body[data-font="Thmanyah"]{font-family:'Thmanyah Sans','Outfit','Tajawal',system-ui,sans-serif!important}
+html body[data-font="Thmanyah"] h1,html body[data-font="Thmanyah"] h2,html body[data-font="Thmanyah"] h3,html body[data-font="Thmanyah"] .ac-brand-txt b,html body[data-font="Thmanyah"] .lx-brand-title,html body[data-font="Thmanyah"] .cz-greet{font-family:'Thmanyah Serif Display','Playfair Display','Amiri',serif!important;font-weight:700!important}
 body[data-font] button,body[data-font] input,body[data-font] select,body[data-font] textarea{font-family:inherit}
 
 /* =========================================================================

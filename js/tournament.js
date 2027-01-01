@@ -91,6 +91,7 @@
    headers:{'Content-Type':'application/json'},
    body:JSON.stringify({
     action:'tournament',
+    accountToken:S.online?.token,
     name:S.online?.name||S.name||'Guest',
     token:(payload&&payload.code&&(S.tourTokens||{})[payload.code])||S.online?.token||'',
     log:S.log,

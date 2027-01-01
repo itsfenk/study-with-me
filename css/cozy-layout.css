@@ -1,0 +1,1245 @@
+/* ============================================================
+   Study Room v12.5 — Cozy Hub STANDALONE Layout (body[data-ui="cozy"])
+   Completely isolated from Modern, v1 (Classic), v3 (Studio), and Deck.
+   Zero edits to other layouts. Inspired by warm espresso hub layout.
+   ============================================================ */
+
+body[data-ui="cozy"] {
+  --cz-bg: #16100d;
+  --cz-shell: #1f1612;
+  --cz-card: #2c1f19;
+  --cz-card-hi: #382820;
+  --cz-inset: #231914;
+  --cz-line: rgba(255, 224, 194, 0.09);
+  --cz-ink: #f5ebe0;
+  --cz-mute: #b89f8d;
+  --cz-accent: #d98a55;
+  --cz-accent-2: #8c5a3c;
+  --cz-accent-soft: rgba(217, 138, 85, 0.16);
+  --cz-live: #4ade80;
+  --cz-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+  background: var(--cz-bg) !important;
+  color: var(--cz-ink) !important;
+  overflow-x: hidden;
+}
+
+html[data-mode="light"] body[data-ui="cozy"] {
+  --cz-bg: #e9dfd5;
+  --cz-shell: #f6efe8;
+  --cz-card: #fffaf5;
+  --cz-card-hi: #f2e7dc;
+  --cz-inset: #efe5db;
+  --cz-line: rgba(94, 60, 38, 0.12);
+  --cz-ink: #2a1d16;
+  --cz-mute: #7c6352;
+  --cz-accent: #c46b2f;
+  --cz-accent-2: #8e5633;
+  --cz-accent-soft: rgba(196, 107, 47, 0.14);
+  --cz-shadow: 0 20px 52px rgba(68, 42, 24, 0.16);
+}
+
+/* Hide ALL other layout chrome so nothing EVER overlaps Cozy Hub */
+body[data-ui="cozy"] #v3rail,
+body[data-ui="cozy"] #v3side,
+body[data-ui="cozy"] #vgoal,
+body[data-ui="cozy"] #flame,
+body[data-ui="cozy"] #menu,
+body[data-ui="cozy"] #deckBar,
+body[data-ui="cozy"] #deckHome,
+body[data-ui="cozy"] #chip,
+body[data-ui="cozy"] #modeBtn,
+body[data-ui="cozy"] #pop,
+body[data-ui="cozy"] #clock {
+  display: none !important;
+}
+
+/* Override main container cleanly when Cozy Hub is active */
+body[data-ui="cozy"] main {
+  display: none !important;
+}
+
+/* Cozy Hub shell (hidden unless data-ui="cozy") */
+#cozy-shell {
+  display: none;
+}
+
+body[data-ui="cozy"] #cozy-shell {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr) 74px;
+  gap: 0;
+  width: min(1440px, calc(100vw - 24px));
+  min-height: calc(100dvh - 24px);
+  margin: 12px auto;
+  background: var(--cz-shell);
+  border: 1px solid var(--cz-line);
+  border-radius: 28px;
+  box-shadow: var(--cz-shadow);
+  overflow: hidden;
+  position: relative;
+  z-index: 10;
+  font-family: inherit;
+}
+
+/* ---- LEFT ICON RAIL ---- */
+.cz-rail {
+  background: var(--cz-inset);
+  border-inline-end: 1px solid var(--cz-line);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 18px 8px;
+  gap: 8px;
+}
+
+.cz-brand {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--cz-accent), #a45628);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 18px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  border: none;
+  flex-shrink: 0;
+  box-shadow: 0 6px 18px rgba(217, 138, 85, 0.35);
+}
+
+.cz-nav-list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  width: 100%;
+}
+
+.cz-nav-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--cz-mute);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background .16s ease, color .16s ease, border-color .16s ease, transform .12s ease;
+  padding: 0;
+}
+
+.cz-nav-btn svg {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cz-nav-btn:hover {
+  background: var(--cz-card);
+  color: var(--cz-ink);
+}
+
+.cz-nav-btn.cur {
+  background: var(--cz-accent-soft);
+  color: var(--cz-accent);
+  border-color: rgba(217, 138, 85, 0.35);
+}
+
+.cz-add-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: none;
+  background: var(--cz-accent);
+  color: #1c120d;
+  font-size: 22px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  margin-top: 8px;
+  flex-shrink: 0;
+  box-shadow: 0 6px 16px rgba(217, 138, 85, 0.35);
+  transition: transform .15s ease;
+}
+.cz-add-btn:hover { transform: scale(1.06); }
+
+/* ---- CENTER MAIN COLUMN ---- */
+.cz-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 18px 22px 22px;
+  gap: 16px;
+  overflow-y: auto;
+  max-height: calc(100dvh - 24px);
+}
+
+/* Top Bar */
+.cz-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.cz-greet {
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--cz-ink);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.cz-greet b {
+  color: var(--cz-accent);
+  font-weight: 700;
+}
+
+.cz-search {
+  flex: 1;
+  min-width: 180px;
+  max-width: 420px;
+  margin-inline-start: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--cz-card);
+  border: 1px solid var(--cz-line);
+  border-radius: 999px;
+  padding: 8px 14px;
+}
+.cz-search svg {
+  width: 16px;
+  height: 16px;
+  stroke: var(--cz-mute);
+  fill: none;
+  stroke-width: 2;
+  flex-shrink: 0;
+}
+.cz-search input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--cz-ink);
+  font-size: 13px;
+  outline: none;
+}
+.cz-search input::placeholder { color: var(--cz-mute); }
+
+.cz-top-acts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cz-icon-pill {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--cz-line);
+  background: var(--cz-card);
+  color: var(--cz-ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  font-size: 15px;
+  transition: background .15s ease, border-color .15s ease;
+}
+.cz-icon-pill:hover {
+  background: var(--cz-card-hi);
+  border-color: var(--cz-accent);
+}
+
+/* ---- HOME BENTO GRID ---- */
+#cozy-home {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(260px, 1fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+#cozy-shell.cz-page-open #cozy-home {
+  display: none !important;
+}
+
+/* Hero Timer Card */
+.cz-hero {
+  position: relative;
+  border-radius: 22px;
+  padding: 22px 24px;
+  background:
+    radial-gradient(circle at 82% 28%, rgba(217, 138, 85, 0.28), transparent 55%),
+    linear-gradient(135deg, #35251d 0%, #241914 68%);
+  border: 1px solid var(--cz-line);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 210px;
+  gap: 16px;
+  align-items: center;
+  overflow: hidden;
+  min-height: 255px;
+}
+html[data-mode="light"] body[data-ui="cozy"] .cz-hero {
+  background:
+    radial-gradient(circle at 82% 28%, rgba(196, 107, 47, 0.22), transparent 55%),
+    linear-gradient(135deg, #fff6ee 0%, #f1e3d5 70%);
+}
+
+.cz-hero-left {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  z-index: 2;
+}
+
+.cz-hero-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.cz-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  background: var(--cz-accent-soft);
+  color: var(--cz-accent);
+  border: 1px solid rgba(217, 138, 85, 0.3);
+}
+.cz-badge.mute {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--cz-mute);
+  border-color: var(--cz-line);
+}
+html[data-mode="light"] body[data-ui="cozy"] .cz-badge.mute {
+  background: rgba(94, 60, 38, 0.07);
+}
+
+.cz-hero-clock {
+  font-size: clamp(46px, 5vw, 68px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--cz-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.cz-hero-intent {
+  width: 100%;
+  max-width: 320px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--cz-line);
+  background: rgba(0, 0, 0, 0.22);
+  color: var(--cz-ink);
+  font-size: 13px;
+  outline: none;
+}
+html[data-mode="light"] body[data-ui="cozy"] .cz-hero-intent {
+  background: rgba(255, 255, 255, 0.72);
+}
+.cz-hero-intent::placeholder { color: var(--cz-mute); }
+
+.cz-hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+.cz-btn-primary {
+  padding: 10px 22px;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(135deg, var(--cz-accent), #b86735);
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(217, 138, 85, 0.35);
+  transition: transform .12s ease, filter .15s ease;
+}
+.cz-btn-primary:hover { filter: brightness(1.06); transform: translateY(-1px); }
+
+.cz-btn-ghost {
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--cz-line);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--cz-ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+html[data-mode="light"] body[data-ui="cozy"] .cz-btn-ghost {
+  background: rgba(94, 60, 38, 0.06);
+}
+.cz-btn-ghost:hover { background: var(--cz-card-hi); }
+
+.cz-hero-art {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 100%;
+  position: relative;
+}
+.cz-hero-art img {
+  width: 210px;
+  max-width: 100%;
+  height: 225px;
+  object-fit: contain;
+  object-position: bottom center;
+  filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.48));
+  user-select: none;
+  cursor: pointer;
+  transition: transform .2s ease;
+}
+.cz-hero-art img:hover { transform: scale(1.03); }
+
+/* Right Top: Subjects Stack (matching game quick-list in mockup) */
+.cz-subjects-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.cz-sub-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 14px;
+  border-radius: 18px;
+  background: var(--cz-card);
+  border: 1px solid var(--cz-line);
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease, transform .12s ease;
+  text-align: start;
+  width: 100%;
+  color: var(--cz-ink);
+}
+.cz-sub-card:hover {
+  background: var(--cz-card-hi);
+  border-color: rgba(217, 138, 85, 0.35);
+  transform: translateY(-1px);
+}
+.cz-sub-card.active {
+  border-color: var(--cz-accent);
+  background: linear-gradient(135deg, var(--cz-card-hi), var(--cz-card));
+}
+.cz-sub-ico {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  flex-shrink: 0;
+  background: var(--cz-accent-soft);
+}
+.cz-sub-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.cz-sub-meta b {
+  font-size: 13.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cz-sub-meta small {
+  font-size: 11.5px;
+  color: var(--cz-mute);
+}
+.cz-sub-chev {
+  color: var(--cz-mute);
+  font-size: 18px;
+  line-height: 1;
+}
+
+/* Bottom Left Stack: Camps & Tournaments + Current Session */
+.cz-bottom-left {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cz-sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.cz-sec-head h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--cz-ink);
+}
+.cz-sec-head button {
+  border: none;
+  background: transparent;
+  color: var(--cz-mute);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cz-sec-head button:hover { color: var(--cz-accent); }
+
+.cz-camps-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.cz-camp-card {
+  position: relative;
+  border-radius: 18px;
+  padding: 16px;
+  min-height: 118px;
+  background: linear-gradient(145deg, #32241d, #231813);
+  border: 1px solid var(--cz-line);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  transition: transform .14s ease, border-color .15s ease;
+  text-align: start;
+  color: var(--cz-ink);
+}
+html[data-mode="light"] body[data-ui="cozy"] .cz-camp-card {
+  background: linear-gradient(145deg, #fffaf5, #f0e2d5);
+}
+.cz-camp-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--cz-accent);
+}
+.cz-camp-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cz-camp-play {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--cz-accent);
+  color: #1c120d;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+.cz-camp-card b {
+  font-size: 14px;
+  display: block;
+}
+.cz-camp-card small {
+  font-size: 11.5px;
+  color: var(--cz-mute);
+}
+
+/* Current Session Bar (matching Last Downloads bar) */
+.cz-session-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  border-radius: 18px;
+  background: var(--cz-card);
+  border: 1px solid var(--cz-line);
+}
+.cz-sess-ico {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--cz-accent-soft);
+  display: grid;
+  place-items: center;
+  font-size: 19px;
+  flex-shrink: 0;
+}
+.cz-sess-mid {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cz-sess-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+}
+.cz-sess-row b {
+  color: var(--cz-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cz-sess-row span {
+  color: var(--cz-mute);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.cz-prog-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+html[data-mode="light"] body[data-ui="cozy"] .cz-prog-track {
+  background: rgba(94, 60, 38, 0.12);
+}
+.cz-prog-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--cz-accent-2), var(--cz-accent));
+  transition: width .3s ease;
+}
+.cz-sess-acts {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.cz-round-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--cz-line);
+  background: var(--cz-inset);
+  color: var(--cz-ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  font-size: 12px;
+}
+.cz-round-btn.play {
+  background: var(--cz-accent);
+  color: #1c120d;
+  border-color: transparent;
+  font-weight: 800;
+}
+
+/* Bottom Right: Statistics Donut Card */
+.cz-stats-card {
+  border-radius: 22px;
+  padding: 18px;
+  background: var(--cz-card);
+  border: 1px solid var(--cz-line);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+.cz-donut-wrap {
+  position: relative;
+  width: 158px;
+  height: 158px;
+  margin: 0 auto;
+}
+.cz-donut-wrap svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.cz-donut-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+}
+.cz-donut-center small {
+  font-size: 11px;
+  color: var(--cz-mute);
+}
+.cz-donut-center b {
+  font-size: 22px;
+  color: var(--cz-ink);
+  font-variant-numeric: tabular-nums;
+}
+.cz-stat-badges {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  text-align: center;
+}
+.cz-stat-b {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.cz-stat-b i {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--cz-inset);
+  border: 1px solid var(--cz-line);
+  display: grid;
+  place-items: center;
+  font-style: normal;
+  font-size: 17px;
+}
+.cz-stat-b span {
+  font-size: 11.5px;
+  color: var(--cz-mute);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- NATIVE #side PAGE HOST INSIDE COZY HUB ---- */
+#cozy-page-host {
+  display: none;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+#cozy-shell.cz-page-open #cozy-page-host {
+  display: flex;
+}
+.cz-page-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: var(--cz-card);
+  border: 1px solid var(--cz-line);
+}
+.cz-back-btn {
+  border: 1px solid var(--cz-line);
+  background: var(--cz-inset);
+  color: var(--cz-ink);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cz-back-btn:hover { border-color: var(--cz-accent); color: var(--cz-accent); }
+.cz-page-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--cz-ink);
+}
+
+body[data-ui="cozy"] #cozy-page-host #side {
+  display: block !important;
+  position: static !important;
+  width: 100% !important;
+  max-width: none !important;
+  height: auto !important;
+  max-height: none !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 16px !important;
+  border-radius: 20px !important;
+  background: var(--cz-card) !important;
+  border: 1px solid var(--cz-line) !important;
+  box-shadow: none !important;
+  transform: none !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  overflow: visible !important;
+}
+body[data-ui="cozy"] #cozy-page-host #tabs {
+  display: none !important;
+}
+body[data-ui="cozy"] #cozy-page-host #side section {
+  display: none;
+}
+body[data-ui="cozy"] #cozy-page-host #side section.on {
+  display: block !important;
+}
+
+/* ---- RIGHT AVATAR RAIL ---- */
+.cz-av-rail {
+  background: var(--cz-inset);
+  border-inline-start: 1px solid var(--cz-line);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 18px 8px;
+  gap: 12px;
+}
+.cz-av-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--cz-mute);
+  margin-bottom: 2px;
+}
+.cz-av-btn {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 2px solid var(--cz-line);
+  background: var(--cz-card);
+  padding: 2px;
+  cursor: pointer;
+  overflow: visible;
+  transition: border-color .15s ease, transform .14s ease;
+}
+.cz-av-btn img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+}
+.cz-av-btn:hover { transform: scale(1.07); }
+.cz-av-btn.active {
+  border-color: var(--cz-accent);
+  box-shadow: 0 0 0 3px var(--cz-accent-soft);
+}
+.cz-av-dot {
+  position: absolute;
+  bottom: 0;
+  inset-inline-end: 0;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--cz-live);
+  border: 2px solid var(--cz-inset);
+}
+.cz-av-divider {
+  width: 28px;
+  height: 1px;
+  background: var(--cz-line);
+  margin: 4px 0;
+}
+.cz-av-friends-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid var(--cz-line);
+  background: var(--cz-card);
+  color: var(--cz-mute);
+  font-size: 16px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.cz-av-friends-btn:hover { color: var(--cz-accent); border-color: var(--cz-accent); }
+
+/* ---- RESPONSIVE (Tablet & Phone) ---- */
+@media (max-width: 1040px) {
+  body[data-ui="cozy"] #cozy-shell {
+    grid-template-columns: 62px minmax(0, 1fr);
+  }
+  .cz-av-rail {
+    display: none;
+  }
+  #cozy-home {
+    grid-template-columns: 1fr;
+  }
+  .cz-hero {
+    grid-template-columns: minmax(0, 1fr) 150px;
+  }
+}
+
+@media (max-width: 680px) {
+  body[data-ui="cozy"] #cozy-shell {
+    grid-template-columns: 1fr;
+    width: 100vw;
+    min-height: 100dvh;
+    margin: 0;
+    border-radius: 0;
+    border: none;
+  }
+  .cz-rail {
+    flex-direction: row;
+    order: 2;
+    position: sticky;
+    bottom: 0;
+    z-index: 30;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+    border-inline-end: none;
+    border-top: 1px solid var(--cz-line);
+    overflow-x: auto;
+    justify-content: flex-start;
+  }
+  .cz-brand, .cz-add-btn { display: none; }
+  .cz-nav-list {
+    flex-direction: row;
+    justify-content: space-around;
+    gap: 4px;
+  }
+  .cz-nav-btn { width: 40px; height: 40px; flex-shrink: 0; }
+  .cz-main {
+    order: 1;
+    max-height: none;
+    padding: 14px 14px 20px;
+  }
+  .cz-hero {
+    grid-template-columns: 1fr;
+    text-align: center;
+    padding: 18px 16px;
+  }
+  .cz-hero-left { align-items: center; }
+  .cz-hero-art img { width: 150px; height: 155px; }
+  .cz-camps-grid { grid-template-columns: 1fr; }
+}
+
+/* ---- COZY SUB-PAGE COHESION FIX (v12.7) ----
+   Override global navy tokens inside Cozy Hub so #ph, .card, podiums, inputs,
+   and every native page match the warm espresso palette with ZERO duplicate header. */
+body[data-ui="cozy"] {
+  --bg: #16100d;
+  --bg1: #16100d;
+  --bg2: #1f1612;
+  --panel: #2c1f19;
+  --soft: #241a15;
+  --glass: rgba(217, 138, 85, 0.14);
+  --line: rgba(255, 224, 194, 0.10);
+  --ink: #f5ebe0;
+  --mute: #b89f8d;
+  --lamp: #d98a55;
+  --acc: #d98a55;
+  --accent: #d98a55;
+  --glow: rgba(217, 138, 85, 0.22);
+}
+
+html[data-mode="light"] body[data-ui="cozy"] {
+  --bg: #e9dfd5;
+  --bg1: #e9dfd5;
+  --bg2: #f6efe8;
+  --panel: #fffaf5;
+  --soft: #f3e9df;
+  --glass: rgba(196, 107, 47, 0.12);
+  --line: rgba(94, 60, 38, 0.13);
+  --ink: #2a1d16;
+  --mute: #7c6352;
+  --lamp: #c46b2f;
+  --acc: #c46b2f;
+  --accent: #c46b2f;
+  --glow: rgba(196, 107, 47, 0.18);
+}
+
+/* Remove duplicate Cozy header bar; let the styled native #ph be the single clean header */
+body[data-ui="cozy"] #cozy-page-host .cz-page-bar {
+  display: none !important;
+}
+
+body[data-ui="cozy"] #cozy-page-host #side {
+  background: var(--cz-card) !important;
+  border: 1px solid var(--cz-line) !important;
+  padding: 18px 22px 22px !important;
+}
+
+body[data-ui="cozy"] #cozy-page-host #ph {
+  position: static !important;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  border-bottom: 1px solid var(--cz-line) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  margin: 0 0 18px !important;
+  padding: 4px 0 14px !important;
+}
+
+body[data-ui="cozy"] #cozy-page-host #ph button {
+  background: var(--cz-inset) !important;
+  border: 1px solid var(--cz-line) !important;
+  color: var(--cz-ink) !important;
+  border-radius: 999px !important;
+}
+body[data-ui="cozy"] #cozy-page-host #ph button:hover {
+  border-color: var(--cz-accent) !important;
+  color: var(--cz-accent) !important;
+}
+
+/* Seamless warm espresso surfaces inside Leaderboard, Progress, Tasks, Settings, etc. */
+body[data-ui="cozy"] #cozy-page-host .card,
+body[data-ui="cozy"] #cozy-page-host .lb-pod,
+body[data-ui="cozy"] #cozy-page-host .sr-scene-hub {
+  background: var(--cz-inset) !important;
+  border-color: var(--cz-line) !important;
+  box-shadow: none !important;
+}
+
+body[data-ui="cozy"] #cozy-page-host .lb-pod.first {
+  background: linear-gradient(180deg, rgba(217, 138, 85, 0.22), var(--cz-inset)) !important;
+  border-color: var(--cz-accent) !important;
+  box-shadow: 0 10px 26px rgba(217, 138, 85, 0.16) !important;
+}
+html[data-mode="light"] body[data-ui="cozy"] #cozy-page-host .lb-pod.first {
+  background: linear-gradient(180deg, rgba(196, 107, 47, 0.18), var(--cz-card)) !important;
+}
+
+body[data-ui="cozy"] #cozy-page-host input:not([type="checkbox"]):not([type="radio"]),
+body[data-ui="cozy"] #cozy-page-host select,
+body[data-ui="cozy"] #cozy-page-host textarea {
+  background: var(--cz-shell) !important;
+  border-color: var(--cz-line) !important;
+  color: var(--cz-ink) !important;
+}
+
+body[data-ui="cozy"] .cz-av-friends-btn:focus-visible {
+  outline: none;
+  border-color: var(--cz-accent);
+  box-shadow: 0 0 0 3px var(--cz-accent-soft);
+}
+
+/* ---- LIVE WALLPAPERS & COLOR THEMES INSIDE COZY HUB (v12.9) ---- */
+body[data-ui="cozy"] {
+  background: transparent !important;
+}
+body[data-ui="cozy"] #bg,
+body[data-ui="cozy"] #bgv {
+  display: block !important;
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+}
+body[data-ui="cozy"] #bgv[hidden] {
+  display: none !important;
+}
+body[data-ui="cozy"] #cozy-shell {
+  background: rgba(28, 20, 16, 0.80) !important;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+html[data-mode="light"] body[data-ui="cozy"] #cozy-shell {
+  background: rgba(246, 239, 232, 0.82) !important;
+}
+
+/* Per-theme accent tokens so Amber/Forest/Sakura/Ocean/Matcha/Midnight ALL work live in Cozy Hub */
+html[data-theme="Amber"] body[data-ui="cozy"]    { --cz-accent: #f2a65a; --cz-accent-2: #a86428; --cz-accent-soft: rgba(242, 166, 90, 0.18); --lamp: #f2a65a; --acc: #f2a65a; --accent: #f2a65a; }
+html[data-theme="Forest"] body[data-ui="cozy"]   { --cz-accent: #7ec850; --cz-accent-2: #3d7a26; --cz-accent-soft: rgba(126, 200, 80, 0.18); --lamp: #7ec850; --acc: #7ec850; --accent: #7ec850; }
+html[data-theme="Sakura"] body[data-ui="cozy"]   { --cz-accent: #f4a7b9; --cz-accent-2: #a8566d; --cz-accent-soft: rgba(244, 167, 185, 0.18); --lamp: #f4a7b9; --acc: #f4a7b9; --accent: #f4a7b9; }
+html[data-theme="Ocean"] body[data-ui="cozy"]    { --cz-accent: #5fd4c9; --cz-accent-2: #287a74; --cz-accent-soft: rgba(95, 212, 201, 0.18); --lamp: #5fd4c9; --acc: #5fd4c9; --accent: #5fd4c9; }
+html[data-theme="Matcha"] body[data-ui="cozy"]   { --cz-accent: #b7d98b; --cz-accent-2: #648540; --cz-accent-soft: rgba(183, 217, 139, 0.18); --lamp: #b7d98b; --acc: #b7d98b; --accent: #b7d98b; }
+html[data-theme="Midnight"] body[data-ui="cozy"] { --cz-accent: #9fa8ff; --cz-accent-2: #5058a8; --cz-accent-soft: rgba(159, 168, 255, 0.18); --lamp: #9fa8ff; --acc: #9fa8ff; --accent: #9fa8ff; }
+
+/* Use active theme accent for hero glow, primary button, and brand badge */
+body[data-ui="cozy"] .cz-brand {
+  background: linear-gradient(135deg, var(--cz-accent), var(--cz-accent-2)) !important;
+  box-shadow: 0 6px 18px var(--cz-accent-soft) !important;
+}
+body[data-ui="cozy"] .cz-hero {
+  background:
+    radial-gradient(circle at 82% 28%, var(--cz-accent-soft), transparent 58%),
+    linear-gradient(135deg, rgba(44, 31, 25, 0.88) 0%, rgba(28, 20, 16, 0.90) 68%) !important;
+}
+html[data-mode="light"] body[data-ui="cozy"] .cz-hero {
+  background:
+    radial-gradient(circle at 82% 28%, var(--cz-accent-soft), transparent 58%),
+    linear-gradient(135deg, rgba(255, 248, 241, 0.90) 0%, rgba(241, 227, 213, 0.90) 70%) !important;
+}
+body[data-ui="cozy"] .cz-btn-primary {
+  background: linear-gradient(135deg, var(--cz-accent), var(--cz-accent-2)) !important;
+  box-shadow: 0 8px 20px var(--cz-accent-soft) !important;
+}
+body[data-ui="cozy"] .cz-add-btn,
+body[data-ui="cozy"] .cz-camp-play,
+body[data-ui="cozy"] .cz-round-btn.play {
+  background: var(--cz-accent) !important;
+}
+body[data-ui="cozy"] .cz-nav-btn.cur {
+  border-color: var(--cz-accent) !important;
+}
+
+/* Fix file input padding inside Scenes */
+body[data-ui="cozy"] #cozy-page-host input[type="file"] {
+  padding: 10px 12px !important;
+  line-height: 1.5 !important;
+  min-height: 44px !important;
+  box-sizing: border-box !important;
+  border-radius: 12px !important;
+}
+
+/* Lock Cozy Hub outer shell & rails on desktop so ONLY .cz-main scrolls (v12.10) */
+@media (min-width: 681px) {
+  body[data-ui="cozy"] #cozy-shell {
+    height: calc(100dvh - 24px) !important;
+    max-height: calc(100dvh - 24px) !important;
+    overflow: hidden !important;
+  }
+  body[data-ui="cozy"] .cz-main {
+    height: 100% !important;
+    max-height: 100% !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+  }
+}
+
+/* ---- v12.11 POLISH: EXACT SVG CENTERING, REAL FLAME ICON, ZERO DESKTOP HOME SCROLL, CRISPER CONTRAST ---- */
+body[data-ui="cozy"] .cz-brand,
+body[data-ui="cozy"] .cz-icon-pill,
+body[data-ui="cozy"] .cz-add-btn,
+body[data-ui="cozy"] .cz-camp-play,
+body[data-ui="cozy"] .cz-round-btn,
+body[data-ui="cozy"] .cz-nav-btn,
+body[data-ui="cozy"] .cz-av-friends-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  line-height: 1 !important;
+  text-align: center !important;
+}
+
+body[data-ui="cozy"] .cz-brand {
+  background: #101726 !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  overflow: hidden !important;
+}
+body[data-ui="cozy"] .cz-brand img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+body[data-ui="cozy"] .cz-icon-pill svg,
+body[data-ui="cozy"] .cz-add-btn svg,
+body[data-ui="cozy"] .cz-av-friends-btn svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  display: block;
+  flex-shrink: 0;
+}
+body[data-ui="cozy"] .cz-add-btn svg {
+  width: 22px;
+  height: 22px;
+  stroke: #12100e;
+  stroke-width: 2.5;
+}
+
+/* Crisper separation & contrast between shell, rails, and cards */
+body[data-ui="cozy"] {
+  --cz-shell: #181310;
+  --cz-card: #241c17;
+  --cz-card-hi: #2f251e;
+  --cz-inset: #130f0c;
+  --cz-line: rgba(255, 240, 224, 0.11);
+}
+html[data-mode="light"] body[data-ui="cozy"] {
+  --cz-shell: #f7f1ea;
+  --cz-card: #ffffff;
+  --cz-card-hi: #f2e8dc;
+  --cz-inset: #ece2d6;
+  --cz-line: rgba(68, 44, 28, 0.13);
+}
+body[data-ui="cozy"] .cz-sub-card,
+body[data-ui="cozy"] .cz-camp-card,
+body[data-ui="cozy"] .cz-session-bar,
+body[data-ui="cozy"] .cz-stats-card {
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+html[data-mode="light"] body[data-ui="cozy"] .cz-sub-card,
+html[data-mode="light"] body[data-ui="cozy"] .cz-camp-card,
+html[data-mode="light"] body[data-ui="cozy"] .cz-session-bar,
+html[data-mode="light"] body[data-ui="cozy"] .cz-stats-card {
+  box-shadow: 0 4px 14px rgba(68, 44, 28, 0.08);
+}
+
+/* Zero bounce / zero outer scroll on desktop + tighter Home Bento so EVERYTHING fits in 1 screen */
+@media (min-width: 681px) {
+  html:has(body[data-ui="cozy"]),
+  body[data-ui="cozy"] {
+    height: 100dvh !important;
+    overflow: hidden !important;
+  }
+  body[data-ui="cozy"] #cozy-shell {
+    height: calc(100dvh - 20px) !important;
+    max-height: calc(100dvh - 20px) !important;
+    margin: 10px auto !important;
+  }
+  body[data-ui="cozy"] .cz-main {
+    padding: 14px 20px 14px !important;
+    gap: 12px !important;
+  }
+  body[data-ui="cozy"] #cozy-home {
+    gap: 12px !important;
+    flex: 1;
+    min-height: 0;
+  }
+  body[data-ui="cozy"] .cz-hero {
+    min-height: 205px !important;
+    padding: 18px 22px !important;
+  }
+  body[data-ui="cozy"] .cz-hero-art img {
+    height: 192px !important;
+  }
+  body[data-ui="cozy"] .cz-hero-clock {
+    font-size: clamp(42px, 4.4vw, 60px) !important;
+  }
+  body[data-ui="cozy"] .cz-sub-card {
+    padding: 10px 13px !important;
+  }
+  body[data-ui="cozy"] .cz-bottom-left {
+    gap: 12px !important;
+  }
+  body[data-ui="cozy"] .cz-camp-card {
+    min-height: 92px !important;
+    padding: 12px 14px !important;
+  }
+  body[data-ui="cozy"] .cz-stats-card {
+    padding: 14px 16px !important;
+    gap: 10px !important;
+  }
+  body[data-ui="cozy"] .cz-donut-wrap {
+    width: 128px !important;
+    height: 128px !important;
+  }
+  body[data-ui="cozy"] .cz-donut-center b {
+    font-size: 19px !important;
+  }
+  body[data-ui="cozy"] .cz-stat-b i {
+    width: 34px !important;
+    height: 34px !important;
+    font-size: 15px !important;
+  }
+}
+
+/* ---- v12.13: Solid full-screen Cozy Hub (no hidden wallpaper layer underneath) ---- */
+body[data-ui="cozy"] { background: #130f0c !important; }
+html[data-mode="light"] body[data-ui="cozy"] { background: #ebe1d7 !important; }
+body[data-ui="cozy"] #bg,
+body[data-ui="cozy"] #bgv { display: none !important; }
+body[data-ui="cozy"] #cozy-shell {
+  background: #181310 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html[data-mode="light"] body[data-ui="cozy"] #cozy-shell {
+  background: #f7f1ea !important;
+}

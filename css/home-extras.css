@@ -1,0 +1,4 @@
+.sr-pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin-top:8px;font-size:12px}
+.sr-pick-row{display:flex;gap:8px}.sr-pick-row[hidden]{display:none}.sr-pick input{width:58px;margin-inline-start:4px}
+.sr-home-hm{grid-column:1/-1;width:100%;min-width:0}
+body:not([data-ui="cozy"]) #cozy-home .sr-home-hm,body:not([data-ui="luxe"]) #luxe-home .sr-home-hm,body:not([data-ui="deck"]) #deckInfo .sr-home-hm,body:not([data-ui="v3"]) #v3side .sr-home-hm{display:none}

@@ -9,18 +9,16 @@
 /* ---------- gate + surfaces (dark) ---------- */
 body[data-ui="deck"]{
  --glass:#121927ee;--soft:#ffffff0d;--line:#2a3854;--panel:#121927ee;
- background:#0b0f16!important;
 }
 body[data-ui="deck"]::before{background:radial-gradient(60% 42% at 50% 0%,#ffffff10,transparent 70%)!important}
-body[data-ui="deck"] #bg,body[data-ui="deck"] #bgv,body[data-ui="deck"] #fx{display:none!important}
+body[data-ui="deck"] #fx{display:none!important}
 body[data-ui="deck"] #clock,body[data-ui="deck"] #menu,body[data-ui="deck"] #vgoal{display:none!important}
 
 /* ---------- gate + surfaces (light) ---------- */
 html[data-mode="light"] body[data-ui="deck"]{
  --glass:#ffffffee;--soft:#1018280d;--line:#d8dfeb;--panel:#ffffffee;
- background:#eef1f6!important;
 }
-html[data-mode="light"] body[data-ui="deck"]::before{background:none!important}
+html[data-mode="light"] body[data-ui="deck"]:not(.has-wall)::before{background:color-mix(in srgb,var(--bg) 64%,transparent)!important}
 html[data-mode="light"] body[data-ui="deck"] #deckBar{background:#ffffffee}
 html[data-mode="light"] body[data-ui="deck"] #deckStage #dial{background:#e9eef7b3}
 html[data-mode="light"] body[data-ui="deck"] .deck-panel,
@@ -132,3 +130,5 @@ body[data-clock="flip"][data-clock] #dial#dial,body[data-clock="minimal"][data-c
 /* v11.7: Deck layout bottom breathing room */
 body[data-ui="deck"] #side{padding-bottom:68px!important}
 body[data-ui="deck"] #side section.on{padding-bottom:36px!important}
+
+#deckStage .sr-subj-chips{justify-content:center;margin-top:10px}

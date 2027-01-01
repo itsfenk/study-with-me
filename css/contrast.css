@@ -1,0 +1,69 @@
+/* v12.24: text on a filled accent always contrasts with it (--on-lamp is set by js/contrast.js) */
+:root{--on-lamp:#101418}
+button.on:not(#_){background:var(--lamp)!important;color:var(--on-lamp)!important}
+#go:not(#_){background:var(--lamp)!important;color:var(--on-lamp)!important}
+#ok:not(#_){background:var(--lamp)!important;color:var(--on-lamp)!important}
+body[data-ui="v1"] #scenes button.act:not(#_){background:var(--lamp)!important;color:var(--on-lamp)!important}
+.cz-add-btn:not(#_){background:var(--cz-accent)!important;color:var(--on-lamp)!important}
+.cz-camp-play:not(#_){background:var(--cz-accent)!important;color:var(--on-lamp)!important}
+.cz-round-btn.play:not(#_){background:var(--cz-accent)!important;color:var(--on-lamp)!important}
+#deckNav button.cur:not(#_){background:var(--lamp)!important;color:var(--on-lamp)!important}
+body[data-ui="deck"] #tabs button.on:not(#_){background:var(--lamp)!important;color:var(--on-lamp)!important}
+body[data-ui="deck"] button.on:not(#_){background:var(--lamp)!important;color:var(--on-lamp)!important}
+body[data-ui="deck"] .opt-pills button[aria-pressed="true"]:not(#_){background:var(--lamp)!important;color:var(--on-lamp)!important}
+.kb-row kbd.wait:not(#_){background:var(--lamp)!important;color:var(--on-lamp)!important}
+.sd-opts button.on:not(#_){background:var(--lamp)!important;color:var(--on-lamp)!important}
+#sdSave:not(#_){background:var(--lamp)!important;color:var(--on-lamp)!important}
+.gl-btn-main:not(#_){background:var(--gl-accent)!important;color:var(--on-lamp)!important}
+.gl-dock-btn.cur:not(#_){background:var(--gl-accent)!important;color:var(--on-lamp)!important}
+.hd-cta:not(#_){background:var(--hd-accent)!important;color:var(--on-lamp)!important}
+input[type=file]:not(#_)::file-selector-button{background:var(--lamp)!important;color:var(--on-lamp)!important}
+.opt-pills button[aria-pressed=true]:not(#_){background:var(--lamp)!important;color:var(--on-lamp)!important}
+#buddy button:first-child:not(#_){background:var(--lamp)!important;color:var(--on-lamp)!important}
+.sr-m-acts button.sr-m-ok:not(#_){background:var(--lamp)!important;color:var(--on-lamp)!important}
+html[data-mode="light"] .sr-m-acts button.sr-m-ok:not(#_){background:var(--lamp)!important;color:var(--on-lamp)!important}
+#sr-migrate-bar button:not(#_){background:var(--lamp)!important;color:var(--on-lamp)!important}
+.sr-wall-ck:not(#_){background:var(--lamp)!important;color:var(--on-lamp)!important}
+.sr-grp-pills button.on:not(#_){background:var(--lamp)!important;color:var(--on-lamp)!important}
+.sr-grp-new:not(#_){background:var(--lamp)!important;color:var(--on-lamp)!important}
+.rev-filters button[aria-pressed="true"]:not(#_){background:var(--lamp)!important;color:var(--on-lamp)!important}
+.res-acts a:not(#_){background:var(--lamp)!important;color:var(--on-lamp)!important}
+.sb-energy button.on:not(#_){background:var(--lamp)!important;color:var(--on-lamp)!important}
+.sb-open-btn:not(#_){background:var(--lamp)!important;color:var(--on-lamp)!important}
+.lb-filters button[aria-pressed="true"]:not(#_){background:var(--lamp)!important;color:var(--on-lamp)!important}
+body[data-ui="v3"] #v3rail button.cur:not(#_){background:var(--lamp)!important;color:var(--on-lamp)!important}
+.feat-master button.on-all:not(#_){background:var(--lamp)!important;color:var(--on-lamp)!important}
+.tour-tabs button.on:not(#_){background:var(--lamp)!important;color:var(--on-lamp)!important}
+.tour-units button.on:not(#_){background:var(--lamp)!important;color:var(--on-lamp)!important}
+.tour-start-btn:not(#_){background:var(--lamp)!important;color:var(--on-lamp)!important}
+.tour-pills button.on:not(#_){background:var(--lamp)!important;color:var(--on-lamp)!important}
+.tour-btn-pri:not(#_){background:var(--lamp)!important;color:var(--on-lamp)!important}
+.tr-filters button.on:not(#_){background:var(--lamp)!important;color:var(--on-lamp)!important}
+
+/* Deck: surfaces come from the colour theme, and scenes / wallpapers show through */
+body[data-ui="deck"]{--panel:color-mix(in srgb,var(--bg) 78%,#000)!important;--glass:color-mix(in srgb,var(--bg) 80%,transparent)!important;--line:color-mix(in srgb,var(--lamp) 24%,transparent)!important}
+html[data-mode="light"] body[data-ui="deck"]{--panel:#ffffffee!important;--glass:#ffffffd9!important;--line:color-mix(in srgb,var(--lamp) 22%,#cbd5e1)!important}
+body[data-ui="deck"]:not(.has-wall)::before{background:color-mix(in srgb,var(--bg) 58%,transparent)!important}
+body[data-ui="deck"] #deckBar,html[data-mode="light"] body[data-ui="deck"] #deckBar{background:color-mix(in srgb,var(--panel) 94%,transparent)}
+body[data-ui="deck"] .deck-panel,body[data-ui="deck"] .card,body[data-ui="deck"] .v3-card{background:color-mix(in srgb,var(--panel) 88%,transparent)}
+body[data-ui="deck"] #deckStage #dial,html[data-mode="light"] body[data-ui="deck"] #deckStage #dial{background:color-mix(in srgb,var(--panel) 70%,transparent)}
+body[data-ui="deck"] #side,html[data-mode="light"] body[data-ui="deck"] #side{background:color-mix(in srgb,var(--bg) 62%,transparent)!important;backdrop-filter:blur(6px);transition:opacity .28s,transform .28s,visibility .28s}
+body[data-ui="deck"] #side #ph{position:static;max-width:880px;margin:0 auto 14px;padding:22px 0 12px;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
+body[data-ui="deck"] button:hover:not(.on):not(.cur):not([aria-pressed="true"]){border-color:var(--lamp)}
+/* secondary accent names follow the theme too (they were stuck on amber in dark mode) */
+body{--accent:var(--lamp);--acc:var(--lamp)}
+/* keep the home side cards readable over bright wallpapers */
+body[data-ui="deck"] #deckInfo .sr-home-hm,body[data-ui="deck"] #deckInfo>input{background:color-mix(in srgb,var(--panel) 88%,transparent)}
+body[data-ui="v3"] .sr-home-hm{background:color-mix(in srgb,var(--panel) 90%,transparent)}
+.sr-av-tab.on:not(#_){color:var(--on-lamp)!important}
+.sr-mode-pill button.on:not(#_){color:var(--on-lamp)!important}
+.sr-hm-seg button.on:not(#_){color:var(--on-lamp)!important}
+.sr-act-form button:not(#_){color:var(--on-lamp)!important}
+
+/* year map in a narrow side column: same card width, smaller and denser squares that wrap */
+#deckHome{grid-template-columns:minmax(0,1.55fr) minmax(0,.9fr)}
+#deckStage,#deckInfo{min-width:0}
+@media(max-width:900px){#deckHome{grid-template-columns:minmax(0,1fr)}}
+#deckInfo .sr-hm-grid:not(.month):not(.week),#v3side .sr-hm-grid:not(.month):not(.week){grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(9px,1fr));grid-template-rows:none;width:100%;gap:2px}
+#deckInfo .sr-hm-grid:not(.month):not(.week) .sr-hm-cell,#v3side .sr-hm-grid:not(.month):not(.week) .sr-hm-cell{width:100%;height:auto;aspect-ratio:1;border-radius:2px}
+.sr-hm-card{--hm-0:color-mix(in srgb,var(--ink) 12%,transparent)}

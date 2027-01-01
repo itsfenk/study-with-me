@@ -33,11 +33,19 @@ const writeState=()=>{try{localStorage.studyroom=JSON.stringify(S)}catch(e){
 }};
 function save(){return runHooks('save',writeState)}
 function setup(...a){return runHooks('setup',setupBase,...a)}
-function draw(...a){return runHooks('draw',drawBase,...a)}
+let drawKey='';
+const stateKey=()=>[run,brk,rounds,S.tech,len,used,S.uiLang,S.cur,S.cf,S.cb].join('|');
+function draw(...a){const r=runHooks('draw',drawBase,...a);drawKey=stateKey();return r}
+// every timer tick: only the digits, unless something besides time changed
+function tick(){if(stateKey()===drawKey)paintTime();else draw()}
 function chime(...a){return runHooks('chime',chimeBase,...a)}
 function stats(...a){return runHooks('stats',statsBase,...a)}
 function lists(...a){return runHooks('lists',listsBase,...a)}
 function end(...a){return runHooks('end',endBase,...a)}
+// #side always lives in <main>; layouts only borrow it. Never restore it to "wherever it was",
+// because that may be another layout's (now hidden) container.
+const restoreSidePanel=host=>{const s=$('#side');if(s&&s.parentNode===host)$('main').append(s)};
+const escHtml=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString('en-CA')};
 
 /* timer */
@@ -46,8 +54,9 @@ let brk=false,run=false,used=0,t0=0,len=0,rounds=0;
 const flow=()=>S.tech==4&&!brk, mins=()=>S.tech==5?[S.cf,S.cb,S.cl||S.cb*3]:T[S.tech].slice(1,4);
 const elapsed=()=>used+(run?(Date.now()-t0)/1000:0);
 function setupBase(b,secs){brk=b;run=false;used=0;len=secs??mins()[b?1:0]*60;draw()}
-function drawBase(){const s=Math.max(0,Math.round(flow()?elapsed():len-elapsed())),t=String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
- if($('#time').dataset.last!==t){$('#time').dataset.last=t;$('#time').textContent=t;}document.title=t+(brk?(S.uiLang==='ar'?' استراحة':' break'):(S.uiLang==='ar'?' تركيز':' focus'));$('#go').textContent=run?'Pause':'Start';
+function paintTime(){const s=Math.max(0,Math.round(flow()?elapsed():len-elapsed())),t=String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+ if($('#time').dataset.last!==t){$('#time').dataset.last=t;$('#time').textContent=t;}const title=t+(brk?(S.uiLang==='ar'?' استراحة':' break'):(S.uiLang==='ar'?' تركيز':' focus'));if(document.title!==title)document.title=title}
+function drawBase(){paintTime();$('#go').textContent=run?'Pause':'Start';
  $('#phase').textContent=brk?'Break: stand up, drink water, then say aloud what you just learned.':'Focus, round '+(rounds+1);
  $('#custom').style.display=S.tech==5?'flex':'none';$('#tip').textContent=T[S.tech][4]}
 function toggle(){ac();if(run){used=elapsed();run=false}else{t0=Date.now();run=true}draw()}
@@ -55,7 +64,7 @@ function endBase(){const e=elapsed();chime();
  if(brk)return setup(false);
  if(e>=60){rounds++;const m=Math.round((flow()?e:Math.min(e,len))/60),ab=!flow()&&e<len*.8;S.sessions=(S.sessions||[]).slice(-1500);S.sessions.push({t:Date.now(),d:day(),m,s:S.cur||'General',w:ab?1:0});if(!ab&&m>=15){S.trees=S.trees||{};S.trees[day()]=(S.trees[day()]||0)+1}save()}
  setup(true,S.tech==4?Math.max(60,Math.round(e/5)):mins()[rounds&&rounds%(S.tech==5&&S.cn||4)==0?2:1]*60)}
-setInterval(()=>{if(run){if(typeof creditElapsed=='function')creditElapsed();if(!flow()&&elapsed()>=len)end();else draw()}},250);
+setInterval(()=>{if(run){if(typeof creditElapsed=='function')creditElapsed();if(!flow()&&elapsed()>=len)end();else tick()}},250);
 
 /* sound */
 let A,noise;
@@ -86,7 +95,7 @@ function paint(){const c=$('#bg'),x=c.getContext('2d'),w=c.width=innerWidth,h=c.
  if(sc===7){x.fillStyle=land;for(let bx=0;bx<w;bx+=46){const bh=h*(.12+((bx*17)%18)/100);x.fillRect(bx,h-bh-h*.06,40,bh+h*.1);x.fillStyle='#fbbf2444';for(let wy=h-bh;wy<h-h*.08;wy+=14){for(let wx=bx+6;wx<bx+34;wx+=10){if(((wx+wy)*13)%5===0)x.fillRect(wx,wy,4,6)}}x.fillStyle=land}}
  x.fillStyle=land;
  if(sc!==7){for(let k=0;k<3;k++){x.globalAlpha=.42+k*.28;x.beginPath();x.moveTo(0,h);for(let i=0;i<=w+8;i+=8){const q=i/w*6+k*2,y=sc===3||sc===9?Math.sin(q*8+k)*5:sc===4?Math.abs(Math.sin(q*1.7))*-h*.18+h*.08:sc===6?Math.sin(q*1.3+k)*h*.065:Math.sin(q)*h*.05+Math.sin(q*2.7)*h*.02;x.lineTo(i,h*(.68+k*.1)+y)}x.lineTo(w,h);x.fill()}x.globalAlpha=1}}
-SC.forEach((s,i)=>el('button',$('#scenes'),s[0]).onclick=()=>{S.scene=i;S.wall=null;save();show()});
+SC.forEach((s,i)=>el('button',$('#scenes'),s[0]).onclick=()=>{S.scene=i;S.wall=null;document.querySelectorAll('.sr-wall-card.act').forEach(c=>c.classList.remove('act'));document.querySelectorAll('.sr-wall-ck').forEach(c=>c.remove());save();show()});
 
 /* your files, kept in IndexedDB */
 let db,url,mediaUrls=[];
@@ -104,7 +113,7 @@ async function media(){mediaUrls.forEach(u=>URL.revokeObjectURL(u));mediaUrls=[]
   const u=URL.createObjectURL(f);mediaUrls.push(u);
   const li=el('li',wBox);li.className='sr-wall-card'+(S.wall==id?' act':'');
   const th=el('div',li);th.className='sr-wall-thumb';th.title=f.name;
-  th.onclick=()=>{S.wall=id;save();show();wBox.querySelectorAll('.sr-wall-card').forEach(c=>c.classList.remove('act'));li.classList.add('act')};
+  th.onclick=()=>{S.wall=id;save();show();wBox.querySelectorAll('.sr-wall-card').forEach(c=>c.classList.remove('act'));li.classList.add('act');wBox.querySelectorAll('.sr-wall-ck').forEach(c=>c.remove());el('span',th,'✓').className='sr-wall-ck'};
   if(vid){const v=el('video',th);v.src=u;v.muted=true;v.playsInline=true;v.preload='metadata';v.onmouseenter=()=>{try{v.play()}catch{}};v.onmouseleave=()=>{try{v.pause();v.currentTime=0}catch{}};const bd=el('span',th,'▶ VIDEO');bd.className='sr-wall-badge'}
   else{const im=el('img',th);im.src=u;im.alt=f.name;im.loading='lazy';im.decoding='async'}
   if(S.wall==id){const ck=el('span',th,'✓');ck.className='sr-wall-ck'}

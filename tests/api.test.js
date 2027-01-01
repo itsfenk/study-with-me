@@ -19,7 +19,7 @@ await call('POST',{action:'room',code:'ab1',name:'Ali',cid:'a',op:'setTimer',run
 [s,p]=await call('POST',{action:'room',code:'AB1',name:'Sara',cid:'b'},{},'3');assert(p.room.run&&Object.keys(p.room.members).length==2&&!p.room.ids);
 let last;for(let i=0;i<12;i++)last=(await call('POST',{name:'bot'+i},{},'9'))[0];assert.equal(last,429);
 for(let i=0;i<241;i++)last=(await call('GET',null,{},'7'))[0];assert.equal(last,429);
-let[ts,tr]=await call('POST',{action:'tournament',op:'create',name:'Ali',title:'Siblings',goalMin:2000,durationDays:7},{},'4');
+let[ts,tr]=await call('POST',{action:'tournament',op:'create',name:'Ali',accountToken:u.token,title:'Siblings',goalMin:2000,durationDays:7},{},'4');
 assert(ts==200&&tr.tournament.code.length==6&&tr.tournament.status=='waiting'&&tr.tournament.durationDays==7&&tr.tournament.members[0].mins==0);
 const tcode=tr.tournament.code;
 let[js,jr]=await call('POST',{action:'tournament',op:'join',code:tcode,name:'Mona',log:{[d]:500}},{},'5');
@@ -32,7 +32,7 @@ assert.equal((await call('POST',{action:'tournament',op:'leave',code:tcode,name:
 let[sts,str]=await call('POST',{action:'tournament',op:'start',code:tcode,name:'Ali',token:tr.hostToken},{},'4');
 assert(sts==200&&str.tournament.status=='active'&&str.tournament.endsAt>str.tournament.startedAt&&str.tournament.members[0].mins==0&&!str.tournament.hostTokenHash);
 // Private group leaderboard create / join / get / unauthorized kick blocked
-let[gcS,gcR]=await call('POST',{action:'group',op:'create',name:'Ali',title:'My Squad',log:{[d]:90}},{},'4');
+let[gcS,gcR]=await call('POST',{action:'group',op:'create',name:'Ali',accountToken:u.token,title:'My Squad',log:{[d]:90}},{},'4');
 assert(gcS==200&&gcR.group.code.length==6&&gcR.memberToken&&!gcR.group.hostTokenHash);
 const gcode=gcR.group.code;
 let[gjS,gjR]=await call('POST',{action:'group',op:'join',code:gcode,name:'Sara',log:{[d]:45}},{},'5');
@@ -44,4 +44,12 @@ assert(!JSON.stringify(ggR).includes('authHash'));
 let[gs,gr]=await call('GET',null,{tour:tcode},'6');
 assert(gs==200&&gr.tournament.code==tcode&&gr.tournament.members.length==2);
 assert.equal((await call('GET',null,{tour:'XXXXXX'},'6'))[0],404);
+assert.equal((await call('POST',{action:'group',op:'join',code:gcode,name:'Old'},{},'11'))[0],403);
+assert.equal((await call('POST',{action:'group',op:'join',code:gcode,name:'Old',accountToken:'abc'},{},'11'))[0],200);
+assert.equal((await call('POST',{action:'group',op:'join',code:gcode,name:'Sara',token:gjR.memberToken},{},'11'))[0],200);
+assert.equal((await call('POST',{action:'tournament',op:'create',name:'Old'},{},'11'))[0],403);
+process.env.SR_ADMIN_KEY='k'.repeat(20);
+assert.equal((await call('POST',{action:'reset-code',name:'Ali',adminKey:'no'},{},'12'))[0],403);
+let[,rc]=await call('POST',{action:'reset-code',name:'Ali',adminKey:'k'.repeat(20)},{},'12');
+assert.equal((await call('POST',{name:'Ali',token:rc.code.split('#')[1]},{},'12'))[0],200);
 console.log('API TESTS PASSED')})().catch(e=>{console.error(e);process.exit(1)});

@@ -1,0 +1,133 @@
+/* Study Room v12.15 — 8-Avatar Picker Modal & Leaderboard Avatars */
+.sr-av-modal{
+  border:1px solid var(--line, rgba(255,255,255,0.14));
+  border-radius:22px;
+  background:var(--panel, #1b1715);
+  color:var(--ink, #f5ebe0);
+  padding:20px 22px;
+  width:min(520px, calc(100vw - 24px));
+  max-width:none;
+  box-shadow:0 28px 70px rgba(0,0,0,0.58);
+}
+.sr-av-modal::backdrop{
+  background:rgba(0,0,0,0.62);
+  backdrop-filter:blur(6px);
+}
+.sr-av-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:12px;
+}
+.sr-av-head h3{
+  margin:0;
+  font-size:16px;
+  font-weight:700;
+  color:var(--ink);
+}
+.sr-av-close{
+  width:32px;
+  height:32px;
+  border-radius:50%;
+  border:1px solid var(--line);
+  background:transparent;
+  color:var(--mute);
+  font-size:18px;
+  line-height:1;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:0;
+  cursor:pointer;
+}
+.sr-av-close:hover{ color:var(--ink); border-color:var(--accent, #f2a65a); }
+.sr-av-tabs{
+  display:flex;
+  gap:6px;
+  margin-bottom:14px;
+}
+.sr-av-tab{
+  padding:6px 14px;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:transparent;
+  color:var(--mute);
+  font-size:12px;
+  font-weight:600;
+  cursor:pointer;
+}
+.sr-av-tab.on{
+  background:var(--accent, #f2a65a);
+  color:#14100d;
+  border-color:transparent;
+}
+.sr-av-grid{
+  display:grid;
+  grid-template-columns:repeat(4, minmax(0, 1fr));
+  gap:10px;
+}
+.sr-av-card{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:6px;
+  padding:10px 8px;
+  border-radius:16px;
+  border:2px solid var(--line);
+  background:rgba(255,255,255,0.03);
+  color:var(--ink);
+  cursor:pointer;
+  transition:border-color .15s ease, transform .12s ease, background .15s ease;
+}
+.sr-av-card:hover{
+  transform:translateY(-2px);
+  border-color:var(--accent, #f2a65a);
+}
+.sr-av-card.on{
+  border-color:var(--accent, #f2a65a);
+  background:color-mix(in srgb, var(--accent, #f2a65a) 16%, transparent);
+  box-shadow:0 0 0 3px color-mix(in srgb, var(--accent, #f2a65a) 22%, transparent);
+}
+.sr-av-card img{
+  width:72px;
+  height:72px;
+  border-radius:50%;
+  object-fit:cover;
+  object-position:top center;
+  background:rgba(0,0,0,0.22);
+  display:block;
+}
+.sr-av-card span{
+  font-size:11px;
+  font-weight:600;
+  color:var(--mute);
+  text-align:center;
+}
+.sr-av-card.on span{ color:var(--ink); }
+
+/* Leaderboard avatar circles (synced across friends!) */
+.sr-lb-av{
+  width:46px;
+  height:46px;
+  border-radius:50%;
+  object-fit:cover;
+  object-position:top center;
+  border:2px solid var(--accent, #f2a65a);
+  background:rgba(0,0,0,0.28);
+  margin:4px auto 6px;
+  display:block;
+}
+.sr-lb-av.sm{
+  width:28px;
+  height:28px;
+  margin:0;
+  display:inline-block;
+  vertical-align:middle;
+  margin-inline-end:8px;
+  border-width:1.5px;
+}
+
+@media (max-width:520px){
+  .sr-av-grid{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
+}

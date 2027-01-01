@@ -66,7 +66,7 @@
 
  const activate=()=>{
   if(active)return;active=true;
-  move($('#intent'),stage);move($('#phase'),stage);move($('#dial'),stage);
+  move($('#intent'),stage);move(document.querySelector('#clock .sr-subj-chips'),stage);move($('#phase'),stage);move($('#dial'),stage);
   if(goRow)move(goRow,stage);if(hideBox)move(hideBox,stage);
   if(subjIn)move(subjIn,info);
   move($('#flame'),bar);move($('#modeBtn'),bar);

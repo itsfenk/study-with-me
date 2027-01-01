@@ -7,6 +7,6 @@
   document.documentElement.classList.remove('sr-booting');
  }
  var p=(window.__srWallReady&&typeof window.__srWallReady.then==='function')?window.__srWallReady:Promise.resolve();
- p.then(function(){requestAnimationFrame(reveal)},function(){requestAnimationFrame(reveal)});
- setTimeout(reveal,450);
+ Promise.all([p,window.__srLayoutReady]).then(function(){requestAnimationFrame(reveal)},function(){requestAnimationFrame(reveal)});
+ setTimeout(reveal,2000);
 })();
