@@ -126,12 +126,12 @@ for(const i of ['#wf'])$(i).onchange=e=>{if(!db)return alert('This browser is bl
 window.__srWallReady=new Promise(res=>{try{if(S.wall){document.body.classList.add('has-wall');const _c=$('#bg');if(_c)_c.hidden=true;}const q=indexedDB.open('studyroom',1);q.onupgradeneeded=()=>q.result.createObjectStore('f',{autoIncrement:true});q.onerror=()=>res();q.onsuccess=()=>{db=q.result;media();Promise.resolve(show()).then(res,res)}}catch(e){res()}});
 
 /* lists and stats */
-function item(ul,text,done,acts){const li=el('li',$(ul)),s=el('span',li,text);s.className='grow'+(done?' done':'');for(const [n,fn] of acts)el('button',li,n).onclick=()=>{fn();save();lists()}}
-function listsBase(){for(const u of ['#tasks','#park','#revs'])$(u).textContent='';
+function item(ul,text,done,acts){const root=$(ul);if(!root)return;const li=el('li',root),s=el('span',li,text);s.className='grow'+(done?' done':'');for(const [n,fn] of acts)el('button',li,n).onclick=()=>{fn();save();lists()}}
+function listsBase(){for(const u of ['#tasks','#park','#revs']){const n=$(u);if(n)n.textContent=''}
  S.tasks.forEach((t,i)=>item('#tasks',t.n,t.d,[[t.d?'Undo':'Done',()=>t.d=!t.d],['Remove',()=>S.tasks.splice(i,1)]]));
  S.park.forEach((t,i)=>item('#park',t,false,[['Clear',()=>S.park.splice(i,1)]]));
- S.revs.forEach((r,i)=>{const due=r.due<=day();item('#revs',r.n+(due?' (due now)':' (due '+r.due+')'),false,[...(due?[['Recalled',()=>{r.k++;if(r.k>4)S.revs.splice(i,1);else r.due=day([1,3,7,14,30][r.k])}],['Forgot',()=>{r.k=0;r.due=day(1)}]]:[]),['Remove',()=>S.revs.splice(i,1)]])})}
-for(const [f,add] of [['#tf',n=>S.tasks.push({n})],['#pf',n=>S.park.push(n)],['#rf',n=>S.revs.push({n,k:0,due:day(1)})]])$(f).onsubmit=e=>{e.preventDefault();const i=e.target.querySelector('input');add(i.value);i.value='';save();lists()};
+ if($('#revs'))(S.revs||[]).forEach((r,i)=>{const due=r.due<=day();item('#revs',r.n+(due?' (due now)':' (due '+r.due+')'),false,[...(due?[['Recalled',()=>{r.k++;if(r.k>4)S.revs.splice(i,1);else r.due=day([1,3,7,14,30][r.k])}],['Forgot',()=>{r.k=0;r.due=day(1)}]]:[]),['Remove',()=>S.revs.splice(i,1)]])})}
+for(const [f,add] of [['#tf',n=>S.tasks.push({n})],['#pf',n=>S.park.push(n)],['#rf',n=>S.revs.push({n,k:0,due:day(1)})]]){const fm=$(f);if(fm)fm.onsubmit=e=>{e.preventDefault();const i=e.target.querySelector('input');add(i.value);i.value='';save();lists()}};
 function statsBase(){const m=S.log[day()]||0;let k=m?0:-1,n=0;while(S.log[day(k)]){n++;k--}
  $('#sum').textContent=`Today: ${m} of ${S.goal} minutes. Streak: ${n} day${n==1?'':'s'}.`;$('#goalbar').max=S.goal;$('#goalbar').value=m;
  const v=[...Array(7)].map((_,i)=>S.log[day(i-6)]||0),top=Math.max(...v,1);$('#bars').textContent='';
