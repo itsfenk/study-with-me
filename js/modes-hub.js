@@ -13,6 +13,30 @@
   {k:'deen',ico:'🕌',ar:'دين',en:'Deen'},
   {k:'hobby',ico:'✨',ar:'هواية',en:'Hobby'}
  ];
+ const MODE_ACTS={
+  deen:[
+   {id:'قرآن / ورد',ico:'📖',ar:'قرآن / ورد',en:'Quran'},
+   {id:'بودكاست ديني',ico:'🎧',ar:'بودكاست ديني',en:'Podcast'},
+   {id:'كتاب ديني',ico:'📕',ar:'كتاب ديني',en:'Islamic Book'},
+   {id:'أذكار',ico:'🤲',ar:'أذكار',en:'Adhkar'},
+   {id:'صلاة',ico:'🕌',ar:'صلاة',en:'Prayer'}
+  ],
+  play:[
+   {id:'ألعاب',ico:'🎮',ar:'ألعاب',en:'Gaming'},
+   {id:'مشاهدة',ico:'📺',ar:'مشاهدة',en:'Watching'},
+   {id:'راحة',ico:'☕',ar:'راحة',en:'Break'},
+   {id:'مشي / خروج',ico:'🚶',ar:'مشي / خروج',en:'Walk'},
+   {id:'تصفح',ico:'📱',ar:'تصفح',en:'Browse'}
+  ],
+  hobby:[
+   {id:'قراءة',ico:'📚',ar:'قراءة',en:'Reading'},
+   {id:'كتابة',ico:'✍️',ar:'كتابة',en:'Writing'},
+   {id:'رسم / تصميم',ico:'🎨',ar:'رسم / تصميم',en:'Design'},
+   {id:'برمجة',ico:'💻',ar:'برمجة',en:'Coding'},
+   {id:'فرجة / وثائقي',ico:'🎬',ar:'فرجة / وثائقي',en:'Documentary'}
+  ]
+ };
+ window.srModeActs=MODE_ACTS;
  const ensure=()=>{
   if(!S.activeMode)S.activeMode='study';
   if(!S.activities||typeof S.activities!=='object')S.activities={play:{Gaming:0},deen:{Quran:0},hobby:{Reading:0}};
@@ -63,8 +87,52 @@
   window.dispatchEvent(new CustomEvent('sr-mode-change',{detail:S.activeMode}));
   renderRestHub();
   refreshAllHeatmaps();
+  renderModeProgress();
   return true;
  };
+ window.srLogActivity=logActivity;
+
+ const renderModeProgress=()=>{
+  const prog=document.querySelector('section[data-n="Progress"]');
+  if(!prog)return;
+  ensure();
+  let card=document.getElementById('sr-mode-progress');
+  if(!card){
+   card=document.createElement('div');
+   card.id='sr-mode-progress';
+   card.className='card';
+   card.style.marginTop='14px';
+   prog.appendChild(card);
+  }
+  card.textContent='';
+  el('h3',card,L('إحصائيات الأوضاع (دين · هواية · لعب)','Mode Breakdown (Deen · Hobby · Play)'));
+  const grid=el('div',card);
+  grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:8px;';
+  [['deen','🕌',L('دين','Deen')],['hobby','✨',L('هواية','Hobby')],['play','🎮',L('لعب / راحة','Play')]].forEach(([cat,ico,title])=>{
+   const box=el('div',grid);
+   box.style.cssText='padding:12px;border-radius:12px;background:rgba(127,127,127,0.08);border:1px solid var(--line,rgba(255,255,255,0.10));display:flex;flex-direction:column;gap:6px;';
+   const tot=totalCatMin(cat);
+   const hd=el('div',box);
+   hd.style.cssText='display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:13px;';
+   el('span',hd,`${ico} ${title}`);
+   el('span',hd,tot>=60?fmtHrs(tot):`${Math.round(tot)}m`).style.color='var(--lamp,#f59e0b)';
+   const acts=S.activities[cat]||{};
+   const entries=Object.entries(acts).filter(([,v])=>+v>0).sort((a,b)=>b[1]-a[1]);
+   if(!entries.length){
+    el('small',box,L('لسه مفيش وقت متسجل — اختار الوضع ده وشغّل التايمر','No time logged yet — pick this mode and start timer')).style.color='var(--mute)';
+   }else{
+    entries.slice(0,6).forEach(([nm,m])=>{
+     const r=el('div',box);
+     r.style.cssText='display:flex;justify-content:space-between;font-size:12px;color:var(--ink);opacity:0.9;';
+     el('span',r,nm);
+     el('span',r,m>=60?fmtHrs(m):`${Math.round(m)}m`).style.fontVariantNumeric='tabular-nums';
+    });
+   }
+  });
+ };
+ window.srRenderModeProgress=renderModeProgress;
+ setTimeout(renderModeProgress,200);
+ window.addEventListener('sr-mode-change',()=>renderModeProgress());
 
  const setMode=m=>{
   ensure();

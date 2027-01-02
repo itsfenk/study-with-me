@@ -25,17 +25,33 @@ window.srLogTelemetry=srLogTelemetry;
 before('setup',()=>{credited=0});
 const snap=()=>put('sr_timer',{brk,run,used,t0,len,rounds,credited,seen:Date.now(),tech:S.tech,intent:$('#intent').value});
 function creditElapsed(){
- if(!run||brk)return;
+ if(!run)return;
+ const activeM=(S.activeMode&&S.activeMode!=='study')?S.activeMode:(brk?'play':'study');
  const e=elapsed(),m=Math.floor(Math.min(e,flow()?7200:len)/60);
  if(m>credited){
   const diff=m-credited;
-  const subKey=typeof window.srResolveSubject==='function'?window.srResolveSubject(S.cur||'General'):(S.cur||'General');
-  S.log[day()]=(S.log[day()]||0)+diff;
-  S.sub=S.sub||{};
-  S.sub[subKey]=(S.sub[subKey]||0)+diff;
   credited=m;
   const now=Date.now();
-  srLogTelemetry('active',now-diff*60000,now,subKey);
+  if(activeM==='study'&&!brk){
+   const subKey=typeof window.srResolveSubject==='function'?window.srResolveSubject(S.cur||'General'):(S.cur||'General');
+   S.log[day()]=(S.log[day()]||0)+diff;
+   S.sub=S.sub||{};
+   S.sub[subKey]=(S.sub[subKey]||0)+diff;
+   srLogTelemetry('active',now-diff*60000,now,subKey);
+  }else{
+   const actName=(S.activeActs&&S.activeActs[activeM])||(activeM==='deen'?'قرآن / ورد':activeM==='hobby'?'قراءة':'ألعاب');
+   if(typeof window.srLogActivity==='function'){
+    window.srLogActivity(activeM,actName,diff);
+   }else{
+    S.activities=S.activities||{play:{},deen:{},hobby:{}};
+    S.activities[activeM]=S.activities[activeM]||{};
+    S.activities[activeM][actName]=(+S.activities[activeM][actName]||0)+diff;
+    S.actLog=S.actLog||{};
+    if(!S.actLog[day()])S.actLog[day()]={play:0,deen:0,hobby:0};
+    S.actLog[day()][activeM]=(+S.actLog[day()][activeM]||0)+diff;
+   }
+   srLogTelemetry(activeM,now-diff*60000,now,actName);
+  }
   save();stats();
  }
 }

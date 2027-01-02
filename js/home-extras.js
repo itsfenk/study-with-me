@@ -71,6 +71,21 @@
   btn.onclick=openPopover;
   return btn;
  };
+ const SKIP_SVG='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>';
+ const RST_SVG='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>';
+ const makeActionCircle=(cls,svg,lbl,sel)=>{
+  const btn=document.createElement('button');
+  btn.type='button';btn.className='sr-more-btn '+cls;
+  btn.innerHTML=svg;btn.title=lbl;btn.setAttribute('aria-label',lbl);
+  btn.onclick=()=>trigger(sel);
+  return btn;
+ };
+ const appendQuickCircles=container=>{
+  if(!container)return;
+  if(!container.querySelector('.sr-skip-btn'))container.appendChild(makeActionCircle('sr-skip-btn',SKIP_SVG,L('إنهاء المرحلة (E)','End phase (E)'),'#skip'));
+  if(!container.querySelector('.sr-rst-btn'))container.appendChild(makeActionCircle('sr-rst-btn',RST_SVG,L('إعادة التايمر (R)','Reset timer (R)'),'#reset'));
+  if(!container.querySelector('.sr-more-btn:not(.sr-skip-btn):not(.sr-rst-btn)'))container.appendChild(makeMoreBtn());
+ };
 
  const syncFocusClock=()=>{
   if(!document.body.classList.contains('focus'))return;
@@ -115,9 +130,9 @@
 
  const mount=()=>{
   const go=$('#go');
-  if(go&&go.parentElement&&!go.parentElement.querySelector('.sr-more-btn'))go.parentElement.appendChild(makeMoreBtn());
+  if(go&&go.parentElement)appendQuickCircles(go.parentElement);
   for(const q of ['.cz-hero-actions','.lx-cta-row','.gl-actions','.hd-controls']){
-   const at=$(q);if(!at||at.dataset.srMore)continue;at.dataset.srMore='1';at.appendChild(makeMoreBtn());
+   const at=$(q);if(!at)continue;appendQuickCircles(at);
   }
   for(const [q,range] of [['#cozy-home','year'],['#luxe-home','year'],['#deckInfo','month'],['#v3side','month']]){
    const at=$(q);if(!at||!window.srModes||at.querySelector(':scope>.sr-home-hm'))continue;

@@ -68,6 +68,30 @@
   }
   ensureSubjects();
   chipsWrap.textContent='';
+  const mode=S.activeMode||'study';
+  if(mode!=='study'){
+   const defs=(window.srModeActs&&window.srModeActs[mode])||[];
+   S.activities=S.activities||{play:{},deen:{},hobby:{}};
+   S.activities[mode]=S.activities[mode]||{};
+   S.activeActs=S.activeActs||{play:'ألعاب',deen:'قرآن / ورد',hobby:'قراءة'};
+   const seen=new Set();
+   const list=[];
+   defs.forEach(d=>{seen.add(d.id);list.push({name:d.id,lbl:isAr()?d.ar:d.en,ico:d.ico})});
+   Object.keys(S.activities[mode]).forEach(k=>{if(k&&!seen.has(k)){seen.add(k);list.push({name:k,lbl:k,ico:mode==='deen'?'🕌':mode==='hobby'?'✨':'🎮'})}});
+   const curAct=S.activeActs[mode]||(list[0]?.name||'');
+   if(!S.activeActs[mode]&&curAct)S.activeActs[mode]=curAct;
+   list.slice(0,8).forEach(item=>{
+    const b=el('button',chipsWrap,`${item.ico} ${item.lbl}`);
+    b.type='button';
+    b.className=item.name===curAct?'on':'';
+    b.onclick=()=>{
+     S.activeActs[mode]=item.name;
+     save();renderSubjectChips();
+     if(typeof window.srRenderModeProgress==='function')window.srRenderModeProgress();
+    };
+   });
+   return;
+  }
   const curNorm=normKey(S.cur||'General');
   S.subjects.slice(0,8).forEach(sub=>{
    const b=el('button',chipsWrap,`${sub.icon||'📘'} ${sub.name}`);
@@ -80,6 +104,7 @@
    };
   });
  }
+ window.addEventListener('sr-mode-change',()=>{renderSubjectChips()});
 
  const progSec=document.querySelector('section[data-n="Progress"]');
  let subjWrap=null, subjPanel='';
